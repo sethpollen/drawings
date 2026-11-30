@@ -47,75 +47,76 @@ namespace CastleSpec {
     static constexpr float Z_WALL_DECK  = 75.0f;  // Curtain wall walks & gatehouse top deck
     static constexpr float PARA_H       = 22.0f;  // +2 mm taller parapet (22 mm above walkable floor)
     static constexpr float Z_WALL_PARA  = Z_WALL_DECK + PARA_H;  // 97.0 mm
-    static constexpr float Z_TWR_F_DECK = 94.0f;  // Front corner turret decks (merlons 116.0 mm)
-    static constexpr float Z_TWR_R_DECK = 102.0f; // Rear corner turret decks  (merlons 124.0 mm)
+    static constexpr float Z_TWR_F_DECK = 101.0f; // Front corner turret decks (+7 mm -> merlons 123.0 mm)
+    static constexpr float Z_TWR_R_DECK = 109.0f; // Rear corner turret decks  (+7 mm -> merlons 131.0 mm)
     static constexpr float Z_L2_FLOOR   = 109.0f; // Keep Level 2 floor (ceiling z = 187.0 -> 78 mm clear)
     static constexpr float Z_KEEP_DECK  = 195.0f; // Keep flat roof deck
     static constexpr float Z_KEEP_PARA  = Z_KEEP_DECK + PARA_H;  // 217.0 mm (total castle height)
 
     // Outer curtain walls (20.0 mm main thickness below z = 63; 45-deg inner corbel z = 63..73.5; 25.9 mm walk)
-    // Shortened 8.0 mm front-to-back by moving front curtain wall, front turrets & gatehouse +8.0 mm in +Y.
+    // Lengthened +4.0 mm front-to-back by moving front curtain wall, front turrets & gatehouse -4.0 mm in -Y.
     static constexpr float WALL_OUT_X        = 123.5f;
-    static constexpr float WALL_OUT_Y_MIN    = -100.5f;
+    static constexpr float WALL_OUT_Y_MIN    = -104.5f;
     static constexpr float WALL_OUT_Y_MAX    =  123.5f;
-    static constexpr float WALL_Y_C          = 0.5f * (WALL_OUT_Y_MIN + WALL_OUT_Y_MAX); // +11.5f
-    static constexpr float WALL_Y_H          = 0.5f * (WALL_OUT_Y_MAX - WALL_OUT_Y_MIN); // 112.0f
+    static constexpr float WALL_Y_C          = 0.5f * (WALL_OUT_Y_MIN + WALL_OUT_Y_MAX); // +9.5f
+    static constexpr float WALL_Y_H          = 0.5f * (WALL_OUT_Y_MAX - WALL_OUT_Y_MIN); // 114.0f
     static constexpr float WALL_CORB_OUT     = 3.0f;
     static constexpr float WALL_BASE_BAT_H   = 25.0f; // bottom 25 mm wall base batter height
     static constexpr float WALL_BASE_BAT_OUT = 12.0f; // pronounced +12.0 mm horizontal flare (~64.4-deg slope)
     static constexpr float WALL_PARA_OUT_X   = WALL_OUT_X + WALL_CORB_OUT;     // 126.5f
-    static constexpr float WALL_PARA_OUT_Y0  = WALL_OUT_Y_MIN - WALL_CORB_OUT; // -103.5f
+    static constexpr float WALL_PARA_OUT_Y0  = WALL_OUT_Y_MIN - WALL_CORB_OUT; // -107.5f
     static constexpr float WALL_PARA_OUT_Y1  = WALL_OUT_Y_MAX + WALL_CORB_OUT; // +126.5f
     static constexpr float WALL_WALK_OUT_X   = 118.9f;  // inner parapet face (7.6 mm thick parapet)
-    static constexpr float WALL_WALK_OUT_Y0  = -95.9f;
+    static constexpr float WALL_WALK_OUT_Y0  = -99.9f;
     static constexpr float WALL_WALK_OUT_Y1  =  118.9f;
     static constexpr float WALL_WALK_IN_X    =  93.0f;  // upper walkway inner edge (25.9 mm wide walk)
-    static constexpr float WALL_WALK_IN_Y0   = -70.0f;
+    static constexpr float WALL_WALK_IN_Y0   = -74.0f;
     static constexpr float WALL_WALK_IN_Y1   =  93.0f;
     static constexpr float WALL_COURT_IN_X   = 103.5f;  // lower courtyard wall inner face (20.0 mm thick wall)
-    static constexpr float WALL_COURT_IN_Y0  = -80.5f;
+    static constexpr float WALL_COURT_IN_Y0  = -84.5f;
     static constexpr float WALL_COURT_IN_Y1  =  103.5f;
-    static constexpr float WALL_COURT_HY_LOW = 0.5f * (WALL_COURT_IN_Y1 - WALL_COURT_IN_Y0); // 92.0f
-    static constexpr float WALL_COURT_HY_TOP = 0.5f * (WALL_WALK_IN_Y1  - WALL_WALK_IN_Y0);  // 81.5f
+    static constexpr float WALL_COURT_HY_LOW = 0.5f * (WALL_COURT_IN_Y1 - WALL_COURT_IN_Y0); // 94.0f
+    static constexpr float WALL_COURT_HY_TOP = 0.5f * (WALL_WALK_IN_Y1  - WALL_WALK_IN_Y0);  // 83.5f
 
-    // Corner bastion turrets (identical size/details; front turrets shifted +8.0 mm in +Y to (±110, -87))
+    // Corner bastion turrets (identical size/details; front turrets at (±110, -91))
     static constexpr float TWR_X      = 110.0f;
-    static constexpr float TWR_F_Y    = -87.0f;
+    static constexpr float TWR_F_Y    = -91.0f;
     static constexpr float TWR_R_Y    =  110.0f;
     static constexpr float TWR_F_R    = 32.5f; // Ø65 mm shaft, Ø71 mm crown, Ø56.2 mm inner deck
     static constexpr float TWR_R_R    = 33.0f; // Ø66 mm shaft, Ø72 mm crown, Ø57.2 mm inner deck
     static constexpr float TWR_F_R_IN = 28.1f;
     static constexpr float TWR_R_R_IN = 28.6f;
 
-    // Rear turret stair step elevations (4 uniform 6.75 mm rises from 75 -> 102; steps 0..2 stay < 97 mm parapet)
-    static constexpr float TWR_R_STAIR_Z[4] = {81.75f, 88.50f, 95.25f, Z_TWR_R_DECK};
+    // Turret access stair elevations (8.50 mm treads; uniform 8.67 mm front rises & 8.50 mm rear rises)
+    static constexpr float TWR_F_STAIR_Z[3] = {83.67f, 92.33f, Z_TWR_F_DECK};
+    static constexpr float TWR_R_STAIR_Z[4] = {83.50f, 92.00f, 100.50f, Z_TWR_R_DECK};
 
-    // Outward-bulging gatehouse (identical size/details; shifted +8.0 mm in +Y flush with front curtain wall)
+    // Outward-bulging gatehouse (identical size/details; flush with front curtain wall)
     static constexpr float GH_HALF_X      = 38.0f;
     static constexpr float GH_PARA_HALF_X = 40.5f;
     static constexpr float GH_WALK_HALF_X = 32.9f;
-    static constexpr float GH_Y_MIN       = -114.5f; // outer main wall (+14.0 mm ahead of front wall)
-    static constexpr float GH_Y_MAX       = WALL_WALK_IN_Y0; // -70.0f (flush with front walk inner edge)
-    static constexpr float GH_Y_C         = 0.5f * (GH_Y_MIN + GH_Y_MAX); // -92.25f
+    static constexpr float GH_Y_MIN       = -118.5f; // outer main wall (+14.0 mm ahead of front wall)
+    static constexpr float GH_Y_MAX       = WALL_WALK_IN_Y0; // -74.0f (flush with front walk inner edge)
+    static constexpr float GH_Y_C         = 0.5f * (GH_Y_MIN + GH_Y_MAX); // -96.25f
     static constexpr float GH_Y_H         = 0.5f * (GH_Y_MAX - GH_Y_MIN); // 22.25f
-    static constexpr float GH_PARA_Y_MIN  = -117.5f; // outer parapet face
-    static constexpr float GH_WALK_Y_MIN  = -109.9f; // inner parapet face (7.6 mm thick parapet)
-    static constexpr float GH_COURT_LOW_Y = WALL_COURT_IN_Y0; // -80.5f (flush with thinned front wall)
+    static constexpr float GH_PARA_Y_MIN  = -121.5f; // outer parapet face
+    static constexpr float GH_WALK_Y_MIN  = -113.9f; // inner parapet face (7.6 mm thick parapet)
+    static constexpr float GH_COURT_LOW_Y = WALL_COURT_IN_Y0; // -84.5f (flush with thinned front wall)
     static constexpr float GATE_HALF_W    = 19.0f;   // 38.0 mm wide smooth Gothic gate tunnel
 
-    // Central open-back Keep (shortened 13.0 mm front-to-back: y in [+49, +123.5] = 74.5 mm deep, flush with rear wall)
+    // Central open-back Keep (lengthened +2.0 mm front-to-back: y in [+47, +123.5] = 76.5 mm deep, flush with rear wall)
     static constexpr float KEEP_X0 = -52.0f;
     static constexpr float KEEP_X1 =  52.0f;
-    static constexpr float KEEP_Y0 =  49.0f;
+    static constexpr float KEEP_Y0 =  47.0f;
     static constexpr float KEEP_Y1 = WALL_OUT_Y_MAX; // 123.5f
     static constexpr float KEEP_CX = 0.0f;
-    static constexpr float KEEP_CY = 0.5f * (KEEP_Y0 + KEEP_Y1); // 86.25f
+    static constexpr float KEEP_CY = 0.5f * (KEEP_Y0 + KEEP_Y1); // 85.25f
     static constexpr float KEEP_HX = 0.5f * (KEEP_X1 - KEEP_X0); // 52.0f
-    static constexpr float KEEP_HY = 0.5f * (KEEP_Y1 - KEEP_Y0); // 37.25f
+    static constexpr float KEEP_HY = 0.5f * (KEEP_Y1 - KEEP_Y0); // 38.25f
 
-    // Precision FDM-tolerant LEGO-compatible stud parameters (calibrated from 2 test prints: +0.20 mm -> 5.10 mm)
+    // Precision FDM-tolerant LEGO-compatible stud parameters (calibrated from 3 test prints: 4.90 loose, 5.10 tight -> 5.00 mm)
     static constexpr float LEGO_PITCH   = 8.00f; // exact standard LEGO stud pitch
-    static constexpr float LEGO_STUD_R  = 2.55f; // 5.10 mm modeled for tight LEGO minifigure foot grip!
+    static constexpr float LEGO_STUD_R  = 2.50f; // 5.00 mm modeled for ideal LEGO minifigure foot click!
     static constexpr float LEGO_STUD_H  = 1.70f; // standard LEGO stud height
     static constexpr float LEGO_CHAMFER = 0.20f; // 0.20 mm 45-deg lead-in top chamfer
 
@@ -626,31 +627,48 @@ inline float sdStudGrid(const Vec3& p, float x0, int nx, float y0, int ny, float
     return std::min(curD, sdLegoStud(p, x0 + float(ix) * LEGO_PITCH, y0 + float(iy) * LEGO_PITCH, z_floor));
 }
 
-// O(1) circular rosette of 29 LEGO studs centered on wider turret (tcx, tcy):
-// full 5x5 core (dx, dy in {0, ±8, ±16}) + 4 outer compass-point studs (±24, 0) & (0, ±24), r_max = 24.0 mm
-inline float sdTurretStuds(const Vec3& p, float tcx, float tcy, float z_floor, float curD) {
+// O(1) turret stud field in X-mirrored (ap.x = |p.x|, tcx = +TWR_X) coordinates:
+//   - Core 29-stud circular rosette (gx^2 + gy^2 <= 9) inside battlements
+//   - Extra exact-8 mm-grid studs filling the open battlement-free stair thresholds:
+//     * Front turrets (+8 studs -> 37 total): (+3,+1),(+1,+3),(+3,+2),(+2,+3),(+4,0),(0,+4),(+4,+1),(+1,+4) in inward (gxIn=-ix, gy)
+//     * Rear turrets  (+3 studs -> 32 total): (+1,-3),(0,-4),(+1,-4) in inward (gxIn=-ix, gy)
+inline float sdTurretStuds(const Vec3& p, float tcx, float tcy, float z_floor, bool isFront, float curD) {
     using namespace CastleSpec;
     float dzB = std::max((z_floor - 0.85f) - p.z, p.z - (z_floor + LEGO_STUD_H));
-    float rB  = std::hypot(p.x - tcx, p.y - tcy) - 27.5f;
+    float rB  = std::hypot(p.x - tcx, p.y - tcy) - 36.5f;
     if (std::max(dzB, rB) >= curD) return curD;
 
     int ix = (int)std::lround((p.x - tcx) / LEGO_PITCH);
     int iy = (int)std::lround((p.y - tcy) / LEGO_PITCH);
-    if (ix < -3) ix = -3; else if (ix > 3) ix = 3;
-    if (iy < -3) iy = -3; else if (iy > 3) iy = 3;
-    auto isValid = [](int gx, int gy) {
-        return (gx * gx + gy * gy) <= 9; // allows 5x5 (max 4+4=8) and (±3,0)/(0,±3) (9), excludes (±3,±1..3)
+    if (ix < -4) ix = -4; else if (ix > 4) ix = 4;
+    if (iy < -4) iy = -4; else if (iy > 4) iy = 4;
+    auto isValid = [isFront](int gx, int gy) {
+        if (gx * gx + gy * gy <= 9) return true; // core 29-stud rosette
+        int gxIn = -gx; // ap.x < TWR_X is inward toward castle center
+        if (isFront) {
+            return (gxIn == 3 && (gy == 1 || gy == 2))
+                || (gy == 3 && (gxIn == 1 || gxIn == 2))
+                || (gxIn == 4 && (gy == 0 || gy == 1))
+                || (gy == 4 && (gxIn == 0 || gxIn == 1));
+        } else {
+            return (gxIn == 1 && (gy == -3 || gy == -4))
+                || (gxIn == 0 && gy == -4);
+        }
     };
     if (isValid(ix, iy)) {
         return std::min(curD, sdLegoStud(p, tcx + float(ix) * LEGO_PITCH, tcy + float(iy) * LEGO_PITCH, z_floor));
     }
-    // Check nearest valid inward rosette neighbors for smooth SDF continuity
-    int ixIn = (ix > 0) ? (ix - 1) : ((ix < 0) ? (ix + 1) : 0);
-    int iyIn = (iy > 0) ? (iy - 1) : ((iy < 0) ? (iy + 1) : 0);
+    // Check nearest valid inward rosette/threshold neighbors for smooth SDF continuity
     float dBest = curD;
-    if (isValid(ixIn, iy))   dBest = std::min(dBest, sdLegoStud(p, tcx + float(ixIn) * LEGO_PITCH, tcy + float(iy) * LEGO_PITCH, z_floor));
-    if (isValid(ix, iyIn))   dBest = std::min(dBest, sdLegoStud(p, tcx + float(ix) * LEGO_PITCH, tcy + float(iyIn) * LEGO_PITCH, z_floor));
-    if (isValid(ixIn, iyIn)) dBest = std::min(dBest, sdLegoStud(p, tcx + float(ixIn) * LEGO_PITCH, tcy + float(iyIn) * LEGO_PITCH, z_floor));
+    for (int dy = -1; dy <= 1; ++dy) {
+        for (int dx = -1; dx <= 1; ++dx) {
+            if (dx == 0 && dy == 0) continue;
+            int nx = ix + dx, ny = iy + dy;
+            if (isValid(nx, ny)) {
+                dBest = std::min(dBest, sdLegoStud(p, tcx + float(nx) * LEGO_PITCH, tcy + float(ny) * LEGO_PITCH, z_floor));
+            }
+        }
+    }
     return dBest;
 }
 
@@ -660,21 +678,26 @@ inline float legoStudsSDF(const Vec3& p, float curD = 1e6f) {
     float ds = curD;
     Vec3 ap(std::fabs(p.x), p.y, p.z); // X-mirrored point for symmetric left/right castle zones!
 
-    // 1. OPEN COURTYARD FLOOR (z = Z_COURT, skipping smooth gate tunnel y < -80.5 & front turret plinth discs)
+    // 0. FRONT GATEHOUSE CAUSEWAY STEP (lower step z = 7.5 mm only; top landing/gate threshold stays smooth!)
+    if (p.z > 6.0f && p.z < 11.0f && std::fabs(p.x) < 16.0f && p.y < GH_Y_MIN - 6.0f && p.y > GH_Y_MIN - 16.0f) {
+        ds = sdStudGrid(p, -12.0f, 4, GH_Y_MIN - 11.25f, 1, 7.5f, ds); // Lower step (z = 7.5 mm, y = -129.75)
+    }
+
+    // 1. OPEN COURTYARD FLOOR (z = Z_COURT, skipping smooth gate tunnel y < -84.5 & front turret plinth discs)
     if (p.z > Z_COURT - 2.0f && p.z < Z_COURT + 3.5f) {
-        // Main courtyard grid: x in [-96, +96] (25 cols, pitch 8), y in [-75, +21] (13 rows, pitch 8)
+        // Main courtyard grid: x in [-96, +96] (25 cols, pitch 8), y in [-80, +24] (14 rows, pitch 8)
         float dxB = std::max(-99.0f - p.x, p.x - 99.0f);
-        float dyB = std::max(-78.0f - p.y, p.y - 24.0f);
+        float dyB = std::max(-83.0f - p.y, p.y - 27.0f);
         float dzB = std::max((Z_COURT - 0.85f) - p.z, p.z - (Z_COURT + LEGO_STUD_H));
         if (std::max(dxB, std::max(dyB, dzB)) < ds) {
             int ix = (int)std::lround((p.x + 96.0f) / LEGO_PITCH);
-            int iy = (int)std::lround((p.y + 75.0f) / LEGO_PITCH);
+            int iy = (int)std::lround((p.y + 80.0f) / LEGO_PITCH);
             if (ix < 0) ix = 0; else if (ix > 24) ix = 24;
-            if (iy < 0) iy = 0; else if (iy > 12) iy = 12;
+            if (iy < 0) iy = 0; else if (iy > 13) iy = 13;
             auto evalCourt = [&](int gx, int gy) -> float {
-                if (gx < 0 || gx > 24 || gy < 0 || gy > 12) return 1e6f;
+                if (gx < 0 || gx > 24 || gy < 0 || gy > 13) return 1e6f;
                 float cx = -96.0f + float(gx) * LEGO_PITCH;
-                float cy = -75.0f + float(gy) * LEGO_PITCH;
+                float cy = -80.0f + float(gy) * LEGO_PITCH;
                 if (std::hypot(std::fabs(cx) - TWR_X, cy - TWR_F_Y) < 38.5f) return 1e6f;
                 return sdLegoStud(p, cx, cy, Z_COURT);
             };
@@ -686,17 +709,14 @@ inline float legoStudsSDF(const Vec3& p, float curD = 1e6f) {
             }
             ds = std::min(ds, dc);
         }
-        // Central courtyard row ahead of Keep front steps (y = +29, x = -40..+40, 11 studs on exact courtyard grid)
-        ds = sdStudGrid(p, -40.0f, 11, 29.0f, 1, Z_COURT, ds);
-        // Flanking Keep front steps on exact same 8 mm courtyard grid: y = +37 (|x| = 32, 40)
-        ds = sdStudGrid(ap, 32.0f, 2, 37.0f, 1, Z_COURT, ds);
+        // Flanking Keep front step on exact same 8 mm courtyard grid: y = +32 (|x| = 32, 40)
+        ds = sdStudGrid(ap, 32.0f, 2, 32.0f, 1, Z_COURT, ds);
     }
 
-    // 2. KEEP CEREMONIAL FRONT STEPS (z = 19 & Z_L1_FLOOR) + KEEP LEVEL 1 INTERIOR FLOOR (z = Z_L1_FLOOR)
-    if (p.z > Z_COURT + 2.5f && p.z < Z_L1_FLOOR + 3.5f) {
-        ds = sdStudGrid(p, -12.0f,  4, 40.0f, 1, Z_COURT + 4.0f, ds); // Step 0 (4 studs: x = ±4, ±12)
-        ds = sdStudGrid(p,  -4.0f,  2, 46.0f, 1, Z_L1_FLOOR,     ds); // Step 1 inside portal (2 studs: x = ±4)
-        ds = sdStudGrid(p, -36.0f, 10, 63.0f, 8, Z_L1_FLOOR,     ds); // Keep Level 1 interior (10 x 8 = 80 studs)
+    // 2. KEEP CEREMONIAL FRONT STEP (single 8.0 mm-rise step -> z = Z_L1_FLOOR, full 4-stud row!) + KEEP LEVEL 1 INTERIOR
+    if (p.z > Z_L1_FLOOR - 1.5f && p.z < Z_L1_FLOOR + 3.5f) {
+        ds = sdStudGrid(p, -12.0f,  4, KEEP_Y0 - 6.5f, 1, Z_L1_FLOOR, ds); // Ceremonial landing (4 studs: x=±4,±12, y=40.5, 4.3 mm clear of portal frame!)
+        ds = sdStudGrid(p, -36.0f, 10, 62.0f,          8, Z_L1_FLOOR, ds); // Keep Level 1 interior (10 x 8 = 80 studs)
     }
 
     // 3. COURTYARD STAIRCASES (L & R, 8 steps of 8.0 mm tread x 7.5 mm rise, y = 29..93, single row of studs on EVERY step!)
@@ -712,27 +732,27 @@ inline float legoStudsSDF(const Vec3& p, float curD = 1e6f) {
 
     // 4. WALL WALKS + GATEHOUSE TOP DECK + REAR STAIR LANDINGS (all on exact z = Z_WALL_DECK)
     if (p.z > Z_WALL_DECK - 1.5f && p.z < Z_WALL_DECK + 3.5f) {
-        // Front wall walk (3 rows x 14 cols: x = ±4..±52, y = -73.9, -81.9, -89.9; 5.5 mm clear of 4b stair riser at ±57.5)
-        ds = sdStudGrid(p, -52.0f, 14, -89.9f, 3, Z_WALL_DECK, ds);
-        // Gatehouse outward bulge extra 2 front rows (2 rows x 8 cols: x = ±4..±28, y = -97.9, -105.9)
-        ds = sdStudGrid(p, -28.0f,  8, -105.9f, 2, Z_WALL_DECK, ds);
-        // Left & Right side wall walks (3 cols x 10 rows per side: |x| = 98, 106, 114; y = -29..+43, 5.5 mm clear of both risers!)
-        ds = sdStudGrid(ap, 98.0f,  3, -29.0f, 10, Z_WALL_DECK, ds);
+        // Front wall walk (3 rows x 14 cols: x = ±4..±52, y = -77.9, -85.9, -93.9; 5.5 mm clear of 4b stair riser at ±57.5)
+        ds = sdStudGrid(p, -52.0f, 14, -93.9f, 3, Z_WALL_DECK, ds);
+        // Gatehouse outward bulge extra 2 front rows (2 rows x 8 cols: x = ±4..±28, y = -101.9, -109.9)
+        ds = sdStudGrid(p, -28.0f,  8, -109.9f, 2, Z_WALL_DECK, ds);
+        // Left & Right side wall walks (3 cols x 10 rows per side: |x| = 98, 106, 114; y = -31..+41, 7.5 mm clear of both risers!)
+        ds = sdStudGrid(ap, 98.0f,  3, -31.0f, 10, Z_WALL_DECK, ds);
         // Rear stair landings (2 cols x 3 rows per side: |x| = 60, 68; y = 98, 106, 114; clear of wider rear turrets)
         ds = sdStudGrid(ap, 60.0f,  2,  98.0f,  3, Z_WALL_DECK, ds);
     }
 
     // 5. TURRET ACCESS STAIRS (Full unobstructed 8.50 mm LEGO-element treads completely clear of turret crowns!)
     if (p.z > Z_WALL_DECK + 4.0f && p.z < Z_TWR_R_DECK - 3.0f) {
-        // Front turret side stairs (4a): s=0 (y=-38.75, z=81.33) & s=1 (y=-47.25, z=87.67), |x|=98,106,114
-        if (ap.x > 93.0f && p.y < -34.0f && p.y > -52.0f) {
-            ds = sdStudGrid(ap, 98.0f, 3, -38.75f, 1, 81.33f, ds);
-            ds = sdStudGrid(ap, 98.0f, 3, -47.25f, 1, 87.67f, ds);
+        // Front turret side stairs (4a): s=0 (y=-42.75) & s=1 (y=-51.25), z=TWR_F_STAIR_Z[0..1], |x|=98,106,114
+        if (ap.x > 93.0f && p.y < -38.0f && p.y > -56.0f) {
+            ds = sdStudGrid(ap, 98.0f, 3, -42.75f, 1, TWR_F_STAIR_Z[0], ds);
+            ds = sdStudGrid(ap, 98.0f, 3, -51.25f, 1, TWR_F_STAIR_Z[1], ds);
         }
-        // Front turret front stairs (4b): s=0 (|x|=61.75, z=81.33) & s=1 (|x|=70.25, z=87.67), y=-89.9,-81.9,-73.9
-        if (ap.x > 57.0f && ap.x < 75.0f && p.y < -69.0f && p.y > -95.0f) {
-            ds = sdStudGrid(ap, 61.75f, 1, -89.9f, 3, 81.33f, ds);
-            ds = sdStudGrid(ap, 70.25f, 1, -89.9f, 3, 87.67f, ds);
+        // Front turret front stairs (4b): s=0 (|x|=61.75) & s=1 (|x|=70.25), z=TWR_F_STAIR_Z[0..1], y=-93.9,-85.9,-77.9
+        if (ap.x > 57.0f && ap.x < 75.0f && p.y < -73.0f && p.y > -99.0f) {
+            ds = sdStudGrid(ap, 61.75f, 1, -93.9f, 3, TWR_F_STAIR_Z[0], ds);
+            ds = sdStudGrid(ap, 70.25f, 1, -93.9f, 3, TWR_F_STAIR_Z[1], ds);
         }
         // Rear turret side stairs (4c): s=0,1,2 (y=52.75, 61.25, 69.75; z=TWR_R_STAIR_Z[0..2]), |x|=98,106,114
         if (ap.x > 93.0f && p.y > 48.0f && p.y < 75.0f) {
@@ -742,24 +762,24 @@ inline float legoStudsSDF(const Vec3& p, float curD = 1e6f) {
         }
     }
 
-    // 6. FRONT CORNER TURRET TOPS (z = Z_TWR_F_DECK, 29-stud circular rosette centered at (±TWR_X, TWR_F_Y))
+    // 6. FRONT CORNER TURRET TOPS (z = Z_TWR_F_DECK, 37 studs per turret: 29 rosette + 8 open-threshold studs!)
     if (p.z > Z_TWR_F_DECK - 1.5f && p.z < Z_TWR_F_DECK + 3.5f) {
-        ds = sdTurretStuds(ap, TWR_X, TWR_F_Y, Z_TWR_F_DECK, ds);
+        ds = sdTurretStuds(ap, TWR_X, TWR_F_Y, Z_TWR_F_DECK, true, ds);
     }
 
-    // 7. REAR CORNER TURRET TOPS (z = Z_TWR_R_DECK, 29-stud circular rosette centered at (±TWR_X, TWR_R_Y))
+    // 7. REAR CORNER TURRET TOPS (z = Z_TWR_R_DECK, 32 studs per turret: 29 rosette + 3 open-threshold studs!)
     if (p.z > Z_TWR_R_DECK - 1.5f && p.z < Z_TWR_R_DECK + 3.5f) {
-        ds = sdTurretStuds(ap, TWR_X, TWR_R_Y, Z_TWR_R_DECK, ds);
+        ds = sdTurretStuds(ap, TWR_X, TWR_R_Y, Z_TWR_R_DECK, false, ds);
     }
 
     // 8. KEEP LEVEL 2 INTERIOR FLOOR (z = Z_L2_FLOOR, 10 x 8 = 80 studs)
     if (p.z > Z_L2_FLOOR - 1.5f && p.z < Z_L2_FLOOR + 3.5f) {
-        ds = sdStudGrid(p, -36.0f, 10, 63.0f, 8, Z_L2_FLOOR, ds);
+        ds = sdStudGrid(p, -36.0f, 10, 62.0f, 8, Z_L2_FLOOR, ds);
     }
 
     // 9. KEEP ROOF DECK (z = Z_KEEP_DECK, 11 x 8 = 88 studs)
     if (p.z > Z_KEEP_DECK - 1.5f && p.z < Z_KEEP_DECK + 3.5f) {
-        ds = sdStudGrid(p, -40.0f, 11, 58.25f, 8, Z_KEEP_DECK, ds);
+        ds = sdStudGrid(p, -40.0f, 11, 57.25f, 8, Z_KEEP_DECK, ds);
     }
 
     return ds;
@@ -786,30 +806,25 @@ inline float castleSDF(const Vec3& p) {
     }
 
     // ------------------------------------------------------------------------
-    // 2. FRONT STEPPED STONE CAUSEWAY (world y = -131.3 to -113.5 mm, shifted +8 mm with gatehouse)
+    // 2. FRONT STEPPED STONE CAUSEWAY (2 steeper 7.5 mm-rise x 8.5 mm-tread steps -> full 4-stud LEGO rows!)
+    //    Step 0 (z = 7.5 mm): y in [GH_Y_MIN - 15.5, GH_Y_MIN - 7.0] (-134.0 .. -125.5)
+    //    Step 1 (z = 15.0 mm): y in [GH_Y_MIN - 7.0, GH_Y_MIN + 7.5] (-125.5 .. -111.0, flush into gate tunnel)
     // ------------------------------------------------------------------------
     {
-        float d_b = sdBoxMinMax(p, -26.0f, 26.0f, GH_Y_MIN - 19.0f, GH_Y_MIN + 9.0f, -2.0f, Z_COURT + 8.0f);
+        float d_b = sdBoxMinMax(p, -26.0f, 26.0f, GH_Y_MIN - 18.0f, GH_Y_MIN + 9.0f, -2.0f, Z_COURT + 8.0f);
         if (d_b < d + 3.0f) {
-            float yStart = GH_Y_MIN - 16.8f; // -131.3 mm
-            float yEnd   = GH_Y_MIN + 1.0f;  // -113.5 mm
-            int nSteps   = 4;
-            float stepRun  = (yEnd - yStart) / float(nSteps);   // 4.45 mm deep treads
-            float stepRise = Z_COURT / float(nSteps);           // 3.75 mm gentle rise (~40 deg shallow pitch)
+            float yStart = GH_Y_MIN - 15.5f; // -134.0 mm
+            float yEnd   = GH_Y_MIN -  1.5f; // -120.0 mm
+            float d_s0 = sdBoxMinMax(p, -20.5f, 20.5f, yStart,          GH_Y_MIN + 7.5f, -2.0f, 7.5f,    0.35f);
+            float d_s1 = sdBoxMinMax(p, -20.5f, 20.5f, GH_Y_MIN - 7.0f, GH_Y_MIN + 7.5f, -2.0f, Z_COURT, 0.35f);
+            float d_steps = std::min(d_s0, d_s1);
 
-            float d_steps = 1e9f;
-            for (int s = 0; s < nSteps; ++s) {
-                float sy0 = yStart + s * stepRun;
-                float sz1 = (s + 1) * stepRise;
-                float sb = sdBoxMinMax(p, -20.5f, 20.5f, sy0, GH_Y_MIN + 7.5f, -2.0f, sz1, 0.35f);
-                d_steps = std::min(d_steps, sb);
-            }
-            // Flanking stone curbs (matching shallower pitch)
+            // Flanking stone curbs (matching steeper 2-step pitch)
             float ty = clampf((p.y - yStart) / (yEnd - yStart), 0.0f, 1.0f);
-            float z_curb = lerpf(4.5f, Z_COURT + 4.0f, ty);
+            float z_curb = lerpf(8.5f, Z_COURT + 4.0f, ty);
             float dz_c = (p.z - z_curb) * 0.72f;
             float dx_c = std::fabs(std::fabs(p.x) - 21.8f) - 2.6f;
-            float dy_c = std::max((GH_Y_MIN - 16.3f) - p.y, p.y - (GH_Y_MIN + 3.5f));
+            float dy_c = std::max((yStart + 0.5f) - p.y, p.y - (GH_Y_MIN + 2.0f));
             float cx = std::max(dx_c, 0.0f), cy = std::max(dy_c, 0.0f), cz = std::max(dz_c, 0.0f);
             float d_curb = std::sqrt(cx*cx + cy*cy + cz*cz) + std::min(std::max(dx_c, std::max(dy_c, dz_c)), 0.0f) - 0.45f;
 
@@ -906,11 +921,11 @@ inline float castleSDF(const Vec3& p) {
             if (p.z > Z_WALL_DECK + 8.0f && maxOut > -8.0f) {
                 float d_emb_u = 1e6f;
                 if (dFromOutX > dFromOutY) {
-                    // Left & Right side walls (clear span y in [-51.5, +74.0] = 125.5 mm, centered at y = +11.25):
-                    // 3 evenly spaced 15.5 mm crenels at pitch 35.25 mm -> ALL 4 merlons exact 19.75 mm wide!
-                    float dyS = std::fabs(p.y - 11.25f);
+                    // Left & Right side walls (clear span y in [-55.5, +74.0] = 129.5 mm, centered at y = +9.25):
+                    // 3 evenly spaced 15.5 mm crenels at pitch 36.25 mm -> ALL 4 merlons exact 20.75 mm wide!
+                    float dyS = std::fabs(p.y - 9.25f);
                     float d1 = dyS - 7.20f;
-                    float d2 = std::fabs(dyS - 35.25f) - 7.20f;
+                    float d2 = std::fabs(dyS - 36.25f) - 7.20f;
                     d_emb_u = std::min(d1, d2);
                 } else if (p.y < WY_C) {
                     // Front wall flanking gatehouse & wider front turret (clear span |x| in [40.5, 74.5] = 34.0 mm):
@@ -931,9 +946,9 @@ inline float castleSDF(const Vec3& p) {
                 float u = (dFromOutX > dFromOutY) ? p.y : p.x;
                 bool skipFrontGate = (p.y < WALL_WALK_IN_Y0 - 2.0f && std::fabs(p.x) < 42.0f);
                 bool skipRearKeep  = (p.y >  95.0f && std::fabs(p.x) < 56.0f);
-                bool validSpan = (dFromOutX > dFromOutY) ? (p.y > -51.0f && p.y < 74.0f) : (std::fabs(u) < 76.0f);
+                bool validSpan = (dFromOutX > dFromOutY) ? (p.y > -55.0f && p.y < 74.0f) : (std::fabs(u) < 76.0f);
                 if (!skipFrontGate && !skipRearKeep && validSpan) {
-                    float uShift = (dFromOutX > dFromOutY) ? (p.y - 11.25f) : u;
+                    float uShift = (dFromOutX > dFromOutY) ? (p.y - 9.25f) : u;
                     float uf = std::fmod(uShift + 306.0f, 36.0f) - 18.0f;
                     float d_s2 = sdGothicArch2D(uf, p.z, 1.55f, Z_COURT + 20.0f, Z_COURT + 34.0f, Z_COURT + 38.0f);
                     float d_depth = -3.6f - maxOut;
@@ -989,33 +1004,35 @@ inline float castleSDF(const Vec3& p) {
 
         float ax = std::fabs(p.x);
 
-        // 4a. Side-wall stairs climbing from wall walk (z=75) -> Wider Front Corner Towers (z=94):
-        //     Full unobstructed 8.50 mm LEGO treads completely outside front turret crown (y = -34.5 -> -43.0 -> -51.5)!
-        float d_sbF = sdBoxMinMax(Vec3(ax, p.y, p.z), 91.0f, 123.5f, -69.0f, -32.5f, Z_WALL_DECK - 4.0f, Z_TWR_F_DECK + 4.0f);
+        // 4a. Side-wall stairs climbing from wall walk (z=75) -> Wider Front Corner Towers (z=101):
+        //     Full unobstructed 8.50 mm LEGO treads completely outside front turret crown (y = -38.5 -> -47.0 -> -55.5)!
+        float d_sbF = sdBoxMinMax(Vec3(ax, p.y, p.z), 91.0f, 123.5f, -73.0f, -36.5f, Z_WALL_DECK - 4.0f, Z_TWR_F_DECK + 4.0f);
         if (d_sbF < d + 2.5f) {
             float d_st = 1e9f;
             for (int s = 0; s < 3; ++s) {
-                float y_hi = -34.5f - s * 8.5f;
-                float z_hi = Z_WALL_DECK + (s + 1) * ((Z_TWR_F_DECK - Z_WALL_DECK) / 3.0f);
-                d_st = std::min(d_st, sdBoxMinMax(Vec3(ax, p.y, p.z), 93.0f, 121.5f, -66.5f, y_hi, Z_WALL_DECK - 3.0f, z_hi, 0.35f));
+                float y_hi = -38.5f - s * 8.5f;
+                float z_hi = TWR_F_STAIR_Z[s];
+                float x_hi = (z_hi > Z_WALL_PARA) ? WALL_WALK_OUT_X : 121.5f;
+                d_st = std::min(d_st, sdBoxMinMax(Vec3(ax, p.y, p.z), 93.0f, x_hi, -70.5f, y_hi, Z_WALL_DECK - 3.0f, z_hi, 0.35f));
             }
             d = smin(d, d_st, 0.35f);
         }
 
-        // 4b. Front-wall stairs climbing from front wall walk (z=75) -> Wider Front Corner Towers (z=94):
+        // 4b. Front-wall stairs climbing from front wall walk (z=75) -> Wider Front Corner Towers (z=101):
         //     Full unobstructed 8.50 mm LEGO treads completely outside front turret crown (|x| = 57.5 -> 66.0 -> 74.5)!
-        float d_sbFront = sdBoxMinMax(Vec3(ax, p.y, p.z), 55.5f, 92.0f, -100.5f, -68.0f, Z_WALL_DECK - 4.0f, Z_TWR_F_DECK + 4.0f);
+        float d_sbFront = sdBoxMinMax(Vec3(ax, p.y, p.z), 55.5f, 92.0f, -104.5f, -72.0f, Z_WALL_DECK - 4.0f, Z_TWR_F_DECK + 4.0f);
         if (d_sbFront < d + 2.5f) {
             float d_st = 1e9f;
             for (int s = 0; s < 3; ++s) {
                 float x_lo = 57.5f + s * 8.5f;
-                float z_hi = Z_WALL_DECK + (s + 1) * ((Z_TWR_F_DECK - Z_WALL_DECK) / 3.0f);
-                d_st = std::min(d_st, sdBoxMinMax(Vec3(ax, p.y, p.z), x_lo, 89.5f, -98.5f, -70.0f, Z_WALL_DECK - 3.0f, z_hi, 0.35f));
+                float z_hi = TWR_F_STAIR_Z[s];
+                float y_lo = (z_hi > Z_WALL_PARA) ? WALL_WALK_OUT_Y0 : (WALL_WALK_OUT_Y0 - 2.6f);
+                d_st = std::min(d_st, sdBoxMinMax(Vec3(ax, p.y, p.z), x_lo, 89.5f, y_lo, -74.0f, Z_WALL_DECK - 3.0f, z_hi, 0.35f));
             }
             d = smin(d, d_st, 0.35f);
         }
 
-        // 4c. Side-wall stairs climbing from wall walk (z=75) -> Wider Rear Corner Towers (z=102):
+        // 4c. Side-wall stairs climbing from wall walk (z=75) -> Wider Rear Corner Towers (z=109):
         //     Full unobstructed 8.50 mm LEGO treads completely outside rear turret crown (y = 48.5 -> 57.0 -> 65.5 -> 74.0)!
         float d_sbR = sdBoxMinMax(Vec3(ax, p.y, p.z), 91.0f, 123.5f, 46.5f, 91.5f, Z_WALL_DECK - 4.0f, Z_TWR_R_DECK + 4.0f);
         if (d_sbR < d + 2.5f) {
@@ -1023,7 +1040,7 @@ inline float castleSDF(const Vec3& p) {
             for (int s = 0; s < 4; ++s) {
                 float y_lo = 48.5f + s * 8.5f;
                 float z_hi = TWR_R_STAIR_Z[s];
-                float x_hi = (s == 3) ? 118.9f : 121.5f; // step 3 (z=102) stays flush inside 97 mm side parapet
+                float x_hi = (z_hi > Z_WALL_PARA) ? WALL_WALK_OUT_X : 121.5f; // steps > 97 mm stay flush inside side parapet
                 d_st = std::min(d_st, sdBoxMinMax(Vec3(ax, p.y, p.z), 93.0f, x_hi, y_lo, 89.5f, Z_WALL_DECK - 3.0f, z_hi, 0.35f));
             }
             d = smin(d, d_st, 0.35f);
@@ -1072,18 +1089,22 @@ inline float castleSDF(const Vec3& p) {
 
             float d_gh = smin(d_gh_shaft, std::min(d_gh_crown, d_pil), 0.65f);
 
-            // Clean corbel brackets under outward-bulging front & side gatehouse overhangs (blends smoothly into parapet)
+            // Clean corbel brackets under outward-bulging front & side gatehouse overhangs:
+            // On the front face, suppress generic ribs over the arch crown (|x| < 12.5) so the corbel-integrated
+            // Gothic arch voussoirs + sculpted central keystone-console carry the parapet authentically!
             float corbM = smoothstep(Z_WALL_DECK - 8.0f, Z_WALL_DECK - 5.2f, p.z)
                         * smoothstep(Z_WALL_DECK + 0.4f, Z_WALL_DECK - 2.2f, p.z);
             if (corbM > 0.001f) {
                 float fMask = smoothstep(GH_Y_MIN + 1.5f, GH_Y_MIN - 0.5f, p.y)
                             * smoothstep(GH_Y_MIN - 4.5f, GH_Y_MIN - 2.3f, p.y)
-                            * smoothstep(40.0f, 38.0f, std::fabs(p.x));
+                            * smoothstep(40.0f, 38.0f, std::fabs(p.x))
+                            * smoothstep(10.5f, 13.0f, std::fabs(p.x));
                 float sMask = smoothstep(37.0f, 39.0f, std::fabs(p.x)) * smoothstep(42.0f, 40.0f, std::fabs(p.x))
                             * smoothstep(GH_Y_MIN + 17.5f, GH_Y_MIN + 15.0f, p.y)
                             * smoothstep(GH_Y_MIN - 2.5f,  GH_Y_MIN,         p.y);
                 if (fMask > 0.001f) {
-                    float uf = std::fabs(std::fmod(p.x + 200.0f, 9.5f) - 4.75f);
+                    // Symmetric flanking corbel brackets at |x| = 14.5, 24.0, 33.5 framing the arch haunches!
+                    float uf = std::fabs(std::fmod(std::fabs(p.x) - 14.5f + 4.75f + 95.0f, 9.5f) - 4.75f);
                     d_gh -= 0.72f * smoothstep(2.4f, 1.2f, uf) * corbM * fMask;
                 }
                 if (sMask > 0.001f) {
@@ -1130,22 +1151,42 @@ inline float castleSDF(const Vec3& p) {
                 ghProtect = std::min(ghProtect, smoothstep(-0.4f, 1.8f, d_cut));
             }
 
-            // Carved stone Voussoir Arch Ring framing outer front portal (y = GH_Y_MIN);
-            // inner courtyard portal exits cleanly through the y = -80.5 wall and 45-deg corbel
-            if (p.z > Z_COURT - 1.0f && p.z < Z_COURT + 59.0f && std::fabs(p.x) < 27.0f && p.y < GH_Y_MIN + 5.5f) {
-                float d_ao = sdGothicArch2D(p.x, p.z, 23.2f, Z_COURT - 1.0f, Z_COURT + 28.0f, Z_COURT + 56.5f);
-                float d_ai = sdGothicArch2D(p.x, p.z, GATE_HALF_W, Z_COURT - 1.0f, Z_COURT + 28.0f, Z_COURT + 52.0f);
-                float d_ring = std::max(d_ao, -d_ai);
-                float dyFR = std::fabs(p.y - (GH_Y_MIN - 0.3f)) - 1.6f;
+            // Corbel-Integrated Carved Stone Voussoir Arch Ring + Sculpted Gothic Keystone-Corbel (y = GH_Y_MIN -> GH_PARA_Y_MIN):
+            // Upper voussoirs flare smoothly forward with the corbel overhang to carry the parapet explicitly,
+            // locking into a bold projecting tapered keystone-console at x = 0 beneath the heraldic shield!
+            if (p.z > Z_COURT - 1.0f && p.z < Z_WALL_DECK + 3.0f && std::fabs(p.x) < 27.0f && p.y < GH_Y_MIN + 5.5f) {
+                float d_ao = sdGothicArch2D(p.x, p.z, 23.2f, Z_COURT - 1.0f, Z_COURT + 32.0f, Z_COURT + 60.5f);
+                float d_ai = sdGothicArch2D(p.x, p.z, GATE_HALF_W, Z_COURT - 1.0f, Z_COURT + 32.0f, Z_COURT + 56.0f);
+                float d_ring = std::max(std::max(d_ao, -d_ai), p.z - (Z_WALL_DECK - 0.8f));
+                // Flare the voussoir front face smoothly outward alongside the corbel overhang (z = 67.2 -> 73.5)
+                float t_vc = clampf((p.z - (Z_WALL_DECK - 7.8f)) / 6.3f, 0.0f, 1.0f);
+                float yVFront = lerpf(GH_Y_MIN - 1.9f, GH_PARA_Y_MIN - 0.85f, t_vc);
+                float yVBack  = GH_Y_MIN + 1.3f;
+                float dyFR = std::max(yVFront - p.y, p.y - yVBack);
                 float d_vous = std::max(d_ring, dyFR);
-                if (std::fabs(d_vous) < 2.2f && p.z > Z_COURT + 27.0f) {
-                    float va = std::atan2(p.z - (Z_COURT + 28.0f), p.x);
+                if (std::fabs(d_vous) < 2.2f && p.z > Z_COURT + 31.0f) {
+                    // Radial carved voussoir joints (suppressed inside the monolithic central keystone)
+                    float keyMask = smoothstep(2.4f, 4.0f, std::fabs(p.x)) + smoothstep(71.5f, 69.5f, p.z);
+                    keyMask = clampf(keyMask, 0.0f, 1.0f);
+                    float va = std::atan2(p.z - (Z_COURT + 32.0f), p.x);
                     float vf = std::fmod(va + PI, PI / 15.0f);
                     float vg = std::min(vf, PI / 15.0f - vf) * 21.0f;
-                    d_vous += 0.42f * (1.0f - smoothstep(0.12f, 0.55f, vg));
+                    d_vous += 0.44f * (1.0f - smoothstep(0.12f, 0.55f, vg)) * keyMask;
                 }
-                d_gh = smin(d_gh, d_vous, 0.32f);
-                ghProtect = std::min(ghProtect, smoothstep(-0.4f, 1.5f, d_vous));
+                // Bold tapered Gothic Keystone-Corbel locking the arch apex into the overhanging parapet (z = 70.2..75.2)
+                float tk = clampf((p.z - 70.2f) / 5.0f, 0.0f, 1.0f);
+                float hwK = lerpf(2.5f, 3.9f, tk);
+                float yKFront = lerpf(GH_Y_MIN - 2.1f, GH_PARA_Y_MIN - 1.35f, smoothstep(0.0f, 0.72f, tk));
+                float kx = std::fabs(p.x) - (hwK - 0.35f);
+                float ky = std::max((yKFront + 0.35f) - p.y, p.y - (GH_Y_MIN + 0.5f));
+                float kz = std::max(70.55f - p.z, p.z - 74.85f);
+                float d_key = std::sqrt(std::max(kx,0.0f)*std::max(kx,0.0f) + std::max(ky,0.0f)*std::max(ky,0.0f) + std::max(kz,0.0f)*std::max(kz,0.0f))
+                            + std::min(std::max(kx, std::max(ky, kz)), 0.0f) - 0.35f;
+                d_key = std::max(d_key, -d_ai);
+
+                float d_arch_all = smin(d_vous, d_key, 0.25f);
+                d_gh = smin(d_gh, d_arch_all, 0.30f);
+                ghProtect = std::min(ghProtect, smoothstep(-0.4f, 1.5f, d_arch_all));
             }
 
             // Carved medieval heater shield centered on the 20 mm-wide central gate merlon
@@ -1201,12 +1242,12 @@ inline float castleSDF(const Vec3& p) {
             d = std::max(d, -d_gh_flat);
         }
 
-        // CARVE 100% SMOOTH PASS-THROUGH POINTED GOTHIC GATE TUNNEL (38 mm wide x 52 mm tall, z = 15..67 mm)
+        // CARVE 100% SMOOTH PASS-THROUGH POINTED GOTHIC GATE TUNNEL (38 mm wide x 56 mm tall, z = 15..71 mm)
         // Extends out to GH_Y_MIN - 15.0 to clear the full +12 mm gatehouse base flare cleanly!
         {
-            float d_tb = sdBoxMinMax(p, -24.0f, 24.0f, GH_Y_MIN - 16.0f, GH_Y_MAX + 6.0f, Z_COURT - 2.0f, Z_COURT + 56.0f);
+            float d_tb = sdBoxMinMax(p, -24.0f, 24.0f, GH_Y_MIN - 16.0f, GH_Y_MAX + 6.0f, Z_COURT - 2.0f, Z_COURT + 60.0f);
             if (d_tb < 4.0f) {
-                float d_tunnel = sdGothicTunnelY(p, 0.0f, GATE_HALF_W, GH_Y_MIN - 15.0f, GH_Y_MAX + 5.0f, Z_COURT, Z_COURT + 28.0f, Z_COURT + 52.0f);
+                float d_tunnel = sdGothicTunnelY(p, 0.0f, GATE_HALF_W, GH_Y_MIN - 15.0f, GH_Y_MAX + 5.0f, Z_COURT, Z_COURT + 32.0f, Z_COURT + 56.0f);
                 d = std::max(d, -d_tunnel);
             }
         }
@@ -1315,10 +1356,10 @@ inline float castleSDF(const Vec3& p) {
                 if (std::max(axk, ayk) > -6.0f) {
                     float d_emb_u = 1e6f;
                     if (axk > ayk) {
-                        // Left & Right faces (81.5 mm after 13 mm Keep shortening):
-                        // 2 wide 14.5 mm crenels at |y - kcy| = 15.5 -> 16.5 mm center merlon, 18.0 mm corner merlons!
+                        // Left & Right faces (83.5 mm):
+                        // 2 wide 14.5 mm crenels at |y - kcy| = 15.75 -> 17.0 mm center merlon, 18.75 mm corner merlons!
                         float dyAbs = std::fabs(p.y - kcy);
-                        d_emb_u = std::fabs(dyAbs - 15.50f) - 6.70f;
+                        d_emb_u = std::fabs(dyAbs - 15.75f) - 6.70f;
                     } else {
                         // Front & Rear faces (111.0 mm): 3 wide 15.5 mm crenels at |x| = 0, 32.0 -> 16.5 mm interior merlons
                         float dxAbs = std::fabs(p.x - kcx);
@@ -1329,27 +1370,25 @@ inline float castleSDF(const Vec3& p) {
                 }
             }
 
-            // 7g. Grand Ceremonial Front Steps & Gothic Portal Frame (Front of Keep, y = KEEP_Y0 = +49, z = 23..75)
+            // 7g. Grand Ceremonial Front Step & Gothic Portal Frame (Front of Keep, y = KEEP_Y0 = +47, z = 23..79)
+            //     Single steeper 8.0 mm-rise x 11.0 mm-deep ceremonial landing step (y = 36..47) -> fits full 4-stud LEGO row!
             float portalProtect = 1.0f;
             {
-                float d_fb = sdBoxMinMax(p, -29.0f, 29.0f, KEEP_Y0 - 16.0f, KEEP_Y0 + 8.0f, Z_COURT - 2.0f, Z_L1_FLOOR + 60.0f);
+                float d_fb = sdBoxMinMax(p, -29.0f, 29.0f, KEEP_Y0 - 15.0f, KEEP_Y0 + 8.0f, Z_COURT - 2.0f, Z_L1_FLOOR + 64.0f);
                 if (d_fb < d_keep + 3.5f) {
-                    // 2 broad ceremonial stone steps rising from courtyard z=15 -> z=23mm
-                    for (int s = 0; s < 2; ++s) {
-                        float sy0 = (KEEP_Y0 - 12.0f) + s * 6.0f;
-                        float sz1 = Z_COURT + 4.0f * (s + 1);
-                        d_keep = smin(d_keep, sdBoxMinMax(p, -22.0f, 22.0f, sy0, KEEP_Y0 + 2.0f, Z_COURT - 2.0f, sz1, 0.45f), 0.4f);
-                    }
+                    // Single bold ceremonial stone step rising from courtyard z=15 -> z=23 mm (8.0 mm rise matching castle stairs)
+                    float d_kstep = sdBoxMinMax(p, -22.0f, 22.0f, KEEP_Y0 - 11.0f, KEEP_Y0 + 2.0f, Z_COURT - 2.0f, Z_L1_FLOOR, 0.45f);
+                    d_keep = smin(d_keep, d_kstep, 0.4f);
                     // Flanking low carved stone stair cheeks
-                    float d_cheek = sdBoxMinMax(Vec3(std::fabs(p.x), p.y, p.z), 20.0f, 24.2f, KEEP_Y0 - 11.5f, KEEP_Y0 + 1.0f, Z_COURT - 2.0f, Z_COURT + 11.5f, 0.55f);
+                    float d_cheek = sdBoxMinMax(Vec3(std::fabs(p.x), p.y, p.z), 20.0f, 24.2f, KEEP_Y0 - 10.5f, KEEP_Y0 + 1.0f, Z_COURT - 2.0f, Z_COURT + 11.5f, 0.55f);
                     d_keep = smin(d_keep, d_cheek, 0.45f);
 
-                    // Carved Gothic Portal Voussoir Frame on Keep Front Face (30mm wide x 52mm tall opening!)
-                    float d_po = sdGothicArch2D(p.x, p.z, 19.2f, Z_L1_FLOOR - 1.0f, Z_L1_FLOOR + 28.0f, Z_L1_FLOOR + 57.0f);
-                    float d_pi = sdGothicArch2D(p.x, p.z, 15.0f, Z_L1_FLOOR - 1.0f, Z_L1_FLOOR + 28.0f, Z_L1_FLOOR + 52.0f);
+                    // Carved Gothic Portal Voussoir Frame on Keep Front Face (30mm wide x 56mm tall opening!)
+                    float d_po = sdGothicArch2D(p.x, p.z, 19.2f, Z_L1_FLOOR - 1.0f, Z_L1_FLOOR + 32.0f, Z_L1_FLOOR + 61.0f);
+                    float d_pi = sdGothicArch2D(p.x, p.z, 15.0f, Z_L1_FLOOR - 1.0f, Z_L1_FLOOR + 32.0f, Z_L1_FLOOR + 56.0f);
                     float d_pframe = std::max(std::max(d_po, -d_pi), std::fabs(p.y - (KEEP_Y0 - 0.4f)) - 1.8f);
-                    if (std::fabs(d_pframe) < 2.0f && p.z > Z_L1_FLOOR + 27.0f) {
-                        float va = std::atan2(p.z - (Z_L1_FLOOR + 28.0f), p.x);
+                    if (std::fabs(d_pframe) < 2.0f && p.z > Z_L1_FLOOR + 31.0f) {
+                        float va = std::atan2(p.z - (Z_L1_FLOOR + 32.0f), p.x);
                         float vf = std::fmod(va + PI, PI / 13.0f);
                         float vg = std::min(vf, PI / 13.0f - vf) * 17.0f;
                         d_pframe += 0.38f * (1.0f - smoothstep(0.10f, 0.50f, vg));
@@ -1421,8 +1460,8 @@ inline float castleSDF(const Vec3& p) {
 
             float d_cut = d_rooms;
 
-            // Level 1 Front Gothic Portal opening ALL THE WAY THROUGH into Level 1 Great Hall (30 mm wide x 52 mm tall)
-            float d_portal = sdGothicTunnelY(p, 0.0f, 15.0f, KEEP_Y0 - 6.0f, KEEP_Y0 + 14.0f, Z_L1_FLOOR, Z_L1_FLOOR + 28.0f, Z_L1_FLOOR + 52.0f);
+            // Level 1 Front Gothic Portal opening ALL THE WAY THROUGH into Level 1 Great Hall (30 mm wide x 56 mm tall)
+            float d_portal = sdGothicTunnelY(p, 0.0f, 15.0f, KEEP_Y0 - 6.0f, KEEP_Y0 + 14.0f, Z_L1_FLOOR, Z_L1_FLOOR + 32.0f, Z_L1_FLOOR + 56.0f);
             d_cut = std::min(d_cut, d_portal);
 
             // Level 2 Pass-Through Gothic Lancet Windows (floor z=109 -> sill z=121 (+12 mm), peak z=161 (+52 mm))
