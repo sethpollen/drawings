@@ -114,9 +114,9 @@ namespace CastleSpec {
     static constexpr float KEEP_HX = 0.5f * (KEEP_X1 - KEEP_X0); // 52.0f
     static constexpr float KEEP_HY = 0.5f * (KEEP_Y1 - KEEP_Y0); // 38.25f
 
-    // Precision FDM-tolerant LEGO-compatible stud parameters (calibrated from 3 test prints: 4.90 loose, 5.10 tight -> 5.00 mm)
-    static constexpr float LEGO_PITCH   = 8.00f; // exact standard LEGO stud pitch
-    static constexpr float LEGO_STUD_R  = 2.50f; // 5.00 mm modeled for ideal LEGO minifigure foot click!
+    // Precision FDM-tolerant LEGO-compatible stud parameters (calibrated from 4 test prints: 5.00 loose, 5.10 tight -> 5.05 mm)
+    static constexpr float LEGO_PITCH   = 8.00f;  // exact standard LEGO stud pitch
+    static constexpr float LEGO_STUD_R  = 2.525f; // 5.05 mm modeled for exact LEGO minifigure foot click!
     static constexpr float LEGO_STUD_H  = 1.70f; // standard LEGO stud height
     static constexpr float LEGO_CHAMFER = 0.20f; // 0.20 mm 45-deg lead-in top chamfer
 
@@ -421,6 +421,19 @@ inline float ashlarDisplacement(float u, float v, float courseH, float blockW, f
     return (perBlock + chiseled) * stoneMask - jointCut;
 }
 
+// Ashlar masonry with continuous chiseled coping stones across the horizontal top of every merlon (z == z_top).
+// Uses the exact integer row of the top stone course so vertical mortar joints wrap seamlessly over each merlon cap!
+inline float ashlarWithMerlonTop(float u, float w, float z, float z_top, float courseH, float blockW,
+                                 float mortarDepth, float blockRelief, int seed) {
+    float dispSide = ashlarDisplacement(u, z, courseH, blockW, mortarDepth, blockRelief, seed);
+    float topBlend = smoothstep(z_top - 1.3f, z_top - 0.15f, z);
+    if (topBlend <= 0.001f) return dispSide;
+    float vCap = (std::floor((z_top - 0.8f) / courseH) + 0.5f) * courseH;
+    float dispCap = ashlarDisplacement(u, vCap, courseH, blockW, mortarDepth, blockRelief, seed)
+                  + 0.14f * (vnoise2(u * 0.55f + seed * 1.7f, w * 0.55f) - 0.5f);
+    return lerpf(dispSide, dispCap, topBlend);
+}
+
 inline float bedrockDisplacement(const Vec3& p) {
     float ang = std::atan2(p.y, p.x);
     float rad = std::hypot(p.x, p.y);
@@ -483,8 +496,28 @@ inline float sdCylTower(const Vec3& p, float cx, float cy, float R, float z_plin
     float R_crown  = R + 3.0f;
     float d_crown  = sdCorbelParapetCyl(p, cx, cy, z_deck - 7.5f, z_deck - 1.5f, z_deck + parapet_h, R - 0.5f, R_crown, 0.65f);
 
+    // Smooth angular mask covering the exact stair-approach zones inside [gapAng0Deg, gapAng1Deg]
+    // so turret corbel ribs and crown ashlar NEVER poke through the smooth top stair risers!
+    float stairMask = 0.0f;
+    {
+        float angDegRaw = ang * (180.0f / PI);
+        float gapSpanLocal = gapAng1Deg - gapAng0Deg;
+        float relGap = std::fmod(angDegRaw - gapAng0Deg + 720.0f, 360.0f);
+        if (gapSpanLocal < 80.0f) {
+            // Rear turrets: narrow stair opening directly over 4c
+            stairMask = smoothstep(-2.0f, 3.0f, relGap) * smoothstep(gapSpanLocal + 2.0f, gapSpanLocal - 3.0f, relGap);
+        } else {
+            // Front turrets: suppress over 4b (front walk) and 4a (side walk), preserve exposed courtyard arc!
+            float sA = smoothstep(-2.0f, 3.0f, relGap) * smoothstep(46.0f, 40.0f, relGap);
+            float sB = smoothstep(gapSpanLocal - 46.0f, gapSpanLocal - 40.0f, relGap)
+                     * smoothstep(gapSpanLocal + 2.0f, gapSpanLocal - 3.0f, relGap);
+            stairMask = std::max(sA, sB);
+        }
+    }
+
     float corbEnv = smoothstep(z_deck - 8.0f, z_deck - 5.2f, p.z) * smoothstep(z_deck + 0.4f, z_deck - 2.2f, p.z)
-                  * smoothstep(R - 2.0f, R, r) * smoothstep(R_crown + 2.0f, R_crown - 0.5f, r);
+                  * smoothstep(R - 2.0f, R, r) * smoothstep(R_crown + 2.0f, R_crown - 0.5f, r)
+                  * (1.0f - stairMask);
     if (corbEnv > 0.001f) {
         float cAng = std::fmod(ang + TAU * 2.0f, TAU / 20.0f);
         float cDist = std::fabs(cAng - 0.5f * TAU / 20.0f) * R;
@@ -576,16 +609,18 @@ inline float sdCylTower(const Vec3& p, float cx, float cy, float R, float z_plin
         }
     }
 
-    // Fine dressed ashlar stone masonry on vertical walls ONLY (flat circular deck stays completely smooth!)
+    // Fine dressed ashlar stone masonry on vertical walls & merlon capstones (flat circular deck & stair-riser interface stay smooth!)
     if (std::fabs(d_body) < 2.5f) {
         float deckFade = (r < R_crown - 2.0f) ? smoothstep(0.0f, 1.5f, std::fabs(p.z - z_deck)) : 1.0f;
+        float stairRiserFade = 1.0f - stairMask * smoothstep(z_deck - 11.0f, z_deck - 8.0f, p.z)
+                                                * smoothstep(z_deck + 2.0f, z_deck, p.z);
         float wallMask = deckFade
-                       * smoothstep(0.0f, 1.2f, (z_deck + parapet_h) - p.z)
+                       * stairRiserFade
                        * smoothstep(0.5f, 3.5f, p.z);
         if (r > R - 5.5f && wallMask > 0.001f) {
             float rawAng = std::atan2(dy, dx);
             float u = (rawAng + PI) * R;
-            float disp = ashlarDisplacement(u, p.z, 4.6f, 8.8f, 0.50f, 0.32f, seed);
+            float disp = ashlarWithMerlonTop(u, r, p.z, z_deck + parapet_h, 4.6f, 8.8f, 0.50f, 0.32f, seed);
             d_body -= disp * wallMask * slitProtect;
         }
     }
@@ -961,24 +996,23 @@ inline float castleSDF(const Vec3& p) {
                 }
             }
 
-            // Fine ashlar stone masonry on vertical wall faces ONLY (walltop & courtyard floors stay glass-smooth!)
+            // Fine ashlar stone masonry on vertical wall faces & merlon capstones (walltop & courtyard floors stay glass-smooth!)
             if (std::fabs(d_walls) < 2.5f && maxOut > -33.0f) {
                 float u = (dFromOutX > dFromOutY) ? p.y : p.x;
+                float w = (dFromOutX > dFromOutY) ? p.x : p.y;
                 int faceSeed = (dFromOutX > dFromOutY) ? (p.x > 0 ? 11 : 17) : (p.y > WY_C ? 23 : 29);
-                // Keep exterior parapet & steep 25 mm battered wall base ashlar continuous all the way down to z = 0.5 mm!
+                // Keep exterior parapet, merlon tops & steep 25 mm battered wall base ashlar continuous all the way down to z = 0.5 mm!
                 // On the courtyard side (maxOut < -3.0), keep courtyard floor (z = Z_COURT) & wall walk (z = Z_WALL_DECK) smooth.
                 float deckFade = (maxOut < -2.5f) ? smoothstep(0.0f, 1.5f, std::fabs(p.z - Z_WALL_DECK)) : 1.0f;
                 float botFade  = (maxOut < -3.0f) ? smoothstep(Z_COURT - 2.0f, Z_COURT + 2.5f, p.z)
                                                   : smoothstep(0.5f, 3.0f, p.z);
-                float walkMask = deckFade
-                               * smoothstep(0.0f, 1.2f, Z_WALL_PARA - p.z)
-                               * botFade;
+                float walkMask = deckFade * botFade;
                 // Keep 45-deg inner corbel slope crisp and FDM-friendly (fade ashlar smoothly across slope)
                 float innerSlopeFade = (maxOut < -18.5f && p.z > Z_WALL_DECK - 12.5f && p.z < Z_WALL_DECK - 1.0f) ? 0.25f : 1.0f;
                 float floorMask = (maxOut < -4.4f && maxOut > -31.5f) ? smoothstep(1.8f, 0.2f, std::fabs(p.z - Z_WALL_DECK)) : 0.0f;
 
                 if (walkMask > 0.001f && floorMask < 0.85f) {
-                    float disp = ashlarDisplacement(u + 150.0f, p.z, 4.6f, 9.0f, 0.50f, 0.32f, faceSeed);
+                    float disp = ashlarWithMerlonTop(u + 150.0f, w, p.z, Z_WALL_PARA, 4.6f, 9.0f, 0.50f, 0.32f, faceSeed);
                     d_walls -= disp * walkMask * slitProtect * innerSlopeFade;
                 }
             }
@@ -1006,42 +1040,43 @@ inline float castleSDF(const Vec3& p) {
 
         // 4a. Side-wall stairs climbing from wall walk (z=75) -> Wider Front Corner Towers (z=101):
         //     Full unobstructed 8.50 mm LEGO treads completely outside front turret crown (y = -38.5 -> -47.0 -> -55.5)!
-        float d_sbF = sdBoxMinMax(Vec3(ax, p.y, p.z), 91.0f, 123.5f, -73.0f, -36.5f, Z_WALL_DECK - 4.0f, Z_TWR_F_DECK + 4.0f);
+        //     Bottom sits at Z_WALL_DECK - 0.8 (74.2 mm > 73.5 mm top of 45-deg inner corbel) -> unbroken inner corbel course!
+        float d_sbF = sdBoxMinMax(Vec3(ax, p.y, p.z), 91.0f, 123.5f, -73.0f, -36.5f, Z_WALL_DECK - 2.0f, Z_TWR_F_DECK + 4.0f);
         if (d_sbF < d + 2.5f) {
             float d_st = 1e9f;
             for (int s = 0; s < 3; ++s) {
                 float y_hi = -38.5f - s * 8.5f;
                 float z_hi = TWR_F_STAIR_Z[s];
                 float x_hi = (z_hi > Z_WALL_PARA) ? WALL_WALK_OUT_X : 121.5f;
-                d_st = std::min(d_st, sdBoxMinMax(Vec3(ax, p.y, p.z), 93.0f, x_hi, -70.5f, y_hi, Z_WALL_DECK - 3.0f, z_hi, 0.35f));
+                d_st = std::min(d_st, sdBoxMinMax(Vec3(ax, p.y, p.z), 93.0f, x_hi, -70.5f, y_hi, Z_WALL_DECK - 0.8f, z_hi, 0.35f));
             }
             d = smin(d, d_st, 0.35f);
         }
 
         // 4b. Front-wall stairs climbing from front wall walk (z=75) -> Wider Front Corner Towers (z=101):
         //     Full unobstructed 8.50 mm LEGO treads completely outside front turret crown (|x| = 57.5 -> 66.0 -> 74.5)!
-        float d_sbFront = sdBoxMinMax(Vec3(ax, p.y, p.z), 55.5f, 92.0f, -104.5f, -72.0f, Z_WALL_DECK - 4.0f, Z_TWR_F_DECK + 4.0f);
+        float d_sbFront = sdBoxMinMax(Vec3(ax, p.y, p.z), 55.5f, 92.0f, -104.5f, -72.0f, Z_WALL_DECK - 2.0f, Z_TWR_F_DECK + 4.0f);
         if (d_sbFront < d + 2.5f) {
             float d_st = 1e9f;
             for (int s = 0; s < 3; ++s) {
                 float x_lo = 57.5f + s * 8.5f;
                 float z_hi = TWR_F_STAIR_Z[s];
                 float y_lo = (z_hi > Z_WALL_PARA) ? WALL_WALK_OUT_Y0 : (WALL_WALK_OUT_Y0 - 2.6f);
-                d_st = std::min(d_st, sdBoxMinMax(Vec3(ax, p.y, p.z), x_lo, 89.5f, y_lo, -74.0f, Z_WALL_DECK - 3.0f, z_hi, 0.35f));
+                d_st = std::min(d_st, sdBoxMinMax(Vec3(ax, p.y, p.z), x_lo, 89.5f, y_lo, -74.0f, Z_WALL_DECK - 0.8f, z_hi, 0.35f));
             }
             d = smin(d, d_st, 0.35f);
         }
 
         // 4c. Side-wall stairs climbing from wall walk (z=75) -> Wider Rear Corner Towers (z=109):
         //     Full unobstructed 8.50 mm LEGO treads completely outside rear turret crown (y = 48.5 -> 57.0 -> 65.5 -> 74.0)!
-        float d_sbR = sdBoxMinMax(Vec3(ax, p.y, p.z), 91.0f, 123.5f, 46.5f, 91.5f, Z_WALL_DECK - 4.0f, Z_TWR_R_DECK + 4.0f);
+        float d_sbR = sdBoxMinMax(Vec3(ax, p.y, p.z), 91.0f, 123.5f, 46.5f, 91.5f, Z_WALL_DECK - 2.0f, Z_TWR_R_DECK + 4.0f);
         if (d_sbR < d + 2.5f) {
             float d_st = 1e9f;
             for (int s = 0; s < 4; ++s) {
                 float y_lo = 48.5f + s * 8.5f;
                 float z_hi = TWR_R_STAIR_Z[s];
                 float x_hi = (z_hi > Z_WALL_PARA) ? WALL_WALK_OUT_X : 121.5f; // steps > 97 mm stay flush inside side parapet
-                d_st = std::min(d_st, sdBoxMinMax(Vec3(ax, p.y, p.z), 93.0f, x_hi, y_lo, 89.5f, Z_WALL_DECK - 3.0f, z_hi, 0.35f));
+                d_st = std::min(d_st, sdBoxMinMax(Vec3(ax, p.y, p.z), 93.0f, x_hi, y_lo, 89.5f, Z_WALL_DECK - 0.8f, z_hi, 0.35f));
             }
             d = smin(d, d_st, 0.35f);
         }
@@ -1223,15 +1258,14 @@ inline float castleSDF(const Vec3& p) {
                 if (floorMask < 0.85f && p.z > 0.2f) {
                     bool isSideFace = ((std::fabs(p.x) - (GH_HALF_X + gBat)) > ((GH_Y_MIN - gBat) - p.y)) && (p.y < WALL_OUT_Y_MIN + 8.5f);
                     float u = isSideFace ? (p.y + 145.0f) : (p.x + 100.0f);
+                    float w = isSideFace ? p.x : p.y;
                     int seed = isSideFace ? (p.x > 0 ? 206 : 207) : 205;
-                    float disp = ashlarDisplacement(u, p.z, 4.6f, 8.8f, 0.50f, 0.32f, seed);
+                    float disp = ashlarWithMerlonTop(u, w, p.z, Z_WALL_PARA, 4.6f, 8.8f, 0.50f, 0.32f, seed);
                     float ghSlopeFade = (p.y > GH_COURT_LOW_Y - 1.5f && p.z > Z_WALL_DECK - 12.5f && p.z < Z_WALL_DECK - 1.0f) ? 0.25f : 1.0f;
                     bool isExtGh = (p.y < GH_Y_MIN + 2.5f) || (std::fabs(p.x) > 35.5f && p.y < WALL_OUT_Y_MIN + 5.5f);
                     float ghDeckFade = isExtGh ? 1.0f : smoothstep(0.0f, 1.5f, std::fabs(p.z - Z_WALL_DECK));
                     float ghBotFade  = isExtGh ? smoothstep(0.5f, 3.0f, p.z) : smoothstep(Z_COURT - 2.0f, Z_COURT + 2.5f, p.z);
-                    float topMask = smoothstep(0.0f, 1.2f, Z_WALL_PARA - p.z)
-                                  * ghDeckFade
-                                  * ghBotFade;
+                    float topMask = ghDeckFade * ghBotFade;
                     d_gh -= disp * topMask * ghProtect * ghSlopeFade;
                 }
             }
@@ -1425,8 +1459,8 @@ inline float castleSDF(const Vec3& p) {
                 }
             }
 
-            // 7h. Fine Ashlar Masonry on Exterior Keep Walls ONLY (including unstretched ashlar on 45-deg front chamfers!)
-            if (std::fabs(d_keep) < 2.5f && p.z < Z_KEEP_PARA + 1.0f) {
+            // 7h. Fine Ashlar Masonry on Exterior Keep Walls & Merlon Capstones (roof & interior floors stay completely SMOOTH!)
+            if (std::fabs(d_keep) < 2.5f && p.z < Z_KEEP_PARA + 1.5f) {
                 float axk = std::fabs(p.x - kcx) - khx;
                 float ayk = std::fabs(p.y - kcy) - khy;
                 float mXY = std::max(std::max(axk, ayk), baseChamf);
@@ -1439,12 +1473,12 @@ inline float castleSDF(const Vec3& p) {
                     float diagU = onRearC ? ((std::fabs(p.x - kcx) - p.y) * 0.70710678f)
                                           : ((std::fabs(p.x - kcx) + p.y) * 0.70710678f);
                     float u = onChamf ? diagU : ((axk > ayk) ? (p.y - kcy) : (p.x - kcx));
+                    float w = onChamf ? baseChamf : ((axk > ayk) ? p.x : p.y);
                     int fseed = onChamf ? (onRearC ? (p.x > 0 ? 507 : 508) : (p.x > 0 ? 505 : 506))
                                         : ((axk > ayk) ? (p.x > 0 ? 501 : 502) : (p.y > kcy ? 503 : 504));
-                    float disp = ashlarDisplacement(u + 120.0f, p.z, 4.6f, 9.0f, 0.50f, 0.32f, fseed);
+                    float disp = ashlarWithMerlonTop(u + 120.0f, w, p.z, Z_KEEP_PARA, 4.6f, 9.0f, 0.50f, 0.32f, fseed);
                     float keepDeckFade = (mXY < -1.0f) ? smoothstep(0.0f, 1.5f, std::fabs(p.z - Z_KEEP_DECK)) : 1.0f;
-                    float topMask = smoothstep(0.0f, 1.2f, Z_KEEP_PARA - p.z)
-                                  * keepDeckFade
+                    float topMask = keepDeckFade
                                   * smoothstep(Z_COURT - 3.0f, Z_COURT + 2.0f, p.z);
                     d_keep -= disp * topMask * portalProtect;
                 }
@@ -1523,7 +1557,7 @@ inline float castleSDF(const Vec3& p) {
     // 10. EXACT DEAD-FLAT BASE AT z = 0.000 mm AND BOUNDING ENVELOPE CLAMP
     // ------------------------------------------------------------------------
     d = std::max(d, -p.z);
-    d = std::max(d, p.z - Z_KEEP_PARA);
+    d = std::max(d, p.z - (Z_KEEP_PARA + 1.2f));
     d = std::max(d, std::fabs(p.x) - HALF_X);
     d = std::max(d, std::fabs(p.y) - HALF_Y);
 
