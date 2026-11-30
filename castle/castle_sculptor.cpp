@@ -1296,17 +1296,35 @@ inline float castleSDF(const Vec3& p) {
             float kcx = KEEP_CX, kcy = KEEP_CY;
             float khx = KEEP_HX, khy = KEEP_HY;
 
-            // 7a. Main Keep Body + Battered Plinth (clamped flush at rear wall so the rear wall's 25 mm batter is seamless!)
+            // Exact unit-length SDF to the 45-deg corner chamfer planes (C = 9.0 mm -> 12.7 mm diagonal facet):
+            //   - Front corners: chamfered full height (plinth -> crown)
+            //   - Rear corners: square flush against rear curtain wall below z = Z_WALL_PARA (97 mm), then a
+            //     45-deg medieval broach transition (z = 97 -> 106 mm) into the exact same 9.0 mm chamfer above!
+            static constexpr float KEEP_CHAMF = 9.0f;
+            float frontChamf = ((std::fabs(p.x - kcx) - khx) + (ky0 - p.y) + KEEP_CHAMF) * 0.70710678f;
+            float rearLeg    = KEEP_CHAMF * clampf((p.z - Z_WALL_PARA) / KEEP_CHAMF, 0.0f, 1.0f);
+            float rearChamf  = ((std::fabs(p.x - kcx) - khx) + (p.y - ky1) + rearLeg) * 0.70710678f;
+            float baseChamf  = std::max(frontChamf, rearChamf);
+
+            // 7a. Main Keep Body + Battered Plinth (clamped flush at rear wall; front corners cleanly 45-deg chamfered!)
             float d_kp_plinth = sdBatteredBox(p, kcx, kcy, Z_COURT - 4.0f, Z_COURT + 20.0f, khx + 4.5f, khy + 4.5f, khx, khy, 0.9f);
+            float t_kpl = clampf((p.z - (Z_COURT - 4.0f)) / 24.0f, 0.0f, 1.0f);
+            d_kp_plinth = smax(d_kp_plinth, baseChamf - lerpf(4.5f, 0.0f, t_kpl), 0.6f);
             d_kp_plinth = std::max(d_kp_plinth, p.y - KEEP_Y1);
+
             float d_kp_shaft  = sdBoxMinMax(p, kx0, kx1, ky0, ky1, Z_COURT + 16.0f, Z_KEEP_DECK + 1.0f, 0.9f);
+            d_kp_shaft = smax(d_kp_shaft, baseChamf, 0.6f);
+
             float d_kp_crown  = sdCorbelParapetBox(p, kcx, kcy, kcy,
                                                    Z_KEEP_DECK - 8.2f, Z_KEEP_DECK - 1.5f, Z_KEEP_PARA,
                                                    khx - 0.5f, khy - 0.5f, khx + 3.5f, khy + 3.5f, 0.7f);
+            float t_kcr = clampf((p.z - (Z_KEEP_DECK - 8.2f)) / 6.7f, 0.0f, 1.0f);
+            d_kp_crown = smax(d_kp_crown, baseChamf - lerpf(-0.5f, 3.5f, t_kcr), 0.55f);
+
             float d_keep = smin(std::min(d_kp_plinth, d_kp_shaft), d_kp_crown, 0.75f);
 
             // 7b. Classic Norman Stepped Corner Buttresses & Side Wall Pilasters (step aligned at Floor 2!)
-            //     Extended down to z = Z_COURT - 8 so rear corner buttresses sink smoothly into the 25 mm rear batter!
+            //     Front corner buttresses wrap cleanly around the 45-deg chamfered corners; rear buttresses sink into rear batter.
             {
                 float set1 = smoothstep(Z_L2_FLOOR - 5.0f, Z_L2_FLOOR - 0.5f, p.z);
                 float buttOut = 3.5f - 1.3f * set1;
@@ -1315,6 +1333,7 @@ inline float castleSDF(const Vec3& p) {
                 float ayk = std::fabs(p.y - kcy);
                 float d_cbut = sdBoxMinMax(Vec3(axk, ayk, p.z), khx - 10.0f, khx + buttOut, khy - 12.0f, khy + buttOut,
                                            Z_COURT - 8.0f, Z_KEEP_DECK - 6.5f, 0.75f);
+                d_cbut = smax(d_cbut, baseChamf - buttOut, 0.55f);
                 float d_sbutLR = sdBoxMinMax(Vec3(axk, ayk, p.z), khx - 2.0f, khx + buttOut * 0.75f, 0.0f, 6.8f,
                                              Z_COURT - 2.0f, Z_KEEP_DECK - 6.5f, 0.65f);
                 d_keep = smin(d_keep, std::min(d_cbut, d_sbutLR), 0.55f);
@@ -1326,38 +1345,46 @@ inline float castleSDF(const Vec3& p) {
                 if (std::fabs(p.z - zb) < 4.5f) {
                     float d_b1 = sdBatteredBox(p, kcx, kcy, zb - 2.2f, zb, khx - 0.2f, khy - 0.2f, khx + 1.6f, khy + 1.6f, 0.35f);
                     float d_b2 = sdBatteredBox(p, kcx, kcy, zb, zb + 1.6f, khx + 1.6f, khy + 1.6f, khx - 0.2f, khy - 0.2f, 0.35f);
-                    d_keep = smin(d_keep, std::min(d_b1, d_b2), 0.4f);
+                    float beltOut = (p.z <= zb)
+                                  ? lerpf(-0.2f, 1.6f, clampf((p.z - (zb - 2.2f)) / 2.2f, 0.0f, 1.0f))
+                                  : lerpf( 1.6f, -0.2f, clampf((p.z - zb) / 1.6f, 0.0f, 1.0f));
+                    float d_belt = smax(std::min(d_b1, d_b2), baseChamf - beltOut, 0.35f);
+                    d_keep = smin(d_keep, d_belt, 0.4f);
                 }
             }
 
-            // 7d. Corbel brackets under Keep battlement overhang
+            // 7d. Corbel brackets under Keep battlement overhang (including 45-deg front corner chamfers!)
             {
                 float axk = std::fabs(p.x - kcx) - khx;
                 float ayk = std::fabs(p.y - kcy) - khy;
-                float mXY = std::max(axk, ayk);
+                float mXY = std::max(std::max(axk, ayk), baseChamf);
                 float corbM = smoothstep(Z_KEEP_DECK - 8.2f, Z_KEEP_DECK - 5.4f, p.z)
                             * smoothstep(Z_KEEP_DECK + 0.4f, Z_KEEP_DECK - 2.2f, p.z)
                             * smoothstep(-1.5f, 0.5f, mXY) * smoothstep(5.5f, 3.0f, mXY);
                 if (corbM > 0.001f) {
-                    float u = (axk > ayk) ? (p.y - kcy) : (p.x - kcx);
+                    bool onChamf = (baseChamf > std::max(axk, ayk) - 0.5f);
+                    float diagU = (rearChamf > frontChamf) ? ((std::fabs(p.x - kcx) - p.y) * 0.70710678f)
+                                                           : ((std::fabs(p.x - kcx) + p.y) * 0.70710678f);
+                    float u = onChamf ? diagU : ((axk > ayk) ? (p.y - kcy) : (p.x - kcx));
                     float uf = std::fabs(std::fmod(u + 200.0f, 10.5f) - 5.25f);
                     d_keep -= 0.78f * smoothstep(2.4f, 1.3f, uf) * corbM;
                 }
             }
 
-            // 7e. Hollow out Keep's single exact-flat walkable roof deck (z = Z_KEEP_DECK = 195.0 mm)
+            // 7e. Hollow out Keep's single exact-flat walkable roof deck (z = Z_KEEP_DECK = 195.0 mm, matching front chamfers!)
             float d_kp_deck = sdBoxMinMax(p, kx0 + 4.8f, kx1 - 4.8f, ky0 + 4.8f, ky1 - 4.8f, Z_KEEP_DECK, 245.0f, 0.0f);
+            d_kp_deck = std::max(d_kp_deck, baseChamf + 4.8f);
             d_keep = std::max(d_keep, -d_kp_deck);
 
             // 7f. Explicit sliver-free 22 mm crenellations (~50% wider merlons & 15.5 mm crenels along Keep crown!)
             if (p.z > Z_KEEP_DECK + 8.0f && p.z < Z_KEEP_PARA + 3.0f) {
                 float axk = std::fabs(p.x - kcx) - khx;
                 float ayk = std::fabs(p.y - kcy) - khy;
-                if (std::max(axk, ayk) > -6.0f) {
+                if (std::max(std::max(axk, ayk), baseChamf) > -6.0f && baseChamf < std::max(axk, ayk) + 0.5f) {
                     float d_emb_u = 1e6f;
                     if (axk > ayk) {
                         // Left & Right faces (83.5 mm):
-                        // 2 wide 14.5 mm crenels at |y - kcy| = 15.75 -> 17.0 mm center merlon, 18.75 mm corner merlons!
+                        // 2 wide 14.5 mm crenels at |y - kcy| = 15.75 -> 17.0 mm center merlon, solid chamfered corner merlons!
                         float dyAbs = std::fabs(p.y - kcy);
                         d_emb_u = std::fabs(dyAbs - 15.75f) - 6.70f;
                     } else {
@@ -1398,18 +1425,24 @@ inline float castleSDF(const Vec3& p) {
                 }
             }
 
-            // 7h. Fine Ashlar Masonry on Exterior Keep Walls ONLY (roof & interior floors stay completely SMOOTH!)
+            // 7h. Fine Ashlar Masonry on Exterior Keep Walls ONLY (including unstretched ashlar on 45-deg front chamfers!)
             if (std::fabs(d_keep) < 2.5f && p.z < Z_KEEP_PARA + 1.0f) {
                 float axk = std::fabs(p.x - kcx) - khx;
                 float ayk = std::fabs(p.y - kcy) - khy;
-                float terraceMask = (p.x > kx0 + 4.5f && p.x < kx1 - 4.5f && p.y > ky0 + 4.5f && p.y < ky1 - 4.5f)
+                float mXY = std::max(std::max(axk, ayk), baseChamf);
+                float terraceMask = (p.x > kx0 + 4.5f && p.x < kx1 - 4.5f && p.y > ky0 + 4.5f && p.y < ky1 - 4.5f && baseChamf < -4.5f)
                                   ? smoothstep(1.8f, 0.2f, std::fabs(p.z - Z_KEEP_DECK)) : 0.0f;
 
                 if (terraceMask < 0.85f && p.z > Z_COURT - 2.0f) {
-                    float u = (axk > ayk) ? (p.y - kcy) : (p.x - kcx);
-                    int fseed = (axk > ayk) ? (p.x > 0 ? 501 : 502) : (p.y > kcy ? 503 : 504);
+                    bool onChamf = (baseChamf > std::max(axk, ayk) - 0.25f);
+                    bool onRearC = (rearChamf > frontChamf);
+                    float diagU = onRearC ? ((std::fabs(p.x - kcx) - p.y) * 0.70710678f)
+                                          : ((std::fabs(p.x - kcx) + p.y) * 0.70710678f);
+                    float u = onChamf ? diagU : ((axk > ayk) ? (p.y - kcy) : (p.x - kcx));
+                    int fseed = onChamf ? (onRearC ? (p.x > 0 ? 507 : 508) : (p.x > 0 ? 505 : 506))
+                                        : ((axk > ayk) ? (p.x > 0 ? 501 : 502) : (p.y > kcy ? 503 : 504));
                     float disp = ashlarDisplacement(u + 120.0f, p.z, 4.6f, 9.0f, 0.50f, 0.32f, fseed);
-                    float keepDeckFade = (std::max(axk, ayk) < -1.0f) ? smoothstep(0.0f, 1.5f, std::fabs(p.z - Z_KEEP_DECK)) : 1.0f;
+                    float keepDeckFade = (mXY < -1.0f) ? smoothstep(0.0f, 1.5f, std::fabs(p.z - Z_KEEP_DECK)) : 1.0f;
                     float topMask = smoothstep(0.0f, 1.2f, Z_KEEP_PARA - p.z)
                                   * keepDeckFade
                                   * smoothstep(Z_COURT - 3.0f, Z_COURT + 2.0f, p.z);
