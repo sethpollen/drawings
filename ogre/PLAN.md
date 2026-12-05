@@ -26,6 +26,7 @@ All designs target a standard **0.4 mm FDM nozzle** (`0.20 mm` standard layer he
 | **Standard Unit Base** | **30 mm** hex (or Ø30 mm) | Clear front chevron/notch for facing |
 | **Stackable Status Ring (OD)** | **35 mm** | Leaves **4.7 mm per side** (**9.45 mm** across seam) for ridges |
 | **OGRE Mech Base** | **36 mm** hex | Commanding footprint; still leaves **8.45 mm** seam clearance |
+| **Infantry Squad Token** | **11.6 mm** cube | True `11.6 × 11.6 × 11.6 mm` cube; 3 fit neatly inside **34.4 mm** (2 mm gaps) |
 | **Ring Stack Height** | **2.5–3.0 mm** per ring | Interlocking male/female lip (`0.25–0.30 mm` radial tolerance) |
 
 *Result:* Even when two adjacent hexes both hold ringed miniatures, a **6–8 mm** ridge token drops cleanly between them with zero collision.
@@ -50,6 +51,7 @@ Using a single ring profile printed in distinct PLA colors:
 
 ### B. Other On-Board State
 - **Moved / Fired Tracking (`5.07.1`, `7.13.3`):** Every miniature and base has a bold **front direction** (gun barrel, nose, and base chevron). Rotate units 180° (or 60°) as they act.
+- **Infantry Squads (`3.02`, `5.02.3`):** Individual **`11.6 mm` true cubes** (1 cube = 1 squad; up to 3 fit comfortably on a single Heroscape hex with room for ridges). Textured with chunky sci-fi greebling and fitted with a **contrasting-color PLA facing feature glued onto the top** for moved/fired tracking. Infantry never need status rings (`5.08.1`, `7.11`) — taking a `D` hit simply removes a cube.
 - **Command Post (`3.05`):** Binary alive/destroyed in the classic orange-map scenarios (`D0`, no health tracking needed).
 - **Static Unit Stats:** Kept off the miniatures on a **clean side reference table** (Unit Stats, CRT, Terrain Effects). Miniatures rely on unmistakable silhouettes instead of tiny embossed text.
 - **OGRE Damage & Treads (`3.04.1`):** Tracked off-board on a record sheet or a future **3D-printed OGRE pegboard/slider dashboard** (especially useful for 45–60 tread units).
@@ -70,7 +72,7 @@ Using a single ring profile printed in distinct PLA colors:
 ## 5. Phased Build Roadmap
 
 ### Phase 1 — Core Foundation & Calibration
-- [ ] **Standard Base & Stackable Ring System:** CAD and test-print 1× `30 mm` base + 3× `35 mm` interlocking status rings + 1× `36 mm` OGRE base to dial in PLA fit/tolerances on a real Heroscape hex.
+- [ ] **Standard Base, Ring & Infantry Calibration Print:** CAD and test-print 1× `30 mm` base + 3× `35 mm` interlocking status rings + 1× `36 mm` OGRE base + 3× `11.6 mm` infantry cubes (with glued contrasting top facing inserts) to dial in PLA fit/tolerances on a real Heroscape hex.
 - [ ] **Side Reference Card:** Clean printable 1-page Unit Stat Table + CRT for the Mark III / Mark V starting scenarios.
 
 ### Phase 2 — Classic *Mark III Attack* Playable Set (Orange Map)
@@ -82,7 +84,7 @@ Build everything needed to play a full classic game on a 15 × 22 Heroscape boar
   - **Missile Tank** (`3/4 D2 M2`) — ×5 (tracked hull with angled box missile launcher)
   - **GEV** (`2/2 D2 M4-3`) — ×6 (sleek rounded hover-skirt + light turret)
   - **Howitzer** (`6/8 D1 M0`) — ×3 (anchored outrigger platform + massive elevated artillery barrel)
-- [ ] **Infantry Squads** (`1/1` per squad, 20 squads total): ~8–10 **3-socket hex bases** + **20 chunky battlesuit figures/pegs**.
+- [ ] **Infantry Squads** (`1/1` per squad, 20 squads total): **20× `11.6 mm` true cubes** with sci-fi greebling and glued contrasting-color PLA top facing features.
 - [ ] **Status Rings:** ~12–16 **Yellow** combat-disabled rings.
 
 ### Phase 3 — Terrain Tokens & Board Polish
@@ -92,7 +94,7 @@ Build everything needed to play a full classic game on a 15 × 22 Heroscape boar
 
 ### Phase 4 — Expansion (*Mark V Attack* & *G.E.V.*)
 - [ ] **OGRE Mark V** (heavier twin-cannon assault mech) + extra infantry (up to 30 squads) & armor (up to 20 units).
-- [ ] **Additional Armor Units:** Light Tank, Light GEV, Superheavy Tank, Mobile Howitzer, GEV-PC (with 3 infantry riding slots), Missile Crawler (with removable Cruise Missile), Truck/Hovertruck.
+- [ ] **Additional Armor Units:** Light Tank, Light GEV, Superheavy Tank, Mobile Howitzer, GEV-PC (capable of carrying 3 infantry cubes), Missile Crawler (with removable Cruise Missile), Truck/Hovertruck.
 - [ ] **G.E.V. Rings & Structures:** Green Terrain-Disabled rings, Brown Stuck rings, Buildings (Admin, Strongpoint, Reactor, Laser, Laser Tower), Train, and Damaged/Rubble/Bridge-Out markers.
 
 ---
