@@ -1,8 +1,9 @@
 # Generated castle STL (100 MB exceeds GitHub's file size limit)
 *.stl
 
-# Compiled binary
+# Compiled binaries
 castle_sculptor
+gate_sculptor
 
 # Generated preview renders
 previews/*.png
