@@ -6,3 +6,5 @@ castle_sculptor
 
 # Generated preview renders
 previews/*.png
+
+__pycache__/
