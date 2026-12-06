@@ -1,9 +1,8 @@
-// Baseless GEV — Ground Effect Vehicle (2/2 D2 M4-3) — StuG-Style Casemate Edition
-// Sleek, low-slung hovercraft with undercut floating hover-skirt, lowered lateral
-// air-intake nacelles, NO tall turret — instead a low sloped StuG III-style armored
-// casemate housing TWIN hull-mounted guns tilted slightly upward (+10 deg) with
-// sturdy underside fillets, plus compact lowered rear hover-rudder fins framing
-// the prominent circular rear lift-fan!
+// Baseless GEV — Ground Effect Vehicle (2/2 D2 M4-3) — A-10 Warthog Fast-Attack Edition
+// Sleek, low-slung hovercraft with bed-seated front & rear sponsons, solid rear hull,
+// prominent circular rear lift-fan, compact hover-rudder fins, offset fighter-style
+// armored cockpit canopy on the left, and an unmistakable OFF-CENTER 6-barrel rotary
+// GATLING CANNON (with rotary barrel clamps & drum receiver) mounted on top!
 
 $fn = 36;
 
@@ -29,16 +28,41 @@ module gev_rear_rudder(side = 1) {
         translate([side * 5.4, -11.1, 4.0]) cube([4.0, 7.8, 2.6], center = true);
         translate([side * 5.2, -10.9, 6.8]) cube([3.2, 6.2, 1.8], center = true);
     }
-    // Low, chunky hovercraft rudder fin (+0.6 mm taller -> 11.5 mm!)
+    // Low, chunky hovercraft rudder fin (+0.6 mm taller -> 11.5 mm)
     hull() {
         translate([side * 5.2, -10.4, 7.4]) cube([2.4, 5.8, 1.6], center = true);
         translate([side * 5.2, -12.6, 10.8]) cube([2.0, 3.8, 1.4], center = true);
     }
 }
 
+// Chunky PLA-durable 6-barrel rotary Gatling cannon (pointing +Y from origin)
+// 6 fluted barrels fused around a solid central core + 2 iconic rotary barrel clamp rings!
+module gatling_cannon(len = 11.6) {
+    rotate([-90, 0, 0]) {
+        // Solid central structural core (guarantees zero snapped barrels in PLA!)
+        cylinder(h = len - 0.6, r = 0.95, $fn = 18);
+
+        // 6 rotary barrels arrayed around core (crisp 6-lobe Gatling fluting!)
+        for (a = [0 : 60 : 300]) {
+            rotate([0, 0, a])
+                translate([1.12, 0, 0])
+                    cylinder(h = len, r = 0.68, $fn = 12);
+        }
+
+        // Rear rotary breech collar
+        cylinder(h = 2.0, r = 2.0, $fn = 24);
+        // Mid-barrel rotary clamp ring (signature Gatling look!)
+        translate([0, 0, len * 0.48])
+            cylinder(h = 1.3, r = 1.95, $fn = 24);
+        // Forward muzzle clamp ring
+        translate([0, 0, len - 1.9])
+            cylinder(h = 1.3, r = 1.95, $fn = 24);
+    }
+}
+
 module gev() {
     union() {
-        // 1. Sleek Undercut Hover-Skirt Cushion (floating shadow lip around z=0)
+        // 1. Sleek Hover-Skirt Cushion
         hull() {
             translate([0, 10.2, 0.0]) cylinder(h = 1.0, r1 = 3.8, r2 = 4.6);
             translate([0,  2.0, 0.0]) scale([1.15, 0.9, 1.0]) cylinder(h = 1.0, r1 = 5.6, r2 = 6.5);
@@ -54,7 +78,7 @@ module gev() {
                 cube([14.4, 1.2, 1.4], center = true);
         }
 
-        // 2. Sleek Armored Hovercraft Hull & Rounded Prow (rear cylinder seats seamlessly into skirt — no slot!)
+        // 2. Sleek Armored Hovercraft Hull & Rounded Prow (solid rear hull -> no rear slot!)
         hull() {
             translate([0, 11.4, 2.4]) cylinder(h = 2.6, r1 = 4.8, r2 = 3.6);
             translate([0,  9.6, 5.0]) cylinder(h = 1.6, r1 = 3.8, r2 = 2.6);
@@ -63,15 +87,15 @@ module gev() {
             translate([0, -7.6, 2.2]) cylinder(h = 5.2, r1 = 6.6, r2 = 5.5);
         }
 
-        // 3. Lowered Twin Lateral Air-Intake Nacelles
+        // 3. Bed-Seated Twin Lateral Air-Intake Nacelles
         gev_side_nacelle(1);
         gev_side_nacelle(-1);
 
-        // 4. Lowered Compact Rear Hover-Rudder Pods
+        // 4. Bed-Seated Compact Rear Hover-Rudder Pods (+0.6 mm taller fins)
         gev_rear_rudder(1);
         gev_rear_rudder(-1);
 
-        // 5. Prominent Rear Circular Lift-Fan Shroud & Turbofan Blades (iconic Paneurope GEV!)
+        // 5. Prominent Rear Circular Lift-Fan Shroud & Turbofan Blades
         translate([0, -7.2, 7.0]) {
             difference() {
                 cylinder(h = 3.0, r1 = 4.3, r2 = 4.6);
@@ -86,47 +110,43 @@ module gev() {
             }
         }
 
-        // 6. Low, Broad StuG III-Style Armored Casemate Superstructure (NO tall turret!)
-        //    Sits integrated directly onto the hull deck (~11.4 mm total roof height!)
-        translate([0, 2.2, 6.8]) {
-            // Sloped faceted armored casemate (wide, low, aggressive assault-gun profile!)
+        // 6. Fast-Attack A-10 Warthog Superstructure:
+        //    Low beveled dorsal armor deck + offset fighter canopy (left) + offset Gatling cannon (right)!
+        translate([0, 2.0, 6.8]) {
+            // Low, sleek, aerodynamic upper fuselage fairing hugging the hull deck
             hull() {
-                translate([0, -0.4, 0.4]) cube([10.6, 11.2, 1.4], center = true);
-                translate([0, -1.0, 3.4]) cube([8.6, 8.4, 1.4], center = true);
-                // Sloped forward armored glacis shield
-                translate([0, 5.2, 1.2]) cube([8.2, 2.8, 2.2], center = true);
+                translate([0, -0.4, 0.4]) cube([10.4, 11.4, 1.4], center = true);
+                translate([0, -0.8, 2.2]) cube([8.8,   9.4, 1.2], center = true);
+                translate([0,  5.0, 0.8]) cube([7.6,   2.8, 1.4], center = true);
             }
-            // Low recessed commander hatch & periscope strip on casemate roof
-            translate([0, -1.8, 4.4])
-                cube([5.8, 4.2, 1.0], center = true);
-            translate([0, 1.2, 4.3])
-                cube([6.6, 1.4, 1.1], center = true);
 
-            // TWIN Hull-Mounted StuG-Style Guns (side-by-side, tilted slightly upward +11 deg!)
-            for (gx = [-2.4, 2.4]) {
-                translate([gx, 4.8, 2.0]) {
-                    // Chunky StuG-style armored Saukopf gun mantlet blister
-                    hull() {
-                        cube([2.8, 3.0, 2.6], center = true);
-                        translate([0, 1.6, -0.3]) cube([2.0, 2.0, 1.8], center = true);
-                    }
-                    // Gun barrel tilted slightly up (+11 deg) with sleek underside fillet!
-                    rotate([11, 0, 0]) {
-                        // Underside recoil cradle fillet for PLA durability
-                        hull() {
-                            translate([0, 1.2, -0.4]) cube([1.8, 2.4, 1.4], center = true);
-                            translate([0, 4.2, -0.5]) cube([1.3, 3.0, 0.9], center = true);
-                        }
-                        // Chunky octagonal twin gun barrel + muzzle collar
-                        translate([0, 0.4, 0.1])
-                            rotate([-90, 0, 0])
-                                rotate([0, 0, 22.5]) {
-                                    cylinder(h = 7.4, r1 = 1.15, r2 = 1.0, $fn = 8);
-                                    translate([0, 0, 6.2])
-                                        cylinder(h = 1.5, r1 = 1.45, r2 = 1.30, $fn = 8);
-                                }
-                    }
+            // LEFT OFFSET (-X): Sleek A-10 fighter-style armored canopy bubble & sensor spine!
+            translate([-2.0, 0.4, 2.6]) {
+                hull() {
+                    translate([0, -1.6, 0.4]) cube([4.0, 6.2, 1.6], center = true);
+                    translate([0,  2.6, 0.2]) cube([3.2, 2.6, 1.2], center = true);
+                    translate([0, -0.6, 1.8]) cube([2.8, 4.4, 1.2], center = true);
+                    translate([0,  1.6, 1.3]) cube([2.2, 1.8, 0.9], center = true);
                 }
+            }
+
+            // RIGHT OFFSET (+X): Heavy Armored Rotary Drum Receiver & A-10 Gatling Cannon!
+            translate([2.0, 0.2, 2.8]) {
+                // Chunky cylindrical/faceted rotary ammo drum & feed housing behind the gun
+                hull() {
+                    translate([0, -1.2, 0.6]) cube([4.6, 7.6, 3.0], center = true);
+                    translate([0, -1.8, 2.2]) cube([3.8, 6.2, 1.2], center = true);
+                    translate([0,  3.2, 0.5]) cube([4.0, 2.4, 2.8], center = true);
+                }
+                // Sturdy underside gun cradle resting straight onto the sloped forward deck
+                hull() {
+                    translate([0, 3.8, -0.4]) cube([3.2, 3.6, 2.2], center = true);
+                    translate([0, 7.6, -1.6]) cube([2.4, 3.6, 1.4], center = true);
+                }
+                // Iconic 6-barrel rotary Gatling cannon projecting aggressively forward (+3 deg!)
+                translate([0, 3.8, 1.0])
+                    rotate([3, 0, 0])
+                        gatling_cannon(len = 11.2);
             }
         }
     }

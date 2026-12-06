@@ -60,28 +60,57 @@ module mk5_squat_leg(side = 1, stride_y = 0.0) {
         cube([2.6, 8.6, 7.2], center = true);
 }
 
-// Cantilevered 3-missile shoulder launcher box (brought in 1.0 mm per side)
+// Faceted Missile-Tank-style shoulder missile turret (tilted +20 deg, tucked tightly at ±12.4 mm!)
 module mk5_triple_missile_ear(side = 1) {
-    dx = 1.5;
+    pod_x = side * 12.4; // Moved 3.0 mm inward per side (15.4 -> 12.4 mm) for a tight, cohesive silhouette!
+
+    // Sturdy beveled pedestal seated cleanly on the upper torso shoulder roof (lowered 1.2 mm!)
     hull() {
-        translate([side * (10.0 + dx), -1.8, 39.2]) cube([5.2, 6.8, 2.4], center = true);
-        translate([side * (11.4 + dx), -1.4, 43.2]) cube([7.6, 8.0, 2.4], center = true);
+        translate([side * 11.8, -1.2, 39.2]) cube([7.6, 9.6, 2.8], center = true);
+        translate([pod_x,       -1.0, 41.4]) cube([10.4, 9.6, 2.0], center = true);
     }
-    difference() {
-        translate([side * (11.4 + dx), -0.8, 45.8])
-            cube([11.8, 11.2, 5.6], center = true);
-        translate([side * (11.4 + dx), 3.8, 45.8])
-            cube([10.0, 3.2, 4.0], center = true);
+
+    // Internal tucked-in wedge filler bridging rear underside of +20-deg turret to pedestal (no hidden void!)
+    hull() {
+        translate([pod_x, -2.4, 41.6]) cube([10.4, 6.8, 1.8], center = true);
+        translate([pod_x, -1.0, 44.2])
+            rotate([20, 0, 0])
+                translate([0, -1.6, -1.4])
+                    cube([10.8, 6.8, 2.0], center = true);
     }
-    for (mx = [-3.4, 0.0, 3.4]) {
-        translate([side * (11.4 + dx) + mx, 1.4, 45.8])
-            rotate([8, 0, 0])
-                rotate([-90, 0, 0]) {
-                    cylinder(h = 4.6, r = 1.45, $fn = 14);
-                    translate([0, 0, 4.6])
-                        cylinder(h = 3.2, r1 = 1.45, r2 = 0.45, $fn = 14);
+
+    // Faceted, beveled Missile-Tank-style launcher turret tilted +20 deg (lowered 1.2 mm!)
+    translate([pod_x, -1.0, 44.2])
+        rotate([20, 0, 0]) {
+            difference() {
+                hull() {
+                    translate([0,  0.0, 0.0]) cube([11.2, 10.6, 5.0], center = true);
+                    translate([0, -0.8, 2.8]) cube([9.6,   8.8, 1.6], center = true);
                 }
-    }
+                // Deep recessed front missile bay mouth
+                translate([0, 4.4, 0.2])
+                    cube([9.2, 3.2, 3.5], center = true);
+            }
+
+            // Faceted armored side turret cheek plates
+            for (cx = [-5.7, 5.7]) {
+                translate([cx, -0.4, -0.2])
+                    cube([1.2, 7.8, 3.6], center = true);
+            }
+            // Top armored turret hatch / fire-control radar block
+            translate([0, -1.1, 3.8])
+                cube([5.8, 4.8, 1.2], center = true);
+
+            // 3 bold pointed nuclear warheads emerging cleanly at +20 deg (3.05 mm pitch > 2*1.38 mm!)
+            for (mx = [-3.05, 0.0, 3.05]) {
+                translate([mx, 2.0, 0.2])
+                    rotate([-90, 0, 0]) {
+                        cylinder(h = 5.0, r = 1.38, $fn = 16);
+                        translate([0, 0, 5.0])
+                            cylinder(h = 3.4, r1 = 1.38, r2 = 0.45, $fn = 16);
+                    }
+            }
+        }
 }
 
 // Colossal separated Main Battery arm (brought in 1.0 mm per side -> 45.0 mm overall width!)
@@ -168,14 +197,10 @@ module ogre_mk5() {
             }
         }
 
-        // Armored dorsal cyber-brain conning turret + 2x upper Secondary Batteries
+        // Clean low-profile armored dorsal deck plate between the two missile pods (no turret)
         hull() {
-            translate([0, 1.2, 42.0]) cube([10.2, 11.8, 2.6], center = true);
-            translate([0, 0.6, 45.0]) cube([7.6, 8.8, 2.4], center = true);
-        }
-        for (sx = [-4.8, 4.8]) {
-            translate([sx, 5.6, 43.2])
-                mk5_barrel(r = 1.25, len = 6.0, muzzle = true, muzzle_scale = 1.52);
+            translate([0, -0.4, 41.6]) cube([11.0, 13.6, 1.4], center = true);
+            translate([0, -0.4, 43.0]) cube([8.6,  11.0, 1.2], center = true);
         }
 
         // Massive twin rear fusion reactor backpack + central spine
