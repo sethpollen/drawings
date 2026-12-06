@@ -29,10 +29,10 @@ module gev_rear_rudder(side = 1) {
         translate([side * 5.4, -11.1, 4.0]) cube([4.0, 7.8, 2.6], center = true);
         translate([side * 5.2, -10.9, 6.8]) cube([3.2, 6.2, 1.8], center = true);
     }
-    // Low, chunky hovercraft rudder fin (reaches ~10.6 mm — sleek & marine/hovercraft, not aircraft!)
+    // Low, chunky hovercraft rudder fin (+0.6 mm taller -> 11.5 mm!)
     hull() {
         translate([side * 5.2, -10.4, 7.4]) cube([2.4, 5.8, 1.6], center = true);
-        translate([side * 5.2, -12.6, 10.2]) cube([2.0, 3.8, 1.4], center = true);
+        translate([side * 5.2, -12.6, 10.8]) cube([2.0, 3.8, 1.4], center = true);
     }
 }
 
@@ -54,13 +54,13 @@ module gev() {
                 cube([14.4, 1.2, 1.4], center = true);
         }
 
-        // 2. Sleek Armored Hovercraft Hull & Rounded Prow
+        // 2. Sleek Armored Hovercraft Hull & Rounded Prow (rear cylinder seats seamlessly into skirt — no slot!)
         hull() {
-            translate([0, 11.4, 2.6]) cylinder(h = 2.4, r1 = 4.8, r2 = 3.6);
+            translate([0, 11.4, 2.4]) cylinder(h = 2.6, r1 = 4.8, r2 = 3.6);
             translate([0,  9.6, 5.0]) cylinder(h = 1.6, r1 = 3.8, r2 = 2.6);
             translate([0,  2.0, 3.6]) cube([12.0, 12.0, 2.6], center = true);
             translate([0,  1.0, 6.2]) cube([10.4, 11.2, 2.0], center = true);
-            translate([0, -7.6, 4.2]) cylinder(h = 3.2, r1 = 6.4, r2 = 5.5);
+            translate([0, -7.6, 2.2]) cylinder(h = 5.2, r1 = 6.6, r2 = 5.5);
         }
 
         // 3. Lowered Twin Lateral Air-Intake Nacelles
