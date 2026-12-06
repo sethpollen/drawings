@@ -1,6 +1,7 @@
-// Baseless Missile Tank (3/4 D2 M2) — Low-Slung Armored Missile Turret Edition
-// Lowered armored track sponsons (~7.0 mm) with a snug, low-profile beveled
-// armored missile turret seated tightly on the hull deck (no lofted gap!).
+// Baseless Missile Tank (3/4 D2 M2) — Faceted Low-Turret Edition (Void-Free)
+// Restores the classic sloped forward glacis prow, triple rear engine blocks, and
+// beveled turret saddle, while filling only the invisible trapped voids behind and
+// underneath the tilted turret so it slices cleanly and fast.
 
 $fn = 32;
 
@@ -34,7 +35,7 @@ module missile_tank() {
                 msl_track_sponson(w = sponson_w, len = hull_len, h = sponson_h);
         }
 
-        // 2. Central armored hull + sloped forward glacis + rear engine deck
+        // 2. Central armored hull + sloped forward glacis prow + triple rear engine deck
         hull() {
             translate([0, 0, 0.45])
                 cube([sponson_x * 2 - 2.0, hull_len - 5.2, 0.9], center = true);
@@ -42,7 +43,7 @@ module missile_tank() {
                 cube([sponson_x * 2 - 1.6, hull_len - 3.4, 2.4], center = true);
         }
 
-        // Forward sloped armored glacis prow
+        // Classic sloped forward armored glacis prow (wedge & bevels preserved!)
         hull() {
             translate([0, hull_len/2 - 3.4, 5.2])
                 cube([sponson_x * 2 - 3.0, 5.2, 2.0], center = true);
@@ -50,23 +51,35 @@ module missile_tank() {
                 cube([8.2, 3.6, 1.4], center = true);
         }
 
-        // Rear armored deck & triple engine blocks
-        translate([0, -hull_len/2 + 3.6, 6.0])
-            cube([sponson_x * 2 - 2.8, 5.2, 2.6], center = true);
+        // Rear armored deck (extended forward cleanly under the turret rear to eliminate
+        // the hidden trench behind the turret!) + classic triple rear engine blocks on top
+        translate([0, -hull_len/2 + 4.4, 6.0])
+            cube([sponson_x * 2 - 2.4, 7.2, 2.6], center = true);
         for (bx = [-3.6, 0, 3.6]) {
             translate([bx, -hull_len/2 + 2.8, 7.6])
                 cube([2.6, 3.8, 1.2], center = true);
         }
 
-        // 3. Low-Seated Chunky Armored Missile Turret (nestled snugly on deck!)
+        // 3. Low-Seated Faceted Armored Missile Turret (beveled saddle preserved, hidden voids filled!)
         translate([0, -1.0, 5.4]) {
             // Low turret bearing collar seated right into the central hull
             cylinder(h = 1.6, r1 = 6.6, r2 = 6.3);
 
-            // Compact sloped turret saddle hugging the deck
+            // Compact sloped/beveled turret saddle hugging the deck
             hull() {
                 translate([0, 0, 1.4]) cylinder(h = 1.0, r = 6.4);
                 translate([0, -0.4, 3.2]) cube([12.2, 12.0, 1.6], center = true);
+            }
+
+            // Internal tucked-in wedge filler bridging the rear underside of the +20-deg turret
+            // straight down to the rear deck (eliminates enclosed back/under-turret void without
+            // protruding outside the beveled turret silhouette!)
+            hull() {
+                translate([0, -3.2, 1.2]) cube([11.8, 7.6, 2.4], center = true);
+                translate([0, -0.6, 4.4])
+                    rotate([20, 0, 0])
+                        translate([0, -2.0, -1.6])
+                            cube([12.4, 7.2, 2.2], center = true);
             }
 
             // Heavy armored launcher pod tilted +20 deg, sitting low & integrated!

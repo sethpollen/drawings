@@ -62,34 +62,38 @@ module heavy_tank() {
                 cube([8.0, 1.4, 1.0], center = true);
         }
 
-        // 3. Raised Independent Armored Turret (lowered 0.4 mm -> sleeker, tighter turret gap)
+        // 3. Broad M1 Abrams-Style Heavy Armored Turret (sweeps boldly over the treads!)
         translate([0, -2.6, sponson_h - 0.3]) {
-            // Recessed turret bearing neck (embedded 0.3 mm into hull deck -> 1 solid shell!)
-            cylinder(h = 1.3, r = 4.6);
+            // Wide sturdy turret bearing neck (embedded 0.3 mm into hull deck -> 1 solid shell!)
+            cylinder(h = 1.3, r = 5.6);
 
-            // Bold overhanging sloped turret hull (base sits at z = 8.0 mm; hull top = 7.2 mm -> z_local = -0.8)
+            // Bold wide faceted turret hull (base sits at z = 8.0 mm; hull top = 7.2 mm -> z_local = -0.8)
             translate([0, 0, 1.1]) {
+                // Wide Abrams-style sloped angular armored turret (15.6 mm wide across cheeks!)
                 hull() {
-                    cylinder(h = 1.4, r1 = 5.4, r2 = 5.6);
-                    translate([0, 0.8, 4.4])
-                        scale([0.95, 1.18, 1.0])
-                            cylinder(h = 1.2, r = 4.1);
+                    // Broad faceted lower turret cheeks sweeping out over the treads
+                    translate([0, -0.6, 0.8]) cube([14.8, 7.6, 1.6], center = true);
+                    // Tapered heavy front armor wedge flanking the gun breech
+                    translate([0, 3.8, 1.4]) cube([10.6, 3.2, 2.4], center = true);
+                    // Wide sloped upper turret roof deck
+                    translate([0, -0.2, 4.6]) cube([12.2, 8.2, 1.8], center = true);
+                    translate([0, 3.2, 4.2]) cube([8.6, 3.0, 1.6], center = true);
                 }
-                // Overhanging rear turret ammo bustle
+                // Broad overhanging Abrams-style rear ammo bustle
                 hull() {
-                    translate([0, -3.6, 2.8]) cube([6.8, 3.4, 3.4], center = true);
-                    translate([0, -6.8, 3.4]) cube([5.8, 2.2, 2.8], center = true);
+                    translate([0, -4.4, 3.0]) cube([11.8, 3.8, 3.8], center = true);
+                    translate([0, -7.2, 3.4]) cube([10.4, 2.4, 3.2], center = true);
                 }
-                // Armored side cheek ERA blocks
-                for (sx = [-4.6, 4.6]) {
-                    translate([sx, -0.4, 2.6])
-                        cube([2.0, 5.8, 3.4], center = true);
+                // Heavy armored side cheek ERA blocks sweeping over the treads (~16.4 mm total turret width)
+                for (sx = [-7.3, 7.3]) {
+                    translate([sx, -0.6, 2.6])
+                        cube([1.8, 6.4, 3.4], center = true);
                 }
-                // Commander's armored cupola & panoramic sight on top
+                // Commander's armored cupola (height reduced by 0.4 mm: 2.2 -> 1.8 mm) & panoramic sight
                 translate([0, -1.4, 5.4])
-                    cylinder(h = 2.2, r1 = 2.4, r2 = 1.85);
-                translate([2.2, 1.2, 5.2])
-                    cube([1.6, 2.2, 1.8], center = true);
+                    cylinder(h = 1.8, r1 = 2.4, r2 = 1.85);
+                translate([3.2, 1.2, 5.2])
+                    cube([1.8, 2.4, 1.6], center = true);
 
                 // 4. Heavy Breech Block Extended Down to Hull Deck (zero trapped support gap!)
                 //    + Sturdy Underside Mantlet Fillet & Heavy Octagonal Railgun Barrel
