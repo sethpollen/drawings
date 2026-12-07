@@ -4,7 +4,7 @@
 // a single 44.45 mm Heroscape hex.
 // Sculpted loadout:
 //   - 2x Main Batteries (TWIN colossal horizontal arm-mounted railgun pods)
-//   - 6x Secondary Batteries (4 fused-muzzle chest guns + 2 dorsal roof turret guns)
+//   - 4x Secondary Batteries (4 fused-muzzle chest guns)
 //   - 6x External Missiles (TWIN cantilevered 3-missile shoulder racks)
 
 $fn = 32;
@@ -17,6 +17,42 @@ module mk5_barrel(r = 2.2, len = 12.0, muzzle = true, muzzle_scale = 1.28) {
             translate([0, 0, len - 2.4])
                 rotate([0, 0, 22.5])
                     cylinder(h = 2.6, r1 = r * muzzle_scale, r2 = r * (muzzle_scale - 0.08), $fn = 8);
+        }
+    }
+}
+
+// Heavy Main Battery barrel with crenellated flash hider & shallow bore (solid barrel-to-muzzle core)
+module mk5_main_barrel(r = 2.45, len = 12.2) {
+    m_r1 = r * 1.30; // ~3.19 mm outer radius (~6.3 mm across!)
+    m_r2 = r * 1.24; // ~3.04 mm
+    m_len = 3.4;     // Compact flared flash hider sleeve
+
+    rotate([-90, 0, 0]) {
+        difference() {
+            union() {
+                // Main octagonal railgun barrel shaft (overlaps cleanly into solid rear half of flash hider)
+                rotate([0, 0, 22.5])
+                    cylinder(h = len - m_len + 1.0, r1 = r, r2 = r * 0.92, $fn = 8);
+                // Stepped cooling collar ring behind flash hider
+                translate([0, 0, len - m_len - 0.4])
+                    rotate([0, 0, 22.5])
+                        cylinder(h = 0.9, r = r * 1.12, $fn = 8);
+                // Flared octagonal flash hider body
+                translate([0, 0, len - m_len])
+                    rotate([0, 0, 22.5])
+                        cylinder(h = m_len, r1 = m_r1, r2 = m_r2, $fn = 8);
+            }
+
+            // Shallow recessed gun bore (1.9 mm deep, leaving 1.5 mm solid core at barrel-to-muzzle joint)
+            translate([0, 0, len - 1.9])
+                cylinder(h = 2.4, r = 1.50, $fn = 16);
+
+            // 4 Bold crenellated crown notches around the muzzle tip (at 0, 90, 180, 270 deg)
+            for (a = [0, 90]) {
+                rotate([0, 0, a])
+                    translate([0, 0, len - 0.55])
+                        cube([m_r1 * 2.4, 1.45, 1.40], center = true);
+            }
         }
     }
 }
@@ -131,17 +167,35 @@ module mk5_main_arm(side = 1) {
 
     // Colossal DEAD-LEVEL HORIZONTAL Main Battery Railgun Pod!
     // Back half widened inward by just 1.4 mm (6.8 -> 8.2 mm, inner face at 14.1 mm)
-    // so its upper inner corner just barely touches & fuses into the torso flank (14.9 mm).
+    // so its upper inner corner just barely touches & fuses into the torso flank (14.9 mm),
+    // with vertical radiator cooling vents along the sides & crenellated flash hider!
     translate([side * (17.4 + dx), 4.6, 28.2]) {
-        hull() {
-            // Rear breech widened inward by 1.4 mm (outer face flush at 22.3 mm, inner face at 14.1 mm)
-            translate([-side * 0.7, -2.6, 0]) cube([8.2, 6.8, 6.4], center = true);
-            // Mid & front gun housing stays 6.8 mm wide
-            translate([0, 2.2, 0]) cube([6.8, 7.6, 6.4], center = true);
-            translate([0, 6.2, 0]) cube([6.0, 2.6, 5.4], center = true);
+        difference() {
+            hull() {
+                // Rear breech widened inward by 1.4 mm (outer face flush at 22.3 mm, inner face at 14.1 mm)
+                translate([-side * 0.7, -2.6, 0]) cube([8.2, 6.8, 6.4], center = true);
+                // Mid & front gun housing stays 6.8 mm wide
+                translate([0, 2.2, 0]) cube([6.8, 7.6, 6.4], center = true);
+                translate([0, 6.2, 0]) cube([6.0, 2.6, 5.4], center = true);
+            }
+
+            // 4 crisp vertical radiator cooling vent slots along outer side of rectangular gun breech
+            for (vy = [-4.2, -2.2, -0.2, 1.8]) {
+                translate([side * 3.3, vy, 0.0])
+                    cube([1.6, 1.0, 3.6], center = true);
+            }
+
+            // 4 matching vertical cooling vents along inner side of rectangular gun breech
+            // (rear inner face at -side * 4.8; vy=1.8 tapers to -side * 4.53)
+            for (vy = [-4.2, -2.2, -0.2]) {
+                translate([-side * 4.7, vy, 0.0])
+                    cube([1.6, 1.0, 3.6], center = true);
+            }
+            translate([-side * 4.45, 1.8, 0.0])
+                cube([1.6, 1.0, 3.6], center = true);
         }
         translate([0, 5.8, 0.2])
-            mk5_barrel(r = 2.45, len = 11.8, muzzle = true);
+            mk5_main_barrel(r = 2.45, len = 12.2);
     }
 }
 
@@ -216,12 +270,12 @@ module ogre_mk5() {
         translate([0, -10.2, 35.0])
             cube([7.4, 5.6, 10.6], center = true);
 
-        // --- 4. CHEST FLANK SECONDARY BATTERIES (Fused Enlarged Muzzle Brakes!) ---
+        // --- 4. CHEST FLANK SECONDARY BATTERIES (Withdrawn so only fused muzzles protrude!) ---
         for (sx = [-10.8, 10.8]) {
             translate([sx, 9.4, 35.6]) {
                 cube([4.6, 4.4, 6.2], center = true);
                 for (dz = [-1.45, 1.55]) {
-                    translate([0, 1.2, dz])
+                    translate([0, -2.0, dz])
                         mk5_barrel(r = 1.25, len = 6.2, muzzle = true, muzzle_scale = 1.52);
                 }
             }
