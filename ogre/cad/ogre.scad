@@ -62,32 +62,32 @@ module mk5_squat_leg(side = 1, stride_y = 0.0) {
     dx = -0.5;                 // -1.0 mm inward per side -> feet 29.6 mm wide!
     knee_dy = stride_y * 0.55;
 
-    // 1. Huge heavy triple-toe armored slab foot (elongated +1.0 mm, toes flush on z=0)
+    // 1. Huge heavy triple-toe armored slab foot (elongated +1.0 mm, heightened +0.5 mm, toes flush on z=0)
     //    with 2 parallel open-bottom sole channels per foot for 1/8" (3.18 mm) steel weight rods
     difference() {
         union() {
             hull() {
-                translate([side * (9.4 + dx), -5.65 + stride_y, 1.7]) cube([10.4, 8.3, 3.4], center = true);
-                translate([side * (9.8 + dx),  5.45 + stride_y, 1.6]) cube([11.0, 8.9, 3.2], center = true);
-                translate([side * (9.6 + dx), -0.4  + stride_y, 4.8]) cube([8.4, 10.8, 2.2], center = true);
+                translate([side * (9.4 + dx), -5.65 + stride_y, 1.95]) cube([10.4, 8.3, 3.9], center = true);
+                translate([side * (9.8 + dx),  5.45 + stride_y, 1.85]) cube([11.0, 8.9, 3.7], center = true);
+                translate([side * (9.6 + dx), -0.4  + stride_y, 5.2 ]) cube([8.4, 10.8, 2.4], center = true);
             }
             for (tx = [-3.2, 0.0, 3.2]) {
-                translate([side * (9.8 + dx) + tx, 8.9 + stride_y, 1.8])
-                    cube([2.6, 4.2, 3.6], center = true);
+                translate([side * (9.8 + dx) + tx, 8.9 + stride_y, 2.05])
+                    cube([2.6, 4.2, 4.1], center = true);
             }
         }
 
-        // Two parallel 3.5 mm wide x 3.8 mm deep x 15.6 mm long sole channels (support-free 3.5 mm bridge!)
-        // Leaves >= 0.6 mm clearance from floor for 3.1-3.18 mm rods and >= 0.65 mm PLA roof at tips
+        // Two parallel 3.5 mm wide x 4.2 mm deep x 15.6 mm long sole channels (support-free 3.5 mm bridge!)
+        // Leaves ~1.0 mm clearance from floor for 3.1-3.18 mm rods and >= 0.8 mm PLA roof at tips
         for (rx = [-2.25, 2.25]) {
-            translate([side * 9.0 + rx, -0.25 + stride_y, 1.85])
-                cube([3.5, 15.6, 3.9], center = true); // z = -0.1..+3.8 mm
+            translate([side * 9.0 + rx, -0.25 + stride_y, 2.05])
+                cube([3.5, 15.6, 4.3], center = true); // z = -0.1..+4.2 mm
         }
     }
 
-    // 2. Massive reverse-angled armored greave connecting ankle -> knee (base at z=4.2, clear of z=3.8 rod channel)
+    // 2. Massive reverse-angled armored greave connecting ankle -> knee (base at z=4.6, clear of z=4.2 rod channel)
     hull() {
-        translate([side * (9.6 + dx), -0.4 + stride_y, 5.2]) cube([7.8, 8.6, 2.0], center = true);
+        translate([side * (9.6 + dx), -0.4 + stride_y, 5.6]) cube([7.8, 8.6, 2.0], center = true);
         translate([side * (9.8 + dx), -3.6 + knee_dy, 12.8]) cube([9.0, 9.6, 3.6], center = true);
     }
     translate([side * (9.8 + dx), -3.0 + knee_dy, 13.2])
@@ -280,7 +280,7 @@ module ogre_mk5() {
                 cylinder(h = 3.0, r1 = 2.2, r2 = 1.7, $fn = 8);
         }
         translate([0, -10.2, 35.0])
-            cube([7.4, 5.6, 10.6], center = true);
+            cube([10.4, 5.6, 10.6], center = true);
 
         // --- 4. CHEST FLANK SECONDARY BATTERIES (4-gun continuous circular arc hugging chest bevel!) ---
         for (sx = [-10.8, 10.8]) {
