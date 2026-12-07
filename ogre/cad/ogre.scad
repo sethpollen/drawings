@@ -185,9 +185,11 @@ module mk5_main_arm(side = 1) {
     translate([side * (13.6 + dx), 0.0, 36.2])
         rotate([0, 90, 0])
             cylinder(h = 5.2, r = 3.2, center = true, $fn = 16);
+    // Enlarged (+10%) chamfered armored pauldrons extending all the way down to touch the main gun tops (z=31.4)
     hull() {
-        translate([side * (15.8 + dx), 0.0, 39.2]) chamfer_box([7.4, 11.4, 4.2], c = 1.2);
-        translate([side * (17.2 + dx), 0.0, 35.8]) chamfer_box([7.6, 11.8, 4.0], c = 1.2);
+        translate([side * (16.1 + dx), 0.0, 39.4]) chamfer_box([8.2, 12.6, 4.6], c = 1.2);
+        translate([side * (17.5 + dx), 0.0, 36.2]) chamfer_box([8.4, 13.0, 4.4], c = 1.2);
+        translate([side * (17.5 + dx), 0.0, 33.4]) chamfer_box([8.4, 13.0, 4.8], c = 1.1); // bottom at z=31.0 -> seats into z=31.4 gun top!
     }
     translate([side * (17.2 + dx), -0.4, 31.7])
         chamfer_box([5.0, 6.6, 7.0], c = 0.8);
