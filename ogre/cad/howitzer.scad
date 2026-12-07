@@ -7,7 +7,7 @@ $fn = 48;
 
 module howitzer() {
     pad_r = 15.5;  // 31.0 mm diameter (+2 mm wider per feedback!)
-    pad_h = 5.2;
+    pad_h = 4.2;   // Reduced by 1.0 mm (5.2 -> 4.2 mm), lowering the entire emplacement 1.0 mm!
 
     union() {
         // 1. Monumental 31 mm Circular Armored Emplacement Base
@@ -74,14 +74,17 @@ module howitzer() {
         translate([0, -0.4, pad_h + 8.2]) {
             rotate([25, 0, 0]) {
                 rotate([-90, 0, 0]) {
-                    // Massive armored barrel jacket (5.2 mm across!)
-                    cylinder(h = 9.2, r1 = 2.6, r2 = 2.35, $fn = 12);
-                    // Extended heavy siege cannon tube (3.8 mm across!)
-                    translate([0, 0, 9.0])
-                        cylinder(h = 10.6, r1 = 2.0, r2 = 1.85, $fn = 12);
-                    // Huge chunky octagonal muzzle brake (5.4 mm across!)
-                    translate([0, 0, 18.0])
-                        cylinder(h = 2.8, r1 = 2.7, r2 = 2.5, $fn = 8);
+                    // Barrel rotated 22.5 deg (1/16 rev) around axis so octagonal muzzle brake sits flat-top/bottom!
+                    rotate([0, 0, 22.5]) {
+                        // Massive armored barrel jacket (5.2 mm across!)
+                        cylinder(h = 9.2, r1 = 2.6, r2 = 2.35, $fn = 12);
+                        // Extended heavy siege cannon tube (3.8 mm across!)
+                        translate([0, 0, 9.0])
+                            cylinder(h = 10.6, r1 = 2.0, r2 = 1.85, $fn = 12);
+                        // Huge chunky octagonal muzzle brake (5.4 mm across!)
+                        translate([0, 0, 18.0])
+                            cylinder(h = 2.8, r1 = 2.7, r2 = 2.5, $fn = 8);
+                    }
                     // Twin exposed hydraulic recoil cylinders slung underneath the barrel!
                     for (rx = [-1.45, 1.45]) {
                         translate([rx, 2.1, 1.0])
