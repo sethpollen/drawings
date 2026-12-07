@@ -5,21 +5,30 @@
 
 $fn = 32;
 
-module msl_track_sponson(w = 5.4, len = 27.0, h = 7.0) {
-    hull() {
-        translate([0, 0, 0.45])
-            cube([w - 0.8, len - 5.0, 0.9], center = true);
-        translate([0, 0, 3.2])
-            cube([w, len, 2.0], center = true);
-        translate([0, -0.3, h - 0.6])
-            cube([w - 1.0, len - 2.2, 1.2], center = true);
+module msl_track_sponson(side = 1, w = 5.4, len = 27.0, h = 7.0) {
+    difference() {
+        union() {
+            hull() {
+                translate([0, 0, 0.45])
+                    cube([w - 0.8, len - 5.0, 0.9], center = true);
+                translate([0, 0, 3.2])
+                    cube([w, len, 2.0], center = true);
+                translate([0, -0.3, h - 0.6])
+                    cube([w - 1.0, len - 2.2, 1.2], center = true);
+            }
+            for (iy = [-9.4 : 3.75 : 9.5]) {
+                translate([0, iy, h + 0.1])
+                    cube([w - 1.5, 1.9, 1.0], center = true);
+            }
+            translate([0, len/2 - 1.8, h + 0.3])
+                cube([w - 1.4, 2.6, 1.6], center = true);
+        }
+        // Row of 4 small rectangular mud-chute depressions along outer tread flank
+        for (iy = [-7.5 : 5.0 : 7.5]) {
+            translate([side * (w/2 - 0.15), iy, 3.1])
+                cube([1.4, 2.6, 1.9], center = true); // 0.85 mm deep into outer face
+        }
     }
-    for (iy = [-9.4 : 3.75 : 9.5]) {
-        translate([0, iy, h + 0.1])
-            cube([w - 1.5, 1.9, 1.0], center = true);
-    }
-    translate([0, len/2 - 1.8, h + 0.3])
-        cube([w - 1.4, 2.6, 1.6], center = true);
 }
 
 module missile_tank() {
@@ -30,9 +39,9 @@ module missile_tank() {
 
     union() {
         // 1. Lowered twin armored track sponsons
-        for (sx = [-sponson_x, sponson_x]) {
-            translate([sx, 0, 0])
-                msl_track_sponson(w = sponson_w, len = hull_len, h = sponson_h);
+        for (side = [-1, 1]) {
+            translate([side * sponson_x, 0, 0])
+                msl_track_sponson(side = side, w = sponson_w, len = hull_len, h = sponson_h);
         }
 
         // 2. Central armored hull + sloped forward glacis prow + triple rear engine deck

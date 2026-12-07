@@ -5,38 +5,42 @@
 
 $fn = 36;
 
-module track_sponson(w = 5.2, len = 31.0, h = 7.2) {
-    hull() {
-        translate([0, 0, 0.45])
-            cube([w - 0.8, len - 5.6, 0.9], center = true);
-        translate([0, 0, 3.4])
-            cube([w, len, 2.2], center = true);
-        translate([0, 0, h - 0.6])
-            cube([w - 1.2, len - 2.6, 1.2], center = true);
-    }
-    // Bold armored fender lugs along top of treads
-    for (iy = [-11.4 : 3.8 : 11.4]) {
-        translate([0, iy, h + 0.1])
-            cube([w - 1.6, 1.8, 1.1], center = true);
-    }
-    // Armored reactive side skirt panels
-    for (iy = [-8.5, 0, 8.5]) {
-        translate([0, iy, 3.6])
-            cube([w + 0.5, 5.6, 2.6], center = true);
+module track_sponson(side = 1, w = 5.2, len = 31.0, h = 7.2) {
+    difference() {
+        union() {
+            hull() {
+                translate([0, 0, 0.45])
+                    cube([w - 0.8, len - 5.6, 0.9], center = true);
+                translate([0, 0, 3.4])
+                    cube([w, len, 2.2], center = true);
+                translate([0, 0, h - 0.6])
+                    cube([w - 1.2, len - 2.6, 1.2], center = true);
+            }
+            // Bold armored fender lugs along top of treads
+            for (iy = [-11.4 : 3.8 : 11.4]) {
+                translate([0, iy, h + 0.1])
+                    cube([w - 1.6, 1.8, 1.1], center = true);
+            }
+        }
+        // Row of 5 small rectangular mud-chute depressions along outer tread flank
+        for (iy = [-10.0 : 5.0 : 10.0]) {
+            translate([side * (w/2 - 0.15), iy, 3.2])
+                cube([1.4, 2.6, 2.0], center = true); // 0.85 mm deep into outer face
+        }
     }
 }
 
 module heavy_tank() {
     hull_len = 31.0;
     sponson_w = 5.2;
-    sponson_x = 6.8;  // ~19.3 mm total width
+    sponson_x = 6.8;  // 18.8 mm total width
     sponson_h = 7.2;
 
     union() {
         // 1. Twin lowered heavy armored track sponsons
-        for (sx = [-sponson_x, sponson_x]) {
-            translate([sx, 0, 0])
-                track_sponson(w = sponson_w, len = hull_len, h = sponson_h);
+        for (side = [-1, 1]) {
+            translate([side * sponson_x, 0, 0])
+                track_sponson(side = side, w = sponson_w, len = hull_len, h = sponson_h);
         }
 
         // 2. Solid, Flat, Level Central Armored Hull Flush with Top of Treads (z = 7.2 mm!)
