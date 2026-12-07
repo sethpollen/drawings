@@ -290,15 +290,15 @@ module ogre_mk5() {
         // Massive twin chamfered rear fusion reactor backpack sponsons + chamfered central spine
         for (sx = [-8.0, 8.0]) {
             hull() {
-                translate([sx, -8.0, 29.2]) chamfer_box([6.2, 5.0, 3.4], c = 0.9);
-                translate([sx, -11.4, 34.8]) chamfer_box([6.8, 6.6, 9.6], c = 1.15);
-                translate([sx, -9.8, 40.6]) chamfer_box([5.8, 5.2, 3.0], c = 0.9);
+                translate([sx, -8.0, 29.2]) chamfer_box([6.2, 5.0, 3.4], c = 0.36);
+                translate([sx, -11.4, 34.8]) chamfer_box([6.8, 6.6, 9.6], c = 0.46);
+                translate([sx, -9.8, 40.6]) chamfer_box([5.8, 5.2, 3.0], c = 0.36);
             }
             translate([sx, -9.8, 41.2])
                 cylinder(h = 3.0, r1 = 2.2, r2 = 1.7, $fn = 8);
         }
         translate([0, -10.2, 35.0])
-            chamfer_box([11.6, 5.6, 10.6], c = 0.9);
+            chamfer_box([11.0, 5.6, 10.6], c = 0.36);
 
         // --- 4. CHEST FLANK SECONDARY BATTERIES (4-gun continuous circular arc hugging chest bevel!) ---
         for (sx = [-10.8, 10.8]) {
