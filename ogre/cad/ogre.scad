@@ -62,20 +62,32 @@ module mk5_squat_leg(side = 1, stride_y = 0.0) {
     dx = -0.5;                 // -1.0 mm inward per side -> feet 29.6 mm wide!
     knee_dy = stride_y * 0.55;
 
-    // 1. Huge heavy triple-toe armored slab foot (flat on z=0)
-    hull() {
-        translate([side * (9.4 + dx), -5.4 + stride_y, 1.7]) cube([10.4, 7.8, 3.4], center = true);
-        translate([side * (9.8 + dx),  5.2 + stride_y, 1.6]) cube([11.0, 8.4, 3.2], center = true);
-        translate([side * (9.6 + dx), -0.4 + stride_y, 4.8]) cube([8.4, 10.8, 2.2], center = true);
-    }
-    for (tx = [-3.2, 0.0, 3.2]) {
-        translate([side * (9.8 + dx) + tx, 8.4 + stride_y, 1.9])
-            cube([2.6, 4.2, 3.6], center = true);
+    // 1. Huge heavy triple-toe armored slab foot (elongated +1.0 mm, toes flush on z=0)
+    //    with 2 parallel open-bottom sole channels per foot for 1/8" (3.18 mm) steel weight rods
+    difference() {
+        union() {
+            hull() {
+                translate([side * (9.4 + dx), -5.65 + stride_y, 1.7]) cube([10.4, 8.3, 3.4], center = true);
+                translate([side * (9.8 + dx),  5.45 + stride_y, 1.6]) cube([11.0, 8.9, 3.2], center = true);
+                translate([side * (9.6 + dx), -0.4  + stride_y, 4.8]) cube([8.4, 10.8, 2.2], center = true);
+            }
+            for (tx = [-3.2, 0.0, 3.2]) {
+                translate([side * (9.8 + dx) + tx, 8.9 + stride_y, 1.8])
+                    cube([2.6, 4.2, 3.6], center = true);
+            }
+        }
+
+        // Two parallel 3.5 mm wide x 3.8 mm deep x 15.6 mm long sole channels (support-free 3.5 mm bridge!)
+        // Leaves >= 0.6 mm clearance from floor for 3.1-3.18 mm rods and >= 0.65 mm PLA roof at tips
+        for (rx = [-2.25, 2.25]) {
+            translate([side * 9.0 + rx, -0.25 + stride_y, 1.85])
+                cube([3.5, 15.6, 3.9], center = true); // z = -0.1..+3.8 mm
+        }
     }
 
-    // 2. Massive reverse-angled armored greave connecting ankle -> knee
+    // 2. Massive reverse-angled armored greave connecting ankle -> knee (base at z=4.2, clear of z=3.8 rod channel)
     hull() {
-        translate([side * (9.6 + dx), -0.4 + stride_y, 5.0]) cube([7.8, 8.6, 2.4], center = true);
+        translate([side * (9.6 + dx), -0.4 + stride_y, 5.2]) cube([7.8, 8.6, 2.0], center = true);
         translate([side * (9.8 + dx), -3.6 + knee_dy, 12.8]) cube([9.0, 9.6, 3.6], center = true);
     }
     translate([side * (9.8 + dx), -3.0 + knee_dy, 13.2])
@@ -201,9 +213,9 @@ module mk5_main_arm(side = 1) {
 
 module ogre_mk5() {
     union() {
-        // --- 1. WALKING-STRIDE LEGS & PELVIS (narrowed 2 mm) ---
-        mk5_squat_leg(-1, stride_y =  3.6);
-        mk5_squat_leg( 1, stride_y = -3.2);
+        // --- 1. WALKING-STRIDE LEGS & PELVIS (stride reduced ~40%, elongated feet!) ---
+        mk5_squat_leg(-1, stride_y =  2.2);
+        mk5_squat_leg( 1, stride_y = -1.9);
 
         translate([0, 0.2, 20.2])
             rotate([0, 90, 0])
