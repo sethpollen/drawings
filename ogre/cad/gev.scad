@@ -1,7 +1,7 @@
 // Baseless GEV — Ground Effect Vehicle (2/2 D2 M4-3) — Sleek A-10 Gatling Edition
 // Clean torpedo main hull (no awkward side belt protrusions!) + 4 bed-seated sponsons
 // (front intake nacelles & rear hover-rudders), solid rear hull, circular rear lift-fan,
-// and a simple low-slung superstructure: offset 6-barrel rotary Gatling cannon seated
+// and a simple low-slung superstructure: offset 5-barrel rotary Gatling cannon seated
 // directly onto the top of the torpedo hull alongside a sleek low cockpit canopy!
 
 $fn = 36;
@@ -36,25 +36,25 @@ module gev_rear_rudder(side = 1) {
     }
 }
 
-// Chunky PLA-durable 6-barrel rotary Gatling cannon (pointing +Y from origin)
+// Chunky PLA-durable 5-barrel rotary Gatling cannon (pointing +Y from origin)
 module gatling_cannon(len = 11.2) {
     rotate([-90, 0, 0]) {
         // Solid central structural core (zero snapped barrels in PLA!)
         cylinder(h = len - 0.6, r = 0.95, $fn = 18);
 
-        // 6 rotary barrels arrayed around core (crisp 6-lobe Gatling fluting!)
-        for (a = [0 : 60 : 300]) {
-            rotate([0, 0, a])
-                translate([1.12, 0, 0])
-                    cylinder(h = len, r = 0.68, $fn = 12);
+        // 5 thicker rotary barrels arrayed around core (r=0.80 mm -> Ø1.60 mm each, deep 5-lobe fluting!)
+        for (i = [0 : 4]) {
+            rotate([0, 0, 90 + i * 72])
+                translate([1.15, 0, 0])
+                    cylinder(h = len, r = 0.80, $fn = 14);
         }
 
         // Rear rotary breech collar + twin iconic rotary barrel clamp rings
-        cylinder(h = 2.0, r = 2.0, $fn = 24);
+        cylinder(h = 2.0, r = 2.12, $fn = 24);
         translate([0, 0, len * 0.48])
-            cylinder(h = 1.3, r = 1.95, $fn = 24);
+            cylinder(h = 1.3, r = 2.08, $fn = 24);
         translate([0, 0, len - 1.9])
-            cylinder(h = 1.3, r = 1.95, $fn = 24);
+            cylinder(h = 1.3, r = 2.08, $fn = 24);
     }
 }
 
@@ -85,8 +85,8 @@ module gev() {
         gev_rear_rudder(1);
         gev_rear_rudder(-1);
 
-        // 4. Prominent Rear Circular Lift-Fan Shroud & Turbofan Blades
-        translate([0, -7.2, 7.0]) {
+        // 4. Prominent Rear Circular Lift-Fan Shroud & Turbofan Blades (lowered 0.8 mm -> rim at z=9.2 mm)
+        translate([0, -7.2, 6.2]) {
             difference() {
                 cylinder(h = 3.0, r1 = 4.3, r2 = 4.6);
                 translate([0, 0, 0.9])
@@ -95,8 +95,8 @@ module gev() {
             cylinder(h = 2.5, r = 1.4);
             for (a = [0, 60, 120]) {
                 rotate([0, 0, a])
-                    translate([0, 0, 1.9])
-                        cube([6.6, 0.85, 1.2], center = true);
+                    translate([0, 0, 1.65])
+                        cube([6.6, 0.85, 1.7], center = true);
             }
         }
 
@@ -108,14 +108,14 @@ module gev() {
             hull() {
                 translate([0, -1.4, 0.0]) cube([4.4, 7.8, 2.4], center = true);
                 translate([0, -2.0, 1.7]) cube([3.6, 6.2, 1.2], center = true);
-                translate([0,  3.0, 0.0]) cube([3.8, 2.2, 2.2], center = true);
+                translate([0,  3.0, 0.0]) cube([4.2, 2.2, 2.4], center = true);
             }
             // Compact underside cradle meeting the sloped torpedo nose cleanly
             hull() {
                 translate([0, 3.8, -0.6]) cube([3.0, 3.6, 1.6], center = true);
                 translate([0, 7.4, -1.6]) cube([2.2, 3.4, 1.2], center = true);
             }
-            // Iconic 6-barrel rotary Gatling cannon projecting forward (+3 deg)
+            // Iconic 5-barrel rotary Gatling cannon projecting forward (+3 deg)
             translate([0, 3.6, 0.6])
                 rotate([3, 0, 0])
                     gatling_cannon(len = 11.2);
