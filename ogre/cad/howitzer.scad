@@ -1,6 +1,6 @@
 // Baseless Howitzer (6/8 D1 M0) — Supports-Unlocked Heroic Edition
 // Increased circular armored emplacement diameter (+2 mm -> 31.0 mm diameter!),
-// taller pedestal & overhanging armored gun shield, menacing ~21-deg FREE-FLOATING
+// taller pedestal & overhanging armored gun shield, menacing ~25-deg FREE-FLOATING
 // heavy siege artillery barrel with twin hydraulic recoil cylinders underneath!
 
 $fn = 48;
@@ -70,9 +70,9 @@ module howitzer() {
             }
         }
 
-        // 4. Menacing FREE-FLOATING 21-Deg Siege Artillery Barrel + Twin Recoil Cylinders (lowered 1.0 mm)
+        // 4. Menacing FREE-FLOATING 25-Deg Siege Artillery Barrel + Twin Recoil Cylinders (lowered 1.0 mm)
         translate([0, -0.4, pad_h + 8.2]) {
-            rotate([21, 0, 0]) {
+            rotate([25, 0, 0]) {
                 rotate([-90, 0, 0]) {
                     // Massive armored barrel jacket (5.2 mm across!)
                     cylinder(h = 9.2, r1 = 2.6, r2 = 2.35, $fn = 12);

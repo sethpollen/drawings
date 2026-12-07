@@ -4,7 +4,7 @@
 // a single 44.45 mm Heroscape hex.
 // Sculpted loadout:
 //   - 2x Main Batteries (TWIN colossal horizontal arm-mounted railgun pods)
-//   - 4x Secondary Batteries (4 fused-muzzle chest guns)
+//   - 8x Secondary Batteries (twin 4-tube continuous-arc chest salvo banks)
 //   - 6x External Missiles (TWIN cantilevered 3-missile shoulder racks)
 
 $fn = 32;
@@ -216,11 +216,11 @@ module ogre_mk5() {
             translate([0, 7.4, 19.0]) cube([5.8, 2.2, 3.0], center = true);
         }
 
-        // --- 2. REINFORCED WAIST CORE (narrowed 2 mm: 22.4 -> 20.4 mm wide) ---
-        translate([0, 0.0, 22.8])
+        // --- 2. REINFORCED WAIST CORE (lowered into hip tops z=22.4 -> z=22.0 to close hip crevice!) ---
+        translate([0, 0.0, 22.0])
             hull() {
-                translate([-3.0, 0, 0]) rotate([0, 0, 22.5]) cylinder(h = 5.4, r = 7.2, $fn = 8);
-                translate([ 3.0, 0, 0]) rotate([0, 0, 22.5]) cylinder(h = 5.4, r = 7.2, $fn = 8);
+                translate([-3.0, 0, 0]) rotate([0, 0, 22.5]) cylinder(h = 6.2, r = 7.2, $fn = 8);
+                translate([ 3.0, 0, 0]) rotate([0, 0, 22.5]) cylinder(h = 6.2, r = 7.2, $fn = 8);
             }
 
         // --- 3. SUPER-ASSAULT TORSO & COCKPIT PROW (narrowed 2 mm) ---
@@ -270,13 +270,18 @@ module ogre_mk5() {
         translate([0, -10.2, 35.0])
             cube([7.4, 5.6, 10.6], center = true);
 
-        // --- 4. CHEST FLANK SECONDARY BATTERIES (Withdrawn so only fused muzzles protrude!) ---
+        // --- 4. CHEST FLANK SECONDARY BATTERIES (4-gun continuous circular arc hugging chest bevel!) ---
         for (sx = [-10.8, 10.8]) {
-            translate([sx, 9.4, 35.6]) {
-                cube([4.6, 4.4, 6.2], center = true);
-                for (dz = [-1.45, 1.55]) {
-                    translate([0, -2.0, dz])
-                        mk5_barrel(r = 1.25, len = 6.2, muzzle = true, muzzle_scale = 1.52);
+            // Radial arc centered inside torso at (y=4.6, z=34.8) with R_tip=9.5 mm so upper muzzles
+            // step smoothly backward along a continuous arc (0, 15, 30, 45 deg) with zero overhang!
+            // Tiny 0.03 mm alternating radius stagger avoids Steinmetz coplanar tangency between barrels.
+            translate([sx, 4.6, 34.8]) {
+                for (cfg = [[0, 0.00], [15, 0.03], [30, 0.00], [45, 0.03]]) {
+                    rotate([cfg[0], 0, 0])
+                        rotate([-90, 0, 0])
+                            translate([0, 0, 4.5])
+                                rotate([0, 0, 22.5])
+                                    cylinder(h = 5.0, r1 = 1.50 + cfg[1], r2 = 1.44 + cfg[1], $fn = 8);
                 }
             }
         }
