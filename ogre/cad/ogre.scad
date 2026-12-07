@@ -9,6 +9,24 @@
 
 $fn = 32;
 
+// 45-deg chamfered armored box (all 12 edges beveled, preserves exact bounding box s)
+module chamfer_box(s, c = 0.9) {
+    hull() {
+        cube([s[0] - 2*c, s[1] - 2*c, s[2]], center = true);
+        cube([s[0] - 2*c, s[1], s[2] - 2*c], center = true);
+        cube([s[0], s[1] - 2*c, s[2] - 2*c], center = true);
+    }
+}
+
+// Flat-bottom chamfered armored foot box (flat on z = -s[2]/2 for full bed contact; vertical & top edges beveled!)
+module chamfer_foot_box(s, c = 0.8) {
+    hull() {
+        translate([0, 0, -c/2]) cube([s[0] - 2*c, s[1], s[2] - c], center = true);
+        translate([0, 0, -c/2]) cube([s[0], s[1] - 2*c, s[2] - c], center = true);
+        cube([s[0] - 2*c, s[1] - 2*c, s[2]], center = true);
+    }
+}
+
 module mk5_barrel(r = 2.2, len = 12.0, muzzle = true, muzzle_scale = 1.28) {
     rotate([-90, 0, 0]) {
         rotate([0, 0, 22.5])
@@ -62,18 +80,18 @@ module mk5_squat_leg(side = 1, stride_y = 0.0) {
     dx = -0.5;                 // -1.0 mm inward per side -> feet 29.6 mm wide!
     knee_dy = stride_y * 0.55;
 
-    // 1. Huge heavy triple-toe armored slab foot (elongated +1.0 mm, heightened +0.5 mm, toes flush on z=0)
+    // 1. Huge heavy triple-toe chamfered armored slab foot (elongated +1.0 mm, heightened +0.5 mm, flat on z=0)
     //    with 2 parallel open-bottom sole channels per foot for 1/8" (3.18 mm) steel weight rods
     difference() {
         union() {
             hull() {
-                translate([side * (9.4 + dx), -5.65 + stride_y, 1.95]) cube([10.4, 8.3, 3.9], center = true);
-                translate([side * (9.8 + dx),  5.45 + stride_y, 1.85]) cube([11.0, 8.9, 3.7], center = true);
-                translate([side * (9.6 + dx), -0.4  + stride_y, 5.2 ]) cube([8.4, 10.8, 2.4], center = true);
+                translate([side * (9.4 + dx), -5.65 + stride_y, 2.2]) chamfer_foot_box([10.4, 8.3, 4.4], c = 0.85);
+                translate([side * (9.8 + dx),  5.45 + stride_y, 2.1]) chamfer_foot_box([11.0, 8.9, 4.2], c = 0.85);
+                translate([side * (9.6 + dx), -0.4  + stride_y, 5.4]) chamfer_box([8.4, 10.8, 2.4], c = 0.85);
             }
             for (tx = [-3.2, 0.0, 3.2]) {
-                translate([side * (9.8 + dx) + tx, 8.9 + stride_y, 2.05])
-                    cube([2.6, 4.2, 4.1], center = true);
+                translate([side * (9.8 + dx) + tx, 8.9 + stride_y, 2.15])
+                    chamfer_foot_box([2.6, 4.2, 4.3], c = 0.55);
             }
         }
 
@@ -85,27 +103,27 @@ module mk5_squat_leg(side = 1, stride_y = 0.0) {
         }
     }
 
-    // 2. Massive reverse-angled armored greave connecting ankle -> knee (base at z=4.6, clear of z=4.2 rod channel)
+    // 2. Massive reverse-angled chamfered armored greave connecting ankle -> knee (base at z=4.6, clear of rod channel)
     hull() {
-        translate([side * (9.6 + dx), -0.4 + stride_y, 5.6]) cube([7.8, 8.6, 2.0], center = true);
-        translate([side * (9.8 + dx), -3.6 + knee_dy, 12.8]) cube([9.0, 9.6, 3.6], center = true);
+        translate([side * (9.6 + dx), -0.4 + stride_y, 5.6]) chamfer_box([7.8, 8.6, 2.0], c = 0.85);
+        translate([side * (9.8 + dx), -3.6 + knee_dy, 12.8]) chamfer_box([9.0, 9.6, 3.6], c = 1.0);
     }
     translate([side * (9.8 + dx), -3.0 + knee_dy, 13.2])
         rotate([0, 90, 0])
             cylinder(h = 9.6, r = 3.6, center = true, $fn = 16);
     hull() {
-        translate([side * (9.8 + dx), 2.2 + knee_dy, 13.4]) cube([8.4, 4.2, 5.6], center = true);
-        translate([side * (9.8 + dx), 4.6 + knee_dy, 15.2]) cube([6.6, 2.4, 4.2], center = true);
+        translate([side * (9.8 + dx), 2.2 + knee_dy, 13.4]) chamfer_box([8.4, 4.2, 5.6], c = 0.9);
+        translate([side * (9.8 + dx), 4.6 + knee_dy, 15.2]) chamfer_box([6.6, 2.4, 4.2], c = 0.75);
     }
 
-    // 3. Thick armored thigh connecting knee -> fixed hip joint (y = 0.4, z = 20.0)
+    // 3. Thick chamfered armored thigh connecting knee -> fixed hip joint (y = 0.4, z = 20.0)
     hull() {
-        translate([side * (9.8 + dx), -2.6 + knee_dy, 13.8]) cube([8.6, 8.8, 3.8], center = true);
-        translate([side * (9.2 + dx),  0.4,           20.0]) cube([9.4, 10.0, 4.8], center = true);
+        translate([side * (9.8 + dx), -2.6 + knee_dy, 13.8]) chamfer_box([8.6, 8.8, 3.8], c = 1.0);
+        translate([side * (9.2 + dx),  0.4,           20.0]) chamfer_box([9.4, 10.0, 4.8], c = 1.0);
     }
-    // Heavy outer hip reactive-armor skirt plate
+    // Heavy outer hip reactive-armor skirt plate (beveled edges!)
     translate([side * (14.0 + dx), -0.2 + knee_dy * 0.25, 18.6])
-        cube([2.6, 8.6, 7.2], center = true);
+        chamfer_box([2.6, 8.6, 7.2], c = 0.7);
 }
 
 // Faceted Missile-Tank-style shoulder missile turret (tilted +20 deg, tucked tightly at ±12.4 mm!)
@@ -168,11 +186,11 @@ module mk5_main_arm(side = 1) {
         rotate([0, 90, 0])
             cylinder(h = 5.2, r = 3.2, center = true, $fn = 16);
     hull() {
-        translate([side * (15.8 + dx), 0.0, 39.2]) cube([7.4, 11.4, 4.2], center = true);
-        translate([side * (17.2 + dx), 0.0, 35.8]) cube([7.6, 11.8, 4.0], center = true);
+        translate([side * (15.8 + dx), 0.0, 39.2]) chamfer_box([7.4, 11.4, 4.2], c = 1.2);
+        translate([side * (17.2 + dx), 0.0, 35.8]) chamfer_box([7.6, 11.8, 4.0], c = 1.2);
     }
-    translate([side * (17.2 + dx), -0.4, 31.4])
-        cube([5.0, 6.6, 6.4], center = true);
+    translate([side * (17.2 + dx), -0.4, 31.7])
+        chamfer_box([5.0, 6.6, 7.0], c = 0.8);
     translate([side * (17.2 + dx), -0.2, 28.2])
         rotate([0, 90, 0])
             cylinder(h = 6.2, r = 3.2, center = true, $fn = 16);
@@ -269,18 +287,18 @@ module ogre_mk5() {
             translate([0, -0.4, 43.0]) cube([8.6,  11.0, 1.2], center = true);
         }
 
-        // Massive twin rear fusion reactor backpack + central spine
+        // Massive twin chamfered rear fusion reactor backpack sponsons + chamfered central spine
         for (sx = [-8.0, 8.0]) {
             hull() {
-                translate([sx, -8.0, 29.2]) cube([6.2, 5.0, 3.4], center = true);
-                translate([sx, -11.4, 34.8]) cube([6.8, 6.6, 9.6], center = true);
-                translate([sx, -9.8, 40.6]) cube([5.8, 5.2, 3.0], center = true);
+                translate([sx, -8.0, 29.2]) chamfer_box([6.2, 5.0, 3.4], c = 0.9);
+                translate([sx, -11.4, 34.8]) chamfer_box([6.8, 6.6, 9.6], c = 1.15);
+                translate([sx, -9.8, 40.6]) chamfer_box([5.8, 5.2, 3.0], c = 0.9);
             }
             translate([sx, -9.8, 41.2])
                 cylinder(h = 3.0, r1 = 2.2, r2 = 1.7, $fn = 8);
         }
         translate([0, -10.2, 35.0])
-            cube([10.4, 5.6, 10.6], center = true);
+            chamfer_box([11.6, 5.6, 10.6], c = 0.9);
 
         // --- 4. CHEST FLANK SECONDARY BATTERIES (4-gun continuous circular arc hugging chest bevel!) ---
         for (sx = [-10.8, 10.8]) {
