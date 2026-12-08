@@ -29,18 +29,18 @@ module bot_flat_bottom_box(s, c = 0.85) {
     }
 }
 
-// Short, chunky corner spider-leg prism (+50% thicker: 2.6 -> 3.9 mm, axis-aligned in corner
-// [1.9..5.8, 1.9..5.8] so overall XY bounding box stays exact 11.80 x 11.60 mm with crisp 3.8 mm leg gaps!)
+// Short, chunky corner spider-leg prism (+50% thicker: 3.9 x 3.9 mm foot pads, drawn inward -0.465 mm
+// per axis to reduce XY ground footprint by 8% -> 11.52 x 11.52 mm post-scale while keeping guns & height unchanged!)
 module spider_leg(sx = 1, sy = 1) {
     // Upper hip-to-knee angled armored prism (tucked clear of visor/vents!)
     hull() {
-        translate([sx * 2.3, sy * 2.3, 4.1]) bot_chamfer_box([3.4, 3.4, 2.6], c = 0.55);
-        translate([sx * 3.55, sy * 3.55, 3.2]) bot_chamfer_box([3.7, 3.7, 2.4], c = 0.55);
+        translate([sx * 1.90, sy * 1.90, 4.1]) bot_chamfer_box([3.4, 3.4, 2.6], c = 0.55);
+        translate([sx * 3.085, sy * 3.085, 3.2]) bot_chamfer_box([3.7, 3.7, 2.4], c = 0.55);
     }
     // Lower chunky armored shin & 50%-thicker flat foot pad (3.9 x 3.9 mm seated flush on z = 0!)
     hull() {
-        translate([sx * 3.55, sy * 3.55, 3.1]) bot_chamfer_box([3.7, 3.7, 2.2], c = 0.55);
-        translate([sx * 3.85, sy * 3.85, 0.9]) bot_flat_bottom_box([3.9, 3.9, 1.8], c = 0.45);
+        translate([sx * 3.085, sy * 3.085, 3.1]) bot_chamfer_box([3.7, 3.7, 2.2], c = 0.55);
+        translate([sx * 3.385, sy * 3.385, 0.9]) bot_flat_bottom_box([3.9, 3.9, 1.8], c = 0.45);
     }
 }
 
@@ -123,9 +123,9 @@ module infantry_bot() {
                     translate([0, -0.5, 0]) cube([4.2, 0.2, 1.2], center = true);
                 }
 
-            // Subtle lower front intake grill notch below visor
+            // Subtle lower front intake grill notch below visor (narrowed cleanly inside front knee gap)
             translate([0, 3.55, 4.3])
-                cube([2.6, 1.2, 1.0], center = true);
+                cube([2.1, 1.2, 1.0], center = true);
 
             // Subtle rear reactor vent recess (-Y face, cleanly above thicker rear hips)
             translate([0, -3.60, 6.7])
