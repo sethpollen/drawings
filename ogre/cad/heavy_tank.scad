@@ -112,11 +112,18 @@ module heavy_tank() {
                 translate([0, 6.0, 2.8])
                     rotate([-90, 0, 0])
                         rotate([0, 0, 22.5]) {
-                            cylinder(h = 6.2, r1 = 2.15, r2 = 1.95, $fn = 8);
-                            translate([0, 0, 6.0])
-                                cylinder(h = 6.8, r1 = 1.75, r2 = 1.65, $fn = 8);
-                            translate([0, 0, 11.4])
-                                cylinder(h = 2.4, r1 = 2.35, r2 = 2.15, $fn = 8);
+                            difference() {
+                                union() {
+                                    cylinder(h = 6.2, r1 = 2.15, r2 = 1.95, $fn = 8);
+                                    translate([0, 0, 6.0])
+                                        cylinder(h = 6.8, r1 = 1.75, r2 = 1.65, $fn = 8);
+                                    translate([0, 0, 11.4])
+                                        cylinder(h = 2.4, r1 = 2.35, r2 = 2.15, $fn = 8);
+                                }
+                                // Shallow cannon muzzle bore (~1.90 mm dia x 1.05 mm deep post-scale)
+                                translate([0, 0, 12.7])
+                                    cylinder(h = 1.3, r = 1.0, $fn = 24);
+                            }
                         }
             }
         }
