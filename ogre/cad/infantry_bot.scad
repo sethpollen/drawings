@@ -29,17 +29,18 @@ module bot_flat_bottom_box(s, c = 0.85) {
     }
 }
 
-// Short, chunky corner spider-leg prism (radially oriented along +X, then rotated to 45/135/225/315 deg)
-module spider_leg() {
-    // Upper hip-to-knee angled armored prism (self-supporting >= 48 deg underside, tucked clear of visor/vents!)
+// Short, chunky corner spider-leg prism (+50% thicker: 2.6 -> 3.9 mm, axis-aligned in corner
+// [1.9..5.8, 1.9..5.8] so overall XY bounding box stays exact 11.80 x 11.60 mm with crisp 3.8 mm leg gaps!)
+module spider_leg(sx = 1, sy = 1) {
+    // Upper hip-to-knee angled armored prism (tucked clear of visor/vents!)
     hull() {
-        translate([2.8, 0, 4.1]) bot_chamfer_box([2.6, 2.6, 2.4], c = 0.45);
-        translate([4.9, 0, 3.2]) bot_chamfer_box([2.6, 2.5, 2.2], c = 0.40);
+        translate([sx * 2.3, sy * 2.3, 4.1]) bot_chamfer_box([3.4, 3.4, 2.6], c = 0.55);
+        translate([sx * 3.55, sy * 3.55, 3.2]) bot_chamfer_box([3.7, 3.7, 2.4], c = 0.55);
     }
-    // Lower vertical-ish chunky armored shin & flat foot pad seated flush on z = 0
+    // Lower chunky armored shin & 50%-thicker flat foot pad (3.9 x 3.9 mm seated flush on z = 0!)
     hull() {
-        translate([4.9, 0, 3.1]) bot_chamfer_box([2.5, 2.4, 2.0], c = 0.40);
-        translate([5.6, 0, 0.9]) cube([2.6, 2.6, 1.8], center = true); // flat on z = 0!
+        translate([sx * 3.55, sy * 3.55, 3.1]) bot_chamfer_box([3.7, 3.7, 2.2], c = 0.55);
+        translate([sx * 3.85, sy * 3.85, 0.9]) bot_flat_bottom_box([3.9, 3.9, 1.8], c = 0.45);
     }
 }
 
@@ -75,15 +76,22 @@ module gun_arm(side = 1) {
 }
 
 module infantry_bot() {
-    body_dz = -0.4; // Ground clearance raised +0.2 mm (2.0 -> 2.2 mm); total height +0.4 mm (9.8 -> 10.2 mm)
+    body_dz = -0.4; // Ground clearance 2.2 mm, height 10.2 mm pre-scale (scaled 1.08x uniformly -> 12.7 x 12.5 x 11.0 mm)
 
+    scale([1.08, 1.08, 1.08])
     difference() {
         union() {
             // --- 1. LARGE CENTRAL ARMORED CUBE CHASSIS (bottom rim at z = 2.20 mm) ---
             translate([0, 0, body_dz]) {
-                // Main chunky flat-bottom chamfered cube core (7.6 x 7.6 x 7.0 mm -> world z = 2.2..9.2 mm!)
-                translate([0, 0, 6.1])
-                    bot_flat_bottom_box([7.6, 7.6, 7.0], c = 0.85);
+                // Main chunky flat-bottom chamfered cube core with 1-layer (0.20 mm) underside bridging
+                // recess subtracted ONLY from the chassis so the 4 legs stay 100% solid and un-notched!
+                difference() {
+                    translate([0, 0, 6.1])
+                        bot_flat_bottom_box([7.6, 7.6, 7.0], c = 0.85);
+                    // World z = 2.20..2.40 mm (local z = 2.60..2.80 mm): ~1.3 mm (~3-line) perimeter bridge
+                    translate([0, 0, 2.65])
+                        cube([5.0, 5.0, 0.30], center = true);
+                }
 
                 // Low armored dorsal sensor crown / hatch cap on top (world z = 9.0..10.2 mm)
                 hull() {
@@ -98,10 +106,11 @@ module infantry_bot() {
                 }
             }
 
-            // --- 2. FOUR CHUNKY CORNER SPIDER-LEG PRISMS (flat on z = 0) ---
-            for (a = [45, 135, 225, 315]) {
-                rotate([0, 0, a])
-                    spider_leg();
+            // --- 2. FOUR CHUNKY CORNER SPIDER-LEG PRISMS (+50% thicker, flat on z = 0) ---
+            for (sx = [-1, 1]) {
+                for (sy = [-1, 1]) {
+                    spider_leg(sx, sy);
+                }
             }
         }
 
@@ -118,16 +127,10 @@ module infantry_bot() {
             translate([0, 3.55, 4.3])
                 cube([2.6, 1.2, 1.0], center = true);
 
-            // Subtle rear reactor vent recess (-Y face)
-            translate([0, -3.60, 6.4])
-                cube([3.8, 0.9, 2.2], center = true);
+            // Subtle rear reactor vent recess (-Y face, cleanly above thicker rear hips)
+            translate([0, -3.60, 6.7])
+                cube([3.8, 0.9, 2.0], center = true);
         }
-
-        // 1-layer (0.20 mm) underside bridging recess (z = 2.20..2.40 mm):
-        // Layer at z=2.2..2.4 prints a 1.3 mm (~3-line) square perimeter linking all 4 legs,
-        // then the next layer (z=2.4+) bridges the full solid chassis cleanly across all 4 sides!
-        translate([0, 0, 2.25])
-            cube([5.0, 5.0, 0.30], center = true); // z = 2.10..2.40 mm
     }
 }
 
