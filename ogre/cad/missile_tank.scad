@@ -3,6 +3,8 @@
 // beveled turret saddle, while filling only the invisible trapped voids behind and
 // underneath the tilted turret so it slices cleanly and fast.
 
+include <dimensions.scad>
+
 $fn = 32;
 
 module msl_track_sponson(side = 1, w = 5.4, len = 27.0, h = 7.0) {
@@ -34,9 +36,10 @@ module msl_track_sponson(side = 1, w = 5.4, len = 27.0, h = 7.0) {
 module missile_tank() {
     hull_len = 27.0;
     sponson_w = 5.4;
-    sponson_x = 7.8; // 21.0 mm outer width
+    sponson_x = 7.8; // 21.0 mm outer width (pre-scale)
     sponson_h = 7.0;
 
+    scale(ARMOR_SCALE)
     union() {
         // 1. Lowered twin armored track sponsons
         for (side = [-1, 1]) {

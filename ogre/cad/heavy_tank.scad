@@ -3,6 +3,8 @@
 // the tops of the treads (no front trough gap!), raised independent turret with
 // overhanging rear bustle, and heavy octagonal railgun with sturdy underside fillet.
 
+include <dimensions.scad>
+
 $fn = 36;
 
 module track_sponson(side = 1, w = 5.2, len = 31.0, h = 7.2) {
@@ -33,9 +35,10 @@ module track_sponson(side = 1, w = 5.2, len = 31.0, h = 7.2) {
 module heavy_tank() {
     hull_len = 31.0;
     sponson_w = 5.2;
-    sponson_x = 6.8;  // 18.8 mm total width
+    sponson_x = 6.8;  // 18.8 mm total width (pre-scale)
     sponson_h = 7.2;
 
+    scale(ARMOR_SCALE)
     union() {
         // 1. Twin lowered heavy armored track sponsons
         for (side = [-1, 1]) {

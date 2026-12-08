@@ -4,6 +4,9 @@
 // --- Heroscape Terrain Reference ---
 HEROSCAPE_HEX_FTF = 44.45;  // 1.75 in flat-to-flat pitch
 
+// --- Conventional Armor Scale Factor ---
+ARMOR_SCALE       = 0.95;   // Uniform 5% reduction for Heavy Tank, Missile Tank, GEV, Howitzer
+
 // --- Infantry Squad Cube (10.0 mm true cube) ---
 INF_CUBE_SIZE     = 10.0;   // True 10.0 x 10.0 x 10.0 mm cube
 INF_EDGE_CHAMFER  = 0.50;   // Durable chamfered outer edges

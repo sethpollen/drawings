@@ -3,12 +3,15 @@
 // taller pedestal & overhanging armored gun shield, menacing ~25-deg FREE-FLOATING
 // heavy siege artillery barrel with twin hydraulic recoil cylinders underneath!
 
+include <dimensions.scad>
+
 $fn = 48;
 
 module howitzer() {
-    pad_r = 15.5;  // 31.0 mm diameter (+2 mm wider per feedback!)
+    pad_r = 15.5;  // 31.0 mm diameter (pre-scale)
     pad_h = 4.2;   // Reduced by 1.0 mm (5.2 -> 4.2 mm), lowering the entire emplacement 1.0 mm!
 
+    scale(ARMOR_SCALE)
     union() {
         // 1. Monumental 31 mm Circular Armored Emplacement Base
         difference() {

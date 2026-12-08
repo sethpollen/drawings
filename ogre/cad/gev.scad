@@ -4,6 +4,8 @@
 // and a simple low-slung superstructure: offset 5-barrel rotary Gatling cannon seated
 // directly onto the top of the torpedo hull alongside a sleek low cockpit canopy!
 
+include <dimensions.scad>
+
 $fn = 36;
 
 module gev_side_nacelle(side = 1) {
@@ -59,6 +61,7 @@ module gatling_cannon(len = 11.2) {
 }
 
 module gev() {
+    scale(ARMOR_SCALE)
     union() {
         // 1. Clean Sleek Torpedo Main Hull (sits flat on z=0, no flat side protrusions!)
         //    Smooth rounded torpedo profile from front nose cone to rear lift-fan tail!
