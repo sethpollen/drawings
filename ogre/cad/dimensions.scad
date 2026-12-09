@@ -2,7 +2,11 @@
 // All units in millimeters. Target nozzle: 0.4 mm, layer height: 0.20 mm.
 
 // --- Heroscape Terrain Reference ---
-HEROSCAPE_HEX_FTF = 44.45;  // 1.75 in flat-to-flat pitch
+HEROSCAPE_HEX_FTF     = 44.45;  // 1.75 in flat-to-flat pitch
+HEROSCAPE_HEX_EDGE    = HEROSCAPE_HEX_FTF / sqrt(3); // ~25.663 mm vertex-to-vertex hexside
+HEROSCAPE_TROUGH_W    = 5.8;    // Measured rectangular channel width between adjacent hex plateaus
+HEROSCAPE_PLATEAU_FTF = HEROSCAPE_HEX_FTF - HEROSCAPE_TROUGH_W; // ~38.65 mm raised hex plateau flat-to-flat
+HEROSCAPE_TROUGH_D    = 1.55;   // Raised plateau height / channel depth (~1.5-1.6 mm)
 
 // --- Conventional Armor Scale Factor ---
 ARMOR_SCALE       = 0.95;   // Uniform 5% reduction for Heavy Tank, Missile Tank, GEV, Howitzer

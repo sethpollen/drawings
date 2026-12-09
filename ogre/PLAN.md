@@ -22,7 +22,7 @@ All designs target a standard **0.4 mm FDM nozzle** (`0.20 mm` standard layer he
 | Element | Dimensions (`W × D × H`) | Notes |
 | :--- | :---: | :--- |
 | **Heroscape Hex Pitch** | **44.45 mm** (1.75") flat-to-flat | Point-to-point: 51.3 mm (2.02") |
-| **Ridge Token Allowance (later)** | **~6–8 mm** across seam | ~3–4 mm intrusion into each adjacent hex |
+| **Rubble Ridge** | `24.6 × 5.2 × 5.0 mm` | Clean geometric prism + rectangular channel keel (`5.2 mm` in `5.8 mm` trough) + 120° mitred ends |
 | **Status Disks (later)** | **Plain colored disks** | Simple flat disks placed under minis for disabled/stuck states |
 | **Infantry Bot** | `12.7 × 11.7 × 11.0 mm` | Single-piece support-free spider-bot drone with twin shoulder guns & front visor; 3 fit neatly on one hex |
 | **Heavy Tank** | `19.3 × 32.7 × 15.6 mm` | Flat-deck hull, seated breech block, lowered turret |
@@ -85,7 +85,7 @@ Simple flat colored PLA disks placed directly under baseless miniatures:
 
 ### Phase 2 — Playable Table Aids (Original Game Ready)
 - [ ] **Plain Colored Status Disks:** Simple flat stackable disks (~12–16 Yellow for combat-disabled).
-- [ ] **Ridge Tokens:** Inter-hex ridge barriers sized to fit cleanly inside the **~6–8 mm** seam channel between Heroscape hexes.
+- [x] **Rubble Ridge Tokens:** [rubble_ridge.stl](stl/rubble_ridge.stl) (`24.6 × 5.2 × 5.0 mm`, support-free PLA) — clean hipped prism with rectangular keel sized for the `5.8 mm` Heroscape inter-hex channel (`0.30 mm` clearance/side); chains cleanly around 120° corners & 3-way Y-junctions.
 - [ ] **Side Reference Card:** Clean printable 1-page Unit Stat Table + CRT for the *Mark III* / *Mark V Attack* starting scenarios.
 
 ### Phase 3 — Board Polish & Quality-of-Life
