@@ -78,7 +78,7 @@ module scroll_tile_slot_2d() {
 }
 
 module piece() {
-  power_tile_wall = [17, 32];
+  power_tile_wall = [20, 32];
 
   difference() {
     linear_extrude(height)
