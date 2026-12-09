@@ -1,6 +1,6 @@
 # Project Plan: 3D-Printed OGRE on Heroscape Terrain
 
-> **Goal:** Design and 3D print a durable, tabletop-ready set of *OGRE* game components in **PLA (FDM)** scaled for a **Heroscape hex grid**, featuring a chunky **MechWarrior-inspired OGRE**, silhouette-driven baseless armor units, `10.8 mm` sci-fi infantry cubes, and **plain stackable colored status disks** that put game state right on the board.
+> **Goal:** Design and 3D print a durable, tabletop-ready set of *OGRE* game components in **PLA (FDM)** scaled for a **Heroscape hex grid**, featuring a chunky **MechWarrior-inspired OGRE**, silhouette-driven baseless armor units, chunky spider-bot **infantry bots**, and **plain stackable colored status disks** that put game state right on the board.
 
 Reference rules: [OGRE 6th Edition rules.pdf](OGRE%206th%20Edition%20rules.pdf)
 
@@ -9,7 +9,7 @@ Reference rules: [OGRE 6th Edition rules.pdf](OGRE%206th%20Edition%20rules.pdf)
 ## 1. Core Design Pillars
 
 1. **Heroscape-First Scale (with Ridge Clearance):** Every miniature fits cleanly inside a standard Heroscape hex (**1.75" / 44.45 mm** flat-to-flat) while leaving a generous perimeter gap so future **ridge tokens** can sit neatly along shared hex edges without bumping pieces.
-2. **Board-Visible Game State:** Use **plain stackable colored disks** placed under miniatures to eliminate memory errors for disabled/stuck states, **directional facing** for moved/fired tracking, and **individual `10.8 mm` cubes** for infantry squads. Static unit stats live on a clean side reference table so miniatures stay bold and uncluttered.
+2. **Board-Visible Game State:** Use **plain stackable colored disks** placed under miniatures to eliminate memory errors for disabled/stuck states, **directional facing** for moved/fired tracking, and **individual infantry bots** for infantry squads. Static unit stats live on a clean side reference table so miniatures stay bold and uncluttered.
 3. **Chunky, Durable PLA FDM Engineering:** No fragile micro-antennas or pencil-thin barrels. Every piece sits flat on `z = 0` with bold silhouettes, thick walls/barrels (≥ 2.0–2.4 mm), reinforced joints, and stable low-center-of-gravity footprints (no explicit unit bases).
 4. **The OGRE Is a Heavy Mech:** Instead of a 2-hex tracked supertank, a **single unified OGRE miniature** (`ogre.stl`) serves as a **massive, single-hex, MechWarrior-style walking war machine** — blocky armored plates, heavy striding legs, unmistakable weapon pods, and built to survive rough handling in PLA. Occupying a single hex also matches the official rule that an OGRE only ever occupies one hex (`3.04`).
 
@@ -24,7 +24,7 @@ All designs target a standard **0.4 mm FDM nozzle** (`0.20 mm` standard layer he
 | **Heroscape Hex Pitch** | **44.45 mm** (1.75") flat-to-flat | Point-to-point: 51.3 mm (2.02") |
 | **Ridge Token Allowance (later)** | **~6–8 mm** across seam | ~3–4 mm intrusion into each adjacent hex |
 | **Status Disks (later)** | **Plain colored disks** | Simple flat disks placed under minis for disabled/stuck states |
-| **Infantry Squad Cube** | `10.8 × 10.8 × 10.8 mm` | True cube + flush glued facing chevron (`6.4 × 5.9 × 1.2 mm`); 3 fit neatly inside **32.3 mm** |
+| **Infantry Bot** | `12.7 × 11.7 × 11.0 mm` | Single-piece support-free spider-bot drone with twin shoulder guns & front visor; 3 fit neatly on one hex |
 | **Heavy Tank** | `19.3 × 32.7 × 15.6 mm` | Flat-deck hull, seated breech block, lowered turret |
 | **Missile Tank** | `21.0 × 27.0 × 14.7 mm` | Lowered treads + snug low armored 3-missile turret |
 | **GEV** | `22.4 × 31.2 × 11.7 mm` | Twin-gun StuG-style casemate, compact rear rudders, all 4 sponsons flat on `z = 0` |
@@ -54,7 +54,7 @@ Simple flat colored PLA disks placed directly under baseless miniatures:
 
 ### B. Other On-Board State
 - **Moved / Fired Tracking (`5.07.1`, `7.13.3`):** Every miniature has an unmistakable **front direction** (gun barrels, hover prow, bunker door, mech stride/cannons). Rotate units 180° (or 60°) as they act.
-- **Infantry Squads (`3.02`, `5.02.3`):** Individual **`10.8 mm` true cubes** (1 cube = 1 squad; up to 3 fit comfortably on a single Heroscape hex with room for ridges). Textured with chunky sci-fi greebling and fitted with a **contrasting-color PLA chevron insert glued flush into the top** for moved/fired tracking. Infantry never need status disks (`5.08.1`, `7.11`) — taking a `D` hit simply removes a cube.
+- **Infantry Squads (`3.02`, `5.02.3`):** Individual chunky spider-bot **infantry bots** (`12.7 × 11.7 × 11.0 mm`, 1 bot = 1 squad; up to 3 fit comfortably on a single Heroscape hex with room for ridges). Single-piece support-free PLA prints with twin forward shoulder guns and a recessed front visor for unambiguous moved/fired facing. Infantry never need status disks (`5.08.1`, `7.11`) — taking a `D` hit simply removes a bot.
 - **Command Post (`3.05`):** Binary alive/destroyed in the classic orange-map scenarios (`D0`, no health tracking needed).
 - **Static Unit Stats:** Kept off the miniatures on a **clean side reference table** (Unit Stats, CRT, Terrain Effects). Miniatures rely on unmistakable silhouettes instead of tiny embossed text.
 - **OGRE Damage & Treads (`3.04.1`):** Tracked off-board on a record sheet or a future **3D-printed OGRE pegboard/slider dashboard** (especially useful for 45–60 tread units).
@@ -80,8 +80,8 @@ Simple flat colored PLA disks placed directly under baseless miniatures:
   - **Missile Tank** (`3/4 D2 M2`) — [missile_tank.stl](stl/missile_tank.stl) (recommended ×5; lowered treads + low armored 3-missile turret)
   - **GEV** (`2/2 D2 M4-3`) — [gev.stl](stl/gev.stl) (recommended ×6; twin-gun StuG-style casemate, compact rear rudders, bed-seated sponsons)
   - **Howitzer** (`6/8 D1 M0`) — [howitzer.stl](stl/howitzer.stl) (recommended ×3; `Ø31 mm` clean circular pad, lowered turret, 21° siege barrel)
-  - **Infantry Squads** (`1/1` per squad) — [infantry_cube.stl](stl/infantry_cube.stl) + [infantry_facing_insert.stl](stl/infantry_facing_insert.stl) (×20 for *Mark III Attack*, ×30 for *Mark V Attack*)
-- [ ] **Test-Print & Fit Check:** Print 3× `10.8 mm` infantry cubes (with glued facing inserts) + sample armor/OGRE pieces to verify PLA tolerances and scale on real Heroscape tiles.
+  - **Infantry Squads** (`1/1` per squad) — [infantry_bot.stl](stl/infantry_bot.stl) (×20 for *Mark III Attack*, ×30 for *Mark V Attack*)
+- [ ] **Test-Print & Fit Check:** Print 3× infantry bots + sample armor/OGRE pieces to verify PLA tolerances and scale on real Heroscape tiles.
 
 ### Phase 2 — Playable Table Aids (Original Game Ready)
 - [ ] **Plain Colored Status Disks:** Simple flat stackable disks (~12–16 Yellow for combat-disabled).
@@ -93,17 +93,17 @@ Simple flat colored PLA disks placed directly under baseless miniatures:
 - [ ] **OGRE Damage Dashboard:** 3D-printed pegboard or slider tray to replace dry-erase OGRE record sheets.
 
 ### Phase 4 — Expansion (*Mark V Attack* Forces & *G.E.V.*)
-- [ ] **Larger Defender Force:** Print extra infantry cubes (up to 30 squads) & armor (up to 20 units) for *Mark V Attack*.
-- [ ] **Additional Armor Units:** Light Tank, Light GEV, Superheavy Tank, Mobile Howitzer, GEV-PC (capable of carrying 3 infantry cubes), Missile Crawler (with removable Cruise Missile), Truck/Hovertruck.
+- [ ] **Larger Defender Force:** Print extra infantry bots (up to 30 squads) & armor (up to 20 units) for *Mark V Attack*.
+- [ ] **Additional Armor Units:** Light Tank, Light GEV, Superheavy Tank, Mobile Howitzer, GEV-PC (capable of carrying 3 infantry bots), Missile Crawler (with removable Cruise Missile), Truck/Hovertruck.
 - [ ] **G.E.V. Disks & Structures:** Green Terrain-Disabled disks, Brown Stuck disks, Buildings (Admin, Strongpoint, Reactor, Laser, Laser Tower), Train, and Damaged/Rubble/Bridge-Out markers.
 
 ---
 
 ## 6. Tooling & Working Conventions
 - **CAD Pipeline (OpenSCAD + `trimesh`, with Blender available if needed):**
-  - **OpenSCAD (`cad/*.scad`):** All parametric models — shared constants ([dimensions.scad](cad/dimensions.scad)), baseless armor units, Command Post, unified OGRE mech, `10.8 mm` infantry cubes + glued facing inserts, and future plain status disks / ridge tokens / dashboard.
+  - **OpenSCAD (`cad/*.scad`):** All parametric models — shared constants ([dimensions.scad](cad/dimensions.scad)), baseless armor units, Command Post, unified OGRE mech, infantry bots, and future plain status disks / ridge tokens / dashboard.
   - **Validation (`trimesh`):** Automated check on every exported STL (`stl/*.stl`) confirming single-shell (`shells=1`), watertight manifold geometry, bed contact (`z = 0`), and exact millimeter dimensions.
-  - **Previews (`renders/*.png`):** Multi-angle OpenSCAD inspection renders ([armor_closeups.png](renders/armor_closeups.png), [command_post_views.png](renders/command_post_views.png), [ogre_views.png](renders/ogre_views.png), [full_lineup.png](renders/full_lineup.png)).
+  - **Previews (`renders/*.png`):** Multi-angle OpenSCAD inspection renders ([armor_closeups.png](renders/armor_closeups.png), [infantry_bot_preview.png](renders/infantry_bot_preview.png), [command_post_views.png](renders/command_post_views.png), [ogre_views.png](renders/ogre_views.png), [full_lineup.png](renders/full_lineup.png)).
 - **Baseless Units:** All armor units, the Command Post, and the OGRE print and stand directly on `z = 0` with no explicit base (paired later with simple plain colored status disks).
 - **Supports Policy:** Shallow overhangs and tree supports are fine where they improve silhouettes (e.g., OGRE arms/pelvis, Howitzer barrel), while practical printability tweaks keep supports minimal (seated Heavy Tank breech, roof-seated Command Post radar dish, bed-seated GEV sponsons).
-- **Faction Colors:** Single contrasting PLA color per side (e.g., Combine Red vs. Paneurope Blue) with Yellow / Green / Brown status disks and contrasting top facing inserts for infantry cubes.
+- **Faction Colors:** Single contrasting PLA color per side (e.g., Combine Red vs. Paneurope Blue) with Yellow / Green / Brown status disks.

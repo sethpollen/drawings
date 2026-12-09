@@ -1,6 +1,6 @@
-// Alternative Infantry Squad Token Prototype — Chunky Spider-Bot Drone (11.8 x 11.6 x 9.8 mm)
-// Keeps infantry_cube.scad untouched. Designed to fit 3 units comfortably inside a
-// single 44.45 mm Heroscape hex and print cleanly in PLA (0.4 mm nozzle, 0.2 mm layers, support-free!).
+// Infantry Squad Token — Chunky Spider-Bot Drone (12.7 x 11.7 x 11.0 mm)
+// Designed to fit 3 units comfortably inside a single 44.45 mm Heroscape hex
+// and print cleanly in PLA (0.4 mm nozzle, 0.2 mm layers, support-free!).
 // Features:
 //   - Large chamfered central armored cube chassis with recessed cybernetic visor
 //   - 1-layer (0.20 mm) recessed square bridging pocket underneath (z=2.0..2.2 mm) so the first

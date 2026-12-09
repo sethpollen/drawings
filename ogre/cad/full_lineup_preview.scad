@@ -1,10 +1,9 @@
 // Full Original-Game OGRE Lineup on Heroscape Hexes!
 // Back row: The OGRE (squat, hulking MechWarrior juggernaut)
-// Front row: Infantry (3x 10.8 mm cubes), Heavy Tank, Missile Tank, GEV, Howitzer, Command Post
+// Front row: Infantry (3x infantry bots), Heavy Tank, Missile Tank, GEV, Howitzer, Command Post
 
 include <dimensions.scad>
-use <infantry_cube.scad>
-use <infantry_facing_insert.scad>
+use <infantry_bot.scad>
 use <heavy_tank.scad>
 use <missile_tank.scad>
 use <gev.scad>
@@ -22,16 +21,11 @@ module mock_hex(col = [0.48, 0.56, 0.36]) {
 spacing = 48.0;
 
 // --- FRONT ROW: DEFENDING FORCE ---
-inf_step = INF_CUBE_SIZE + 2.0;
 translate([-2.5 * spacing, -26, 0]) {
     mock_hex();
-    for (pt = [[-inf_step/2, -inf_step/2], [inf_step/2, -inf_step/2], [0, inf_step/2]]) {
-        translate([pt[0], pt[1], 0]) {
-            color([0.18, 0.38, 0.72]) infantry_cube();
-            color([0.95, 0.95, 0.92])
-                translate([0, 0, INF_CUBE_SIZE - INF_INSERT_DEPTH])
-                    infantry_facing_insert();
-        }
+    for (pt = [[-7.4, -6.8], [7.4, -6.8], [0, 7.0]]) {
+        translate([pt[0], pt[1], 0])
+            color([0.18, 0.38, 0.72]) infantry_bot();
     }
 }
 
