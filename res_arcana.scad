@@ -13,16 +13,20 @@ first_player_d = 62.8;
 wall = 4.5;
 
 module pentagon_2d() {
+  roundoff = 5;
+  
+  offset(r=roundoff)
+  offset(delta=-roundoff)
   scale(185 * [1, 1])
   translate([0.44721, 0])
   circle(r=0.55279, $fn=5);
 }
 
-module exterior_2d() {
+module exterior_2d(inset=0) {
   roundoff = 5;
   
   hull()
-  for (x = [roundoff, width-roundoff], y = [roundoff, width-roundoff])
+  for (x = [roundoff+inset, width-roundoff-inset], y = [roundoff+inset, width-roundoff-inset])
   translate([x, y])
   circle(r=roundoff, $fn=12);
 }
@@ -81,17 +85,16 @@ module piece() {
   power_tile_wall = [20, 32];
 
   difference() {
-    linear_extrude(height)
-    exterior_2d();
-    
-    // Chamfer bottom.
-    chamfer = 4;
-    for (r = [0, 90], x = [0, width], y = [0, width])
-    translate([x, y])
-    rotate([0, 90, r])
-    linear_extrude(300)
-    rotate([0, 0, 45])
-    square(chamfer, center=true);
+    hull() {
+      chamfer = 4;
+      
+      linear_extrude(1)
+      exterior_2d(inset=chamfer/2);
+      
+      translate([0, 0, chamfer])
+      linear_extrude(height-chamfer)
+      exterior_2d();
+    }
     
     // Pentagon.
     translate([0, 0, height-35.6])
