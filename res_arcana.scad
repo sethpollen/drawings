@@ -13,7 +13,7 @@ first_player_d = 62.8;
 wall = 4.5;
 
 module pentagon_2d() {
-  scale(184 * [1, 1])
+  scale(185 * [1, 1])
   translate([0.44721, 0])
   circle(r=0.55279, $fn=5);
 }
@@ -96,7 +96,7 @@ module piece() {
     // Pentagon.
     translate([0, 0, height-35.6])
     linear_extrude(height)
-    translate([wall, 96.8+wall])
+    translate([wall, 102+wall])
     pentagon_2d();
 
     // Card slot.
