@@ -86,10 +86,10 @@ module piece() {
 
   difference() {
     hull() {
-      chamfer = 4;
+      chamfer = 6;
       
       linear_extrude(1)
-      exterior_2d(inset=chamfer/2);
+      exterior_2d(inset=2.5);
       
       translate([0, 0, chamfer])
       linear_extrude(height-chamfer)
