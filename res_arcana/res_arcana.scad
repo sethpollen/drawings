@@ -110,7 +110,7 @@ module piece1() {
     pentagon_2d();
 
     // Card slot.
-    translate([width-wall-card.x, width-wall-card.y, slot_floor+4])
+    translate([width-wall-card.x, width-wall-card.y, slot_floor+2.4])
     slot(card);
     
     // Power tile slot.
