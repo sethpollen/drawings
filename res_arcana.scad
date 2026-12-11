@@ -17,7 +17,7 @@ module pentagon_2d() {
   
   offset(r=roundoff)
   offset(delta=-roundoff)
-  scale(185 * [1, 1])
+  scale(188.5 * [1, 1])
   translate([0.44721, 0])
   circle(r=0.55279, $fn=5);
 }
