@@ -1,16 +1,17 @@
 width = 241.2;
 height = 58;
 
-slot_slack = 1.3;
+// TODO: increase this
+slot_slack = 2.4;
 
 power_tile = [80, 112] + [slot_slack, slot_slack];
 item_tile = [48, 68] + [slot_slack, slot_slack];
+item_tile_stack = 23.4;
 scroll_tile = [27, 42] + [slot_slack, slot_slack];
-scroll_tile_stack = 18.5;
+scroll_tile_stack = 19.4;
 card = [67, 93] + [slot_slack, slot_slack];
-first_player_d = 62.8;
 
-wall = 4;
+wall = 3.8;
 
 module pentagon_2d() {
   roundoff = 5;
@@ -32,8 +33,9 @@ module exterior_2d(inset=0) {
 }
 
 // A rectangular cavity, with a thumb hole.
-module slot(dims, rim=12, thumb_hole_d=38) {
+module slot(dims, rim=12) {
   roundoff = 5;
+  thumb_hole_d = 42;
   
   linear_extrude(height) {
     square(dims);
@@ -81,8 +83,13 @@ module scroll_tile_slot_2d() {
   square([scroll_tile_stack, scroll_tile.y]);
 }
 
-module piece() {
+module item_tile_slot_2d() {
+  square([item_tile_stack, item_tile.y]);
+}
+
+module piece1() {
   power_tile_wall = [20, 32];
+  slot_floor = 2.8;
 
   difference() {
     hull() {
@@ -97,38 +104,31 @@ module piece() {
     }
     
     // Pentagon.
-    translate([0, 0, height-36.2])
+    translate([0, 0, height-36])
     linear_extrude(height)
     translate([wall, 102+wall])
     pentagon_2d();
 
     // Card slot.
-    translate([width-wall-card.x, width-wall-card.y, 1.8])
+    translate([width-wall-card.x, width-wall-card.y, slot_floor+4])
     slot(card);
     
-    // Power tile slots.
-    translate([0, 0, 2.8]) {
-      translate([power_tile_wall.x, width-power_tile_wall.y, 0])
-      rotate([0, 0, -90])
-      slot(power_tile);
+    // Power tile slot.
+    translate([power_tile_wall.x, width-power_tile_wall.y, slot_floor])
+    rotate([0, 0, -90])
+    slot(power_tile);
 
-      translate([power_tile_wall.x+power_tile.y, power_tile_wall.y, 0])
-      rotate([0, 0, 90])
-      slot(power_tile);
-    }
-
-    // Item tile slot.
-    translate([width-item_tile.x-wall-13, wall, height-29]) {
-      slot(item_tile, rim=9, thumb_hole_d=27);
-      
-      // First player disk.
-      translate([first_player_d/2-1.3, item_tile.y/2])
-      linear_extrude(height)
-      circle(d=first_player_d, $fn=40);
-    }
+    // Card slot.
+    translate([power_tile_wall.x+card.y, power_tile_wall.y, slot_floor])
+    rotate([0, 0, 90])
+    slot(card);
         
     // Scroll tile slot.
-    translate([width-scroll_tile_stack-wall-13, wall+item_tile.y+(width-2*wall-card.y-item_tile.y-scroll_tile.y)/2, height-scroll_tile.x-2]) {
+    translate([
+      width - scroll_tile_stack - wall - 13,
+      wall + item_tile.y + (width-2*wall-card.y-item_tile.y-scroll_tile.y)/2,
+      height - scroll_tile.x - 2]
+    ) {
       linear_extrude(height)
       scroll_tile_slot_2d();
       
@@ -137,8 +137,39 @@ module piece() {
       for (x = [-12, 12])
       translate([x, 0])
       scroll_tile_slot_2d();
+    }     
+   
+    // Item tile slot.
+    translate([
+      width - item_tile_stack - wall - 13,
+      wall,
+      height - item_tile.x - 2]
+    ) {
+      linear_extrude(height)
+      item_tile_slot_2d();
+      
+      translate([0, 0, item_tile.x*0.62])
+      linear_extrude(height)
+      for (x = [-12, 12])
+      translate([x, 0])
+      item_tile_slot_2d();
     }
   }
 }
 
-piece();
+// Weight-saving (?) cutouts.
+module piece2() {
+  difference() {
+    piece1();
+    
+    translate([0, 0, -1])
+    linear_extrude(height+2)
+    offset(5)
+    offset(-10)
+    projection(cut=true)
+    translate([0, 0, 1-height])
+    piece1();
+  }
+}
+
+piece1();
