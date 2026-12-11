@@ -10,7 +10,7 @@ item_tile_stack = 23.4;
 scroll_tile = [27, 42] + [slot_slack, slot_slack];
 scroll_tile_stack = 19.4;
 card = [67, 93] + [slot_slack, slot_slack];
-
+thumb_hole_d = 42;
 wall = 3.8;
 
 module pentagon_2d() {
@@ -35,7 +35,6 @@ module exterior_2d(inset=0) {
 // A rectangular cavity, with a thumb hole.
 module slot(dims, rim=12) {
   roundoff = 5;
-  thumb_hole_d = 42;
   
   linear_extrude(height) {
     square(dims);
@@ -88,7 +87,7 @@ module item_tile_slot_2d() {
 }
 
 module piece1() {
-  power_tile_wall = [20, 32];
+  power_tile_wall = [20, 28];
   slot_floor = 2.8;
 
   difference() {
@@ -118,10 +117,19 @@ module piece1() {
     rotate([0, 0, -90])
     slot(power_tile);
 
-    // Card slot.
-    translate([power_tile_wall.x+card.y, power_tile_wall.y, slot_floor])
-    rotate([0, 0, 90])
-    slot(card);
+    // Card slots.
+    translate([5, power_tile_wall.y-5, slot_floor]) {
+      translate([100, 0])
+      slot(card);
+      
+      translate([84, 0])
+      scale([-1, 1])
+      slot(card);
+      
+      translate([93, card.y/2, -20])
+      linear_extrude(100)
+      square(thumb_hole_d, center=true);
+    }
         
     // Scroll tile slot.
     translate([
