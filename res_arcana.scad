@@ -10,7 +10,7 @@ scroll_tile_stack = 18.5;
 card = [67, 93] + [slot_slack, slot_slack];
 first_player_d = 62.8;
 
-wall = 4.5;
+wall = 4;
 
 module pentagon_2d() {
   roundoff = 5;
@@ -97,7 +97,7 @@ module piece() {
     }
     
     // Pentagon.
-    translate([0, 0, height-35.6])
+    translate([0, 0, height-36.2])
     linear_extrude(height)
     translate([wall, 102+wall])
     pentagon_2d();
