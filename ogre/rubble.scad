@@ -1,5 +1,5 @@
 length = 21;
-side = 6;
+side = 5.9;
 
 // Depth of channel between heroscape hexes.
 channel_depth = 1.6;
