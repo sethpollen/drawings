@@ -34,10 +34,10 @@ FONT_NAME     = "Roboto:style=Black";
 
 // Typography sizing (scales proportionally with DIE_SIZE)
 SCALE_F       = DIE_SIZE / 20.0;
-PAIR_SZ       = 6.4 * SCALE_F;   // Font height for "3, 4", "2, 3", "1, 2"
-FRAC_SZ       = 6.4 * SCALE_F;   // Font height for "1/2"
-SINGLE_SZ     = 10.6 * SCALE_F;  // Giant bold "1" on Roll-4 face
-X_SIZE        = 10.8 * SCALE_F;  // Giant bold "X" on Roll-6 face
+PAIR_SZ       = 7.8 * SCALE_F;   // Bold font height for "3,4", "2,3", "1,2"
+FRAC_SZ       = 7.6 * SCALE_F;   // Bold font height for "1/2"
+SINGLE_SZ     = 12.2 * SCALE_F;  // Giant bold "1" on Roll-4 face
+X_SIZE        = 12.4 * SCALE_F;  // Giant bold "X" on Roll-6 face
 
 // --- Chamfered Cube Body (centered at origin) ---
 // Convex hull of the 24 flat-face square corners gives exact 45-deg edge bevels
@@ -64,7 +64,7 @@ module text_face_2d(str, sz, sp = 0.96) {
 module x_face_2d() {
     // Crisp geometric bold X matching the chamfered industrial style
     arm_len = X_SIZE * 1.24;
-    arm_w   = 2.6 * SCALE_F;
+    arm_w   = 3.1 * SCALE_F;
     union() {
         rotate([0, 0,  45]) square([arm_len, arm_w], center = true);
         rotate([0, 0, -45]) square([arm_len, arm_w], center = true);
@@ -88,21 +88,21 @@ module crt_die_cutouts() {
     rotate([180, 0, 0])
         face_cutout() text_face_2d("1", SINGLE_SZ);
 
-    // Front (-Y): Roll 1 -> 3, 4
+    // Front (-Y): Roll 1 -> 3,4
     rotate([90, 0, 0])
-        face_cutout() text_face_2d("3,4", PAIR_SZ, sp = 1.02);
+        face_cutout() text_face_2d("3,4", PAIR_SZ, sp = 0.96);
 
-    // Back (+Y): Roll 2 -> 2, 3
+    // Back (+Y): Roll 2 -> 2,3
     rotate([90, 0, 180])
-        face_cutout() text_face_2d("2,3", PAIR_SZ, sp = 1.02);
+        face_cutout() text_face_2d("2,3", PAIR_SZ, sp = 0.96);
 
-    // Right (+X): Roll 3 -> 1, 2
+    // Right (+X): Roll 3 -> 1,2
     rotate([90, 0, 90])
-        face_cutout() text_face_2d("1,2", PAIR_SZ, sp = 1.02);
+        face_cutout() text_face_2d("1,2", PAIR_SZ, sp = 0.96);
 
     // Left (-X): Roll 5 -> 1/2
     rotate([90, 0, -90])
-        face_cutout() text_face_2d("1/2", FRAC_SZ, sp = 0.98);
+        face_cutout() text_face_2d("1/2", FRAC_SZ, sp = 0.92);
 }
 
 // --- Complete CRT Die (centered at origin) ---
