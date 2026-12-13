@@ -405,11 +405,12 @@ class OgreReferencePDF(FPDF):
 
 def main():
     pdf = OgreReferencePDF()
-    pdf.set_title("OGRE Unit & Combat Reference Card (Half-Letter)")
+    pdf.set_title("OGRE Unit & Combat Reference Card (2-Up Half-Letter)")
     pdf.set_creator("build_reference_card.py (fpdf2)")
     pdf.add_page()
 
     pdf.draw_card(0.0)
+    pdf.draw_card(279.4 / 2.0)
     pdf.draw_cut_guide()
 
     pdf.output(OUT_PDF)
