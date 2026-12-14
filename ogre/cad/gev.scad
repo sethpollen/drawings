@@ -136,10 +136,9 @@ module gev_core_body_raw() {
                 translate([0, 3.8, -0.6]) cube([3.0, 3.6, 1.6], center = true);
                 translate([0, 7.4, -1.6]) cube([2.2, 3.4, 1.2], center = true);
             }
-            // Iconic 5-barrel rotary Gatling cannon projecting forward (+3 deg)
-            translate([0, 3.6, 0.6])
-                rotate([3, 0, 0])
-                    gatling_cannon(len = 11.2);
+            // Iconic 5-barrel rotary Gatling cannon projecting horizontally forward (lowered 0.6 mm)
+            translate([0, 3.6, 0.0])
+                gatling_cannon(len = 11.2);
         }
 
         // Simple low offset cockpit canopy sitting flush on the left side of the torpedo hull
