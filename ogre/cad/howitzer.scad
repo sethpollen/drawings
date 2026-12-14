@@ -5,11 +5,12 @@
 //
 // Two-color split mode (-D 'PART="..."'):
 //   - "full"        : Original one-piece model (default, unchanged)
-//   - "split_base"  : Circular emplacement base ring + rear half-ring blast shield
-//                     (with center alignment peg & keyed buttress pockets, support-free)
-//   - "split_gun"   : Core gun piece (pedestal + 4 buttresses + turret + barrel),
-//                     flat on z=0 with self-supporting underside alignment socket
-//   - "assembled"   : Two-color assembled preview
+//   - "split_base"  : Unbroken circular emplacement base ring + continuous rear half-ring
+//                     blast shield with D-keyed center alignment peg (100% support-free)
+//   - "split_gun"   : Core gun piece (pedestal + original-profile feet truncated cleanly
+//                     inside the unbroken rear half-ring + turret + 30-deg siege barrel),
+//                     flat on z=0 with self-supporting D-keyed underside alignment socket
+//   - "assembled"   : Two-color assembled preview (gold gun + gray base)
 //   - "exploded"    : Two-color exploded assembly preview
 //   - "print_plate" : Both split parts in print orientation on z=0
 
@@ -19,11 +20,13 @@ $fn = 48;
 
 PART = "full"; // "full" | "split_base" | "split_gun" | "assembled" | "exploded" | "print_plate"
 
-HWZ_PAD_R     = 15.5;  // 31.0 mm diameter (pre-scale)
-HWZ_PAD_H     = 4.2;   // Emplacement base height (pre-scale)
-HWZ_FIT_CLEAR = 0.20 / ARMOR_SCALE; // 0.20 mm post-scale per-side glue clearance
-HWZ_PEG_R     = 3.6;   // Center alignment peg radius (pre-scale -> Ø6.84 mm post-scale)
-HWZ_PEG_H     = 2.0;   // Center alignment peg height above base top (pre-scale)
+HWZ_PAD_R        = 15.5;  // 31.0 mm diameter (pre-scale)
+HWZ_PAD_H        = 4.2;   // Emplacement base height (pre-scale)
+HWZ_FIT_CLEAR    = 0.20 / ARMOR_SCALE; // 0.20 mm post-scale per-side glue clearance
+HWZ_PEG_R        = 3.6;   // Center alignment peg radius (pre-scale -> Ø6.84 mm post-scale)
+HWZ_PEG_H        = 2.0;   // Center alignment peg height above base top (pre-scale)
+HWZ_PEG_FLAT_Y   = 2.8;   // Front (+Y) D-key flat on center peg for automatic forward alignment
+HWZ_SPLIT_ELEV   = 30;    // Split gun elevation (+5 deg steeper than 25-deg one-piece model)
 
 // Circular emplacement base pad only (pre-scale)
 module howitzer_pad_raw() {
@@ -68,19 +71,17 @@ module howitzer_base_raw() {
     }
 }
 
-// 2D XY footprint of the 4 radial stabilizer buttresses (for exact drop-in clearance notches)
-module howitzer_buttress_footprint_2d() {
-    for (a = [0, 90, 180, 270]) {
-        rotate([0, 0, a])
-            hull() {
-                translate([5.6, 0]) square([3.8, 3.0], center = true);
-                translate([10.6, 0]) square([2.8, 2.4], center = true);
-            }
+// 2D D-keyed peg cross-section (round with flat front +Y face so gun always points forward)
+module howitzer_peg_profile_2d(r = HWZ_PEG_R, flat_y = HWZ_PEG_FLAT_Y) {
+    intersection() {
+        circle(r = r);
+        translate([0, flat_y - r - 1])
+            square([r * 2 + 2, (r + 1) * 2], center = true);
     }
 }
 
-// Core gun assembly: pedestal + 4 buttresses + overhanging turret + 25-deg siege barrel (pre-scale)
-module howitzer_gun_raw(flat_buttresses = false) {
+// Core gun assembly: pedestal + 4 buttresses + overhanging turret + siege barrel (pre-scale)
+module howitzer_gun_raw(flat_buttresses = false, foot_x = 10.6, foot_len = 2.8, gun_elev = 25) {
     pad_h = HWZ_PAD_H;
 
     union() {
@@ -102,8 +103,8 @@ module howitzer_gun_raw(flat_buttresses = false) {
                             translate([5.6, 0, 2.4])
                                 cube([3.8, 3.0, 4.4], center = true);
                         }
-                        translate([10.6, 0, 1.0])
-                            cube([2.8, 2.4, 1.8], center = true);
+                        translate([foot_x, 0, 1.0])
+                            cube([foot_len, 2.4, 1.8], center = true);
                     }
             }
         }
@@ -125,9 +126,9 @@ module howitzer_gun_raw(flat_buttresses = false) {
             }
         }
 
-        // 4. Menacing FREE-FLOATING 25-Deg Siege Artillery Barrel + Twin Recoil Cylinders (lowered 1.0 mm)
+        // 4. Menacing FREE-FLOATING Siege Artillery Barrel + Twin Recoil Cylinders (lowered 1.0 mm)
         translate([0, -0.4, pad_h + 8.2]) {
-            rotate([25, 0, 0]) {
+            rotate([gun_elev, 0, 0]) {
                 rotate([-90, 0, 0]) {
                     // Barrel rotated 22.5 deg (1/16 rev) around axis so octagonal muzzle brake sits flat-top/bottom!
                     rotate([0, 0, 22.5]) {
@@ -163,61 +164,93 @@ module howitzer() {
     scale(ARMOR_SCALE)
     union() {
         howitzer_base_raw();
-        howitzer_gun_raw(flat_buttresses = false);
+        howitzer_gun_raw(flat_buttresses = false, foot_x = 10.6, foot_len = 2.8, gun_elev = 25);
     }
 }
 
-// Split Base: circular emplacement ring + rear half-ring blast shield with keyed buttress
-// drop-in notches and chamfered center alignment peg (100% support-free on z=0)
+// Split Base: continuous unbroken circular emplacement ring + rear half-ring blast shield
+// with chamfered D-keyed center alignment peg (100% support-free on z=0)
 module howitzer_split_base() {
     pad_h   = HWZ_PAD_H;
     chamfer = 0.5;
 
     scale(ARMOR_SCALE)
     union() {
-        howitzer_pad_raw();
+        howitzer_base_raw();
 
-        // Rear half-ring with clean vertical drop-in clearance pockets for side/rear buttresses
-        difference() {
-            howitzer_rear_shield_raw();
-            translate([0, 0, pad_h - 0.2])
-                linear_extrude(height = 5.0)
-                    offset(delta = HWZ_FIT_CLEAR)
-                        howitzer_buttress_footprint_2d();
-        }
-
-        // Chamfered center alignment peg (disappears completely inside the pedestal socket)
+        // Chamfered D-keyed center alignment peg (locks gun facing forward, hidden inside pedestal)
         translate([0, 0, pad_h - 0.5])
-            cylinder(h = HWZ_PEG_H + 0.5 - chamfer, r = HWZ_PEG_R);
-        translate([0, 0, pad_h + HWZ_PEG_H - chamfer])
-            cylinder(h = chamfer, r1 = HWZ_PEG_R, r2 = HWZ_PEG_R - chamfer);
+            linear_extrude(height = HWZ_PEG_H + 0.5 - chamfer)
+                howitzer_peg_profile_2d(r = HWZ_PEG_R, flat_y = HWZ_PEG_FLAT_Y);
+        hull() {
+            translate([0, 0, pad_h + HWZ_PEG_H - chamfer - 0.01])
+                linear_extrude(height = 0.02)
+                    howitzer_peg_profile_2d(r = HWZ_PEG_R, flat_y = HWZ_PEG_FLAT_Y);
+            translate([0, 0, pad_h + HWZ_PEG_H - 0.01])
+                linear_extrude(height = 0.02)
+                    howitzer_peg_profile_2d(r = HWZ_PEG_R - chamfer, flat_y = HWZ_PEG_FLAT_Y - chamfer);
+        }
     }
 }
 
 // Split Core Gun Piece in assembled position (bottom plane flush at z = HWZ_PAD_H * ARMOR_SCALE)
+// Original-profile feet (front full length; side/rear feet truncated concentrically inside
+// the continuous r=10.4 rear half-ring); barrel elevated +5 deg (30 deg)
 module howitzer_split_gun_assembled() {
     pad_h   = HWZ_PAD_H;
     hole_r  = HWZ_PEG_R + HWZ_FIT_CLEAR;
+    hole_fy = HWZ_PEG_FLAT_Y + HWZ_FIT_CLEAR;
     hole_h  = HWZ_PEG_H + 0.35; // Extra vertical headroom so peg never bottoms out early
     entry_c = 0.35;             // Anti-elephant's-foot chamfer at socket mouth
 
     scale(ARMOR_SCALE)
     difference() {
-        // Trim cleanly at z = pad_h so pedestal and all 4 buttresses share one flat bottom plane
+        // Trim cleanly at z = pad_h so pedestal and all 4 feet share one flat bottom plane
         intersection() {
-            howitzer_gun_raw(flat_buttresses = true);
+            howitzer_gun_raw(
+                flat_buttresses = true,
+                foot_x          = 10.6,
+                foot_len        = 2.8,
+                gun_elev        = HWZ_SPLIT_ELEV
+            );
             translate([0, 0, pad_h + 25])
                 cube([60, 80, 50], center = true);
         }
 
-        // Self-supporting blind alignment socket (45-deg conical ceiling -> zero internal supports)
+        // Truncate only the 3 feet (left, right, rear) cleanly inside the continuous r=10.4 rear half-ring
+        intersection() {
+            translate([0, 0, pad_h - 0.5])
+                difference() {
+                    cylinder(h = 4.5, r = HWZ_PAD_R + 1.0);
+                    cylinder(h = 4.9, r = 10.4 - HWZ_FIT_CLEAR);
+                }
+            translate([0, (3.1 + HWZ_FIT_CLEAR) - 15.0, pad_h + 1.8])
+                cube([36.0, 30.0, 5.0], center = true);
+        }
+
+        // Self-supporting D-keyed blind alignment socket (45-deg tapered roof -> zero internal supports)
         union() {
-            translate([0, 0, pad_h - 0.05])
-                cylinder(h = entry_c + 0.05, r1 = hole_r + entry_c, r2 = hole_r);
+            // Entry chamfer
+            hull() {
+                translate([0, 0, pad_h - 0.05])
+                    linear_extrude(height = 0.02)
+                        howitzer_peg_profile_2d(r = hole_r + entry_c, flat_y = hole_fy + entry_c);
+                translate([0, 0, pad_h + entry_c])
+                    linear_extrude(height = 0.02)
+                        howitzer_peg_profile_2d(r = hole_r, flat_y = hole_fy);
+            }
+            // Straight D-keyed socket wall
             translate([0, 0, pad_h])
-                cylinder(h = hole_h, r = hole_r);
-            translate([0, 0, pad_h + hole_h])
-                cylinder(h = hole_r, r1 = hole_r, r2 = 0);
+                linear_extrude(height = hole_h)
+                    howitzer_peg_profile_2d(r = hole_r, flat_y = hole_fy);
+            // Self-supporting 45-deg conical/tapered ceiling
+            hull() {
+                translate([0, 0, pad_h + hole_h - 0.01])
+                    linear_extrude(height = 0.02)
+                        howitzer_peg_profile_2d(r = hole_r, flat_y = hole_fy);
+                translate([0, 0, pad_h + hole_h + hole_r])
+                    cylinder(h = 0.02, r = 0.05);
+            }
         }
     }
 }
