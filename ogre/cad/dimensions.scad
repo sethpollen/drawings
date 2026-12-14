@@ -11,6 +11,10 @@ HEROSCAPE_TROUGH_D    = 1.55;   // Raised plateau height / channel depth (~1.5-1
 // --- Conventional Armor Scale Factor ---
 ARMOR_SCALE       = 0.95;   // Uniform 5% reduction for Heavy Tank, Missile Tank, GEV, Howitzer
 
+// --- Two-Color Split Preview Palette ---
+PREVIEW_GOLD      = [0.85, 0.66, 0.18]; // Main upper vehicle body
+PREVIEW_GRAY      = [0.48, 0.50, 0.54]; // Lower cradle / base / accent parts
+
 // --- Geometry Helpers ---
 // Circumradius of a regular hexagon from its flat-to-flat width.
 // With $fn=6, circle(r=hex_r(ftf), $fn=6) has flat edges at +Y (North/Front) and -Y.

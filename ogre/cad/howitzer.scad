@@ -2,41 +2,88 @@
 // Increased circular armored emplacement diameter (+2 mm -> 31.0 mm diameter!),
 // taller pedestal & overhanging armored gun shield, menacing ~25-deg FREE-FLOATING
 // heavy siege artillery barrel with twin hydraulic recoil cylinders underneath!
+//
+// Two-color split mode (-D 'PART="..."'):
+//   - "full"        : Original one-piece model (default, unchanged)
+//   - "split_base"  : Circular emplacement base ring + rear half-ring blast shield
+//                     (with center alignment peg & keyed buttress pockets, support-free)
+//   - "split_gun"   : Core gun piece (pedestal + 4 buttresses + turret + barrel),
+//                     flat on z=0 with self-supporting underside alignment socket
+//   - "assembled"   : Two-color assembled preview
+//   - "exploded"    : Two-color exploded assembly preview
+//   - "print_plate" : Both split parts in print orientation on z=0
 
 include <dimensions.scad>
 
 $fn = 48;
 
-module howitzer() {
-    pad_r = 15.5;  // 31.0 mm diameter (pre-scale)
-    pad_h = 4.2;   // Reduced by 1.0 mm (5.2 -> 4.2 mm), lowering the entire emplacement 1.0 mm!
+PART = "full"; // "full" | "split_base" | "split_gun" | "assembled" | "exploded" | "print_plate"
 
-    scale(ARMOR_SCALE)
+HWZ_PAD_R     = 15.5;  // 31.0 mm diameter (pre-scale)
+HWZ_PAD_H     = 4.2;   // Emplacement base height (pre-scale)
+HWZ_FIT_CLEAR = 0.20 / ARMOR_SCALE; // 0.20 mm post-scale per-side glue clearance
+HWZ_PEG_R     = 3.6;   // Center alignment peg radius (pre-scale -> Ø6.84 mm post-scale)
+HWZ_PEG_H     = 2.0;   // Center alignment peg height above base top (pre-scale)
+
+// Circular emplacement base pad only (pre-scale)
+module howitzer_pad_raw() {
+    pad_r = HWZ_PAD_R;
+    pad_h = HWZ_PAD_H;
+
+    // 1. Monumental 31 mm Circular Armored Emplacement Base
+    difference() {
+        cylinder(h = pad_h, r1 = pad_r, r2 = pad_r - 1.2);
+
+        // Clean concentric armor ring groove
+        translate([0, 0, pad_h - 0.8])
+            difference() {
+                cylinder(h = 1.0, r = 11.0);
+                cylinder(h = 1.0, r = 9.8);
+            }
+    }
+}
+
+// Tall stepped armored rear blast shield apron / half-ring (pre-scale)
+module howitzer_rear_shield_raw() {
+    pad_r = HWZ_PAD_R;
+    pad_h = HWZ_PAD_H;
+
+    intersection() {
+        translate([0, 0, pad_h - 0.1])
+            difference() {
+                cylinder(h = 3.0, r1 = pad_r - 1.2, r2 = pad_r - 2.0);
+                cylinder(h = 3.4, r = 10.4);
+            }
+        rotate([0, 0, 180])
+            translate([0, 6.4, pad_h + 1.4])
+                cube([27.0, 19.0, 6.4], center = true);
+    }
+}
+
+// Emplacement circular base + rear half-ring blast shield (pre-scale)
+module howitzer_base_raw() {
     union() {
-        // 1. Monumental 31 mm Circular Armored Emplacement Base
-        difference() {
-            cylinder(h = pad_h, r1 = pad_r, r2 = pad_r - 1.2);
+        howitzer_pad_raw();
+        howitzer_rear_shield_raw();
+    }
+}
 
-            // Clean concentric armor ring groove
-            translate([0, 0, pad_h - 0.8])
-                difference() {
-                    cylinder(h = 1.0, r = 11.0);
-                    cylinder(h = 1.0, r = 9.8);
-                }
-        }
+// 2D XY footprint of the 4 radial stabilizer buttresses (for exact drop-in clearance notches)
+module howitzer_buttress_footprint_2d() {
+    for (a = [0, 90, 180, 270]) {
+        rotate([0, 0, a])
+            hull() {
+                translate([5.6, 0]) square([3.8, 3.0], center = true);
+                translate([10.6, 0]) square([2.8, 2.4], center = true);
+            }
+    }
+}
 
-        // Tall stepped armored rear blast shield apron (echoes red arc on Combine counter!)
-        intersection() {
-            translate([0, 0, pad_h - 0.1])
-                difference() {
-                    cylinder(h = 3.0, r1 = pad_r - 1.2, r2 = pad_r - 2.0);
-                    cylinder(h = 3.4, r = 10.4);
-                }
-            rotate([0, 0, 180])
-                translate([0, 6.4, pad_h + 1.4])
-                    cube([27.0, 19.0, 6.4], center = true);
-        }
+// Core gun assembly: pedestal + 4 buttresses + overhanging turret + 25-deg siege barrel (pre-scale)
+module howitzer_gun_raw(flat_buttresses = false) {
+    pad_h = HWZ_PAD_H;
 
+    union() {
         // 2. Heavy Armored Turret Pedestal & 4 Exaggerated Stabilizer Buttresses
         translate([0, 0, pad_h - 0.1]) {
             cylinder(h = 4.0, r1 = 8.2, r2 = 7.4);
@@ -48,8 +95,13 @@ module howitzer() {
             for (a = [0, 90, 180, 270]) {
                 rotate([0, 0, a])
                     hull() {
-                        translate([5.6, 0, 2.4])
-                            cube([3.8, 3.0, 4.4], center = true);
+                        if (flat_buttresses) {
+                            translate([5.6, 0, 2.35])
+                                cube([3.8, 3.0, 4.5], center = true);
+                        } else {
+                            translate([5.6, 0, 2.4])
+                                cube([3.8, 3.0, 4.4], center = true);
+                        }
                         translate([10.6, 0, 1.0])
                             cube([2.8, 2.4, 1.8], center = true);
                     }
@@ -106,4 +158,94 @@ module howitzer() {
     }
 }
 
-howitzer();
+// Original one-piece Howitzer (unchanged geometry)
+module howitzer() {
+    scale(ARMOR_SCALE)
+    union() {
+        howitzer_base_raw();
+        howitzer_gun_raw(flat_buttresses = false);
+    }
+}
+
+// Split Base: circular emplacement ring + rear half-ring blast shield with keyed buttress
+// drop-in notches and chamfered center alignment peg (100% support-free on z=0)
+module howitzer_split_base() {
+    pad_h   = HWZ_PAD_H;
+    chamfer = 0.5;
+
+    scale(ARMOR_SCALE)
+    union() {
+        howitzer_pad_raw();
+
+        // Rear half-ring with clean vertical drop-in clearance pockets for side/rear buttresses
+        difference() {
+            howitzer_rear_shield_raw();
+            translate([0, 0, pad_h - 0.2])
+                linear_extrude(height = 5.0)
+                    offset(delta = HWZ_FIT_CLEAR)
+                        howitzer_buttress_footprint_2d();
+        }
+
+        // Chamfered center alignment peg (disappears completely inside the pedestal socket)
+        translate([0, 0, pad_h - 0.5])
+            cylinder(h = HWZ_PEG_H + 0.5 - chamfer, r = HWZ_PEG_R);
+        translate([0, 0, pad_h + HWZ_PEG_H - chamfer])
+            cylinder(h = chamfer, r1 = HWZ_PEG_R, r2 = HWZ_PEG_R - chamfer);
+    }
+}
+
+// Split Core Gun Piece in assembled position (bottom plane flush at z = HWZ_PAD_H * ARMOR_SCALE)
+module howitzer_split_gun_assembled() {
+    pad_h   = HWZ_PAD_H;
+    hole_r  = HWZ_PEG_R + HWZ_FIT_CLEAR;
+    hole_h  = HWZ_PEG_H + 0.35; // Extra vertical headroom so peg never bottoms out early
+    entry_c = 0.35;             // Anti-elephant's-foot chamfer at socket mouth
+
+    scale(ARMOR_SCALE)
+    difference() {
+        // Trim cleanly at z = pad_h so pedestal and all 4 buttresses share one flat bottom plane
+        intersection() {
+            howitzer_gun_raw(flat_buttresses = true);
+            translate([0, 0, pad_h + 25])
+                cube([60, 80, 50], center = true);
+        }
+
+        // Self-supporting blind alignment socket (45-deg conical ceiling -> zero internal supports)
+        union() {
+            translate([0, 0, pad_h - 0.05])
+                cylinder(h = entry_c + 0.05, r1 = hole_r + entry_c, r2 = hole_r);
+            translate([0, 0, pad_h])
+                cylinder(h = hole_h, r = hole_r);
+            translate([0, 0, pad_h + hole_h])
+                cylinder(h = hole_r, r1 = hole_r, r2 = 0);
+        }
+    }
+}
+
+// Split Core Gun Piece seated flat on z=0 for printing
+module howitzer_split_gun_print() {
+    translate([0, 0, -HWZ_PAD_H * ARMOR_SCALE])
+        howitzer_split_gun_assembled();
+}
+
+// --- Scene Dispatcher ---
+if (PART == "full") {
+    howitzer();
+} else if (PART == "split_base") {
+    howitzer_split_base();
+} else if (PART == "split_gun") {
+    howitzer_split_gun_print();
+} else if (PART == "assembled") {
+    color(PREVIEW_GRAY) howitzer_split_base();
+    translate([0, 0, 0.02])
+        color(PREVIEW_GOLD) howitzer_split_gun_assembled();
+} else if (PART == "exploded") {
+    color(PREVIEW_GRAY) howitzer_split_base();
+    translate([0, 0, 10])
+        color(PREVIEW_GOLD) howitzer_split_gun_assembled();
+} else if (PART == "print_plate") {
+    translate([-18, 0, 0])
+        color(PREVIEW_GRAY) howitzer_split_base();
+    translate([18, 0, 0])
+        color(PREVIEW_GOLD) howitzer_split_gun_print();
+}

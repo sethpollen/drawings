@@ -3,21 +3,43 @@
 // (front intake nacelles & rear hover-rudders), solid rear hull, circular rear lift-fan,
 // and a simple low-slung superstructure: offset 5-barrel rotary Gatling cannon seated
 // directly onto the top of the torpedo hull alongside a sleek low cockpit canopy!
+//
+// Two-color split mode (-D 'PART="..."'):
+//   - "full"           : Original one-piece model (default, unchanged)
+//   - "split_body"     : Main hull, rear rudders, lift-fan, Gatling & canopy with
+//                        recessed underside channel (support-free on z=0)
+//   - "split_sponsons" : Both front intake sponsons joined by a flat under-hull bridge
+//                        so they print as one piece & self-align when glued (support-free on z=0)
+//   - "assembled"      : Two-color assembled preview
+//   - "exploded"       : Two-color exploded assembly preview
+//   - "print_plate"    : Both split parts in print orientation on z=0
 
 include <dimensions.scad>
 
 $fn = 36;
 
-module gev_side_nacelle(side = 1) {
+PART = "full"; // "full" | "split_body" | "split_sponsons" | "assembled" | "exploded" | "print_plate"
+
+// Split-assembly tolerances (pre-scale so post-scale is exact)
+GEV_FIT_CLEAR    = 0.20 / ARMOR_SCALE; // 0.20 mm post-scale XY clearance per side
+GEV_Z_CLEAR      = 0.30 / ARMOR_SCALE; // 0.30 mm post-scale Z headroom for underside bridge
+GEV_BRIDGE_Y1    = 1.4;                // Rear edge of under-hull joining bridge (pre-scale)
+GEV_BRIDGE_Y2    = 7.4;                // Front edge of under-hull joining bridge (6.0 mm wide)
+GEV_BRIDGE_H     = 3.6;                // Sturdy bridge height on z=0 (~3.42 mm post-scale, stays hidden under hull belt)
+GEV_SPONSON_IN_X = 6.32;               // Inner flank clearance plane (hull max |x|=6.10 -> 0.21 mm post-scale gap)
+
+module gev_side_nacelle(side = 1, include_junction_cube = true) {
     // Bed-seated front intake sponson (flat on z=0)
     hull() {
         translate([side * 8.2, 4.4, 0.5]) cube([4.0, 9.2, 1.0], center = true);
         translate([side * 8.6, 4.6, 3.4]) cube([5.2, 11.2, 2.4], center = true);
         translate([side * 8.3, 4.4, 5.8]) cube([4.2, 9.8, 1.2], center = true);
     }
-    // Clean structural bridge tucked inside sponson/hull junction
-    translate([side * 6.4, 4.4, 2.8])
-        cube([4.4, 8.2, 3.2], center = true);
+    if (include_junction_cube) {
+        // Clean structural bridge tucked inside sponson/hull junction (one-piece version)
+        translate([side * 6.4, 4.4, 2.8])
+            cube([4.4, 8.2, 3.2], center = true);
+    }
     for (iy = [0.8, 4.4, 8.0]) {
         translate([side * 8.3, iy, 6.6])
             cube([3.4, 1.7, 0.9], center = true);
@@ -60,8 +82,8 @@ module gatling_cannon(len = 11.2) {
     }
 }
 
-module gev() {
-    scale(ARMOR_SCALE)
+// Core torpedo hull + rear rudders + lift-fan + Gatling + canopy (pre-scale, without front sponsons)
+module gev_core_body_raw() {
     union() {
         // 1. Clean Sleek Torpedo Main Hull (sits flat on z=0, no flat side protrusions!)
         //    Smooth rounded torpedo profile from front nose cone to rear lift-fan tail!
@@ -79,10 +101,6 @@ module gev() {
             translate([0,  1.2, 5.4]) cube([10.0, 11.4, 1.8], center = true);
             translate([0, -7.6, 4.6]) cylinder(h = 2.6, r1 = 5.8, r2 = 5.3);
         }
-
-        // 2. Bed-Seated Front Lateral Intake Sponsons
-        gev_side_nacelle(1);
-        gev_side_nacelle(-1);
 
         // 3. Bed-Seated Rear Hover-Rudder Sponsons
         gev_rear_rudder(1);
@@ -136,4 +154,87 @@ module gev() {
     }
 }
 
-gev();
+// Original one-piece GEV (unchanged geometry)
+module gev() {
+    scale(ARMOR_SCALE)
+    union() {
+        gev_core_body_raw();
+        // 2. Bed-Seated Front Lateral Intake Sponsons
+        gev_side_nacelle(1, include_junction_cube = true);
+        gev_side_nacelle(-1, include_junction_cube = true);
+    }
+}
+
+// Split Body: main hull + rear rudders + lift-fan + superstructure with recessed underside channel
+module gev_split_body() {
+    slot_yc  = (GEV_BRIDGE_Y1 + GEV_BRIDGE_Y2) / 2;
+    slot_len = (GEV_BRIDGE_Y2 - GEV_BRIDGE_Y1) + 2 * GEV_FIT_CLEAR;
+    slot_h   = GEV_BRIDGE_H + GEV_Z_CLEAR;
+    entry_c  = 0.35; // Anti-elephant's-foot chamfer along underside slot edges
+
+    scale(ARMOR_SCALE)
+    difference() {
+        gev_core_body_raw();
+
+        // Recessed under-hull channel accepting the sponson bridge (~6.1 mm post-scale span)
+        union() {
+            translate([0, slot_yc, slot_h / 2 - 0.05])
+                cube([20, slot_len, slot_h + 0.1], center = true);
+            hull() {
+                translate([0, slot_yc, -0.05])
+                    cube([20, slot_len + 2 * entry_c, 0.1], center = true);
+                translate([0, slot_yc, entry_c])
+                    cube([20, slot_len, 0.02], center = true);
+            }
+        }
+    }
+}
+
+// Split Front Sponsons: both intake sponsons joined by a flat bed-seated under-hull bridge
+module gev_split_sponsons() {
+    bridge_yc  = (GEV_BRIDGE_Y1 + GEV_BRIDGE_Y2) / 2;
+    bridge_len = GEV_BRIDGE_Y2 - GEV_BRIDGE_Y1;
+    chamfer    = 0.35; // Top lead-in bevel so the hull drops smoothly onto the bridge
+
+    scale(ARMOR_SCALE)
+    union() {
+        // Left & right front sponsons with vertical inner clearance planes (zero undercut)
+        difference() {
+            union() {
+                gev_side_nacelle(1, include_junction_cube = false);
+                gev_side_nacelle(-1, include_junction_cube = false);
+            }
+            translate([0, 4.4, 5.0])
+                cube([GEV_SPONSON_IN_X * 2, 16.0, 12.0], center = true);
+        }
+
+        // Solid flat-on-z=0 joining bridge spanning continuously between both sponsons
+        hull() {
+            translate([0, bridge_yc, (GEV_BRIDGE_H - chamfer) / 2])
+                cube([16.8, bridge_len, GEV_BRIDGE_H - chamfer], center = true);
+            translate([0, bridge_yc, GEV_BRIDGE_H - 0.01])
+                cube([16.8, bridge_len - 2 * chamfer, 0.02], center = true);
+        }
+    }
+}
+
+// --- Scene Dispatcher ---
+if (PART == "full") {
+    gev();
+} else if (PART == "split_body") {
+    gev_split_body();
+} else if (PART == "split_sponsons") {
+    gev_split_sponsons();
+} else if (PART == "assembled") {
+    color(PREVIEW_GOLD) gev_split_body();
+    color(PREVIEW_GRAY) gev_split_sponsons();
+} else if (PART == "exploded") {
+    translate([0, 0, 8])
+        color(PREVIEW_GOLD) gev_split_body();
+    color(PREVIEW_GRAY) gev_split_sponsons();
+} else if (PART == "print_plate") {
+    translate([-15, 0, 0])
+        color(PREVIEW_GOLD) gev_split_body();
+    translate([15, 0, 0])
+        color(PREVIEW_GRAY) gev_split_sponsons();
+}
