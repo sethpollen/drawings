@@ -35,18 +35,18 @@ from shapely.validation import make_valid
 # ---------------------------------------------------------------------------
 FRAME_HEIGHT_MM = 203.2          # 8.00 inches exact
 FRAME_WIDTH_MM = 172.0           # 6.77 inches
-FRAME_EDGE_THICKNESS_MM = 6.0    # Flush 6.0 mm surface at edges & leading
+FRAME_CORNER_RADIUS_MM = 8.0     # Gentle storybook-style rounded outer corners
+FRAME_EDGE_THICKNESS_MM = 6.0    # 6.0 mm total edge thickness (black ground + leading; 2.6 black + 3.4 sky at sides/top)
 FRAME_BASE_THICKNESS_MM = 2.6    # Backing floor thickness under glued tiles
-OUTER_BORDER_MM = 3.6            # Crisp outer black frame rim around sky-blue
-CLEARANCE_MM = 0.16              # XY clearance per side around every tile
+BOTTOM_GROUND_MM = 24.5          # Wide solid black ground base (~1") that Frog & Toad stand on!
+CLEARANCE_MM = 0.16              # XY clearance per side where tiles meet black walls
 LEADING_HALF_MM = 0.55           # 1.10 mm minimum black leading wall between tiles
 CORNER_SMOOTH_MM = 0.35          # Small corner rounding for 0.4 mm nozzle
 
-# Top-center hanging through-hole (clean cylindrical bore through 6.0 mm border)
+# Top-center hanging through-hole (5.0 mm cylindrical bore through sky-blue + black backing)
 HANG_HOLE_X_MM = FRAME_WIDTH_MM / 2.0
-HANG_HOLE_Y_MM = FRAME_HEIGHT_MM - 9.0   # 9.0 mm below top edge
+HANG_HOLE_Y_MM = FRAME_HEIGHT_MM - 9.5   # 9.5 mm below top edge
 HANG_HOLE_DIAMETER_MM = 5.0              # 5.0 mm through-hole for wall nail
-HANG_BOSS_RADIUS_MM = 5.2                # Solid black collar around through-hole
 
 # Mapping from source.jpg pixel coords (x_px, y_px) -> frame coords (x_mm, y_mm)
 SRC_X_MIN, SRC_X_MAX = 66.0, 286.0
@@ -213,30 +213,32 @@ def build_raw_pieces() -> List[PieceSpec]:
     pieces: List[PieceSpec] = []
 
     # -----------------------------------------------------------------------
-    # 1. FEET (background figure layer)
+    # 1. FEET (refitted directly to 4x zoom_feet.png — standing side-by-side!)
     # -----------------------------------------------------------------------
-    f_foot_l_pts = [
-        (181, 344), (195, 348), (204, 353), (200, 359),
-        (190, 366), (174, 376), (166, 380), (160, 379),
-        (165, 373), (154, 378), (149, 377), (155, 370),
-        (144, 375), (140, 373), (150, 365), (164, 356), (174, 348),
-    ]
-    pieces.append(PieceSpec(
-        "F_FOOT_L", 7, "Frog Left Foot", "green", z_order=10,
-        relief_height_mm=3.3, texture="sculpted_webbed_foot",
-        raw_poly=make_spline_poly(f_foot_l_pts, smooth=True, samples=8),
-    ))
-
+    # Frog's right foot (#6): sits cleanly under Frog's right trouser leg (#11: x=152..185)
     f_foot_r_pts = [
-        (152, 342), (172, 344), (186, 347), (186, 352),
-        (170, 358), (150, 366), (138, 373), (131, 374),
-        (134, 368), (124, 373), (118, 372), (125, 365),
-        (114, 370), (110, 367), (118, 360), (134, 353), (145, 346),
+        (152, 343), (170, 343), (185, 343), (185, 348),
+        (170, 353), (154, 361), (138, 372), (131, 374),
+        (134, 367), (124, 373), (118, 371), (126, 364),
+        (114, 369), (110, 365), (122, 358), (136, 352), (146, 346),
     ]
     pieces.append(PieceSpec(
         "F_FOOT_R", 6, "Frog Right Foot", "green", z_order=12,
         relief_height_mm=3.4, texture="sculpted_webbed_foot",
         raw_poly=make_spline_poly(f_foot_r_pts, smooth=True, samples=8),
+    ))
+
+    # Frog's left foot (#7): sits cleanly BESIDE Frog's right foot under Frog's left trouser leg (#12: x=191..205)
+    f_foot_l_pts = [
+        (186, 348), (197, 348), (206, 350), (203, 357),
+        (190, 366), (174, 377), (166, 380), (161, 378),
+        (166, 372), (155, 378), (150, 376), (157, 369),
+        (146, 375), (142, 372), (155, 363), (170, 355),
+    ]
+    pieces.append(PieceSpec(
+        "F_FOOT_L", 7, "Frog Left Foot", "green", z_order=10,
+        relief_height_mm=3.3, texture="sculpted_webbed_foot",
+        raw_poly=make_spline_poly(f_foot_l_pts, smooth=True, samples=8),
     ))
 
     t_foot_r_pts = [
@@ -265,11 +267,15 @@ def build_raw_pieces() -> List[PieceSpec]:
 
     # -----------------------------------------------------------------------
     # 2. FROG'S TROUSERS, JACKET & BELT
+    #    Refitted directly to 4x zoom_leg_and_hand.png!
     # -----------------------------------------------------------------------
+    # Frog's left trouser leg (viewer's right): sweeps gracefully backward/rightward
+    # from the crotch (170,265) to ankle (191..205, 349), tucking right against Toad's leg!
     f_pants_l_pts = [
-        (164, 240), (188, 238), (195, 265), (196, 295),
-        (195, 326), (193, 348), (180, 347), (176, 325),
-        (171, 304), (166, 282), (165, 262),
+        (165, 240), (185, 238), (186, 256), (190, 274),
+        (195, 294), (202, 308), (204, 326), (205, 348),
+        (191, 348), (191, 328), (188, 314), (179, 301),
+        (175, 286), (170, 267),
     ]
     pieces.append(PieceSpec(
         "F_PANTS_L", 12, "Frog Trousers (Left Leg)", "grey", z_order=20,
@@ -277,10 +283,12 @@ def build_raw_pieces() -> List[PieceSpec]:
         raw_poly=make_spline_poly(f_pants_l_pts),
     ))
 
+    # Frog's right trouser leg (viewer's left): exact S-curve with wide graceful sky gap between legs!
     f_pants_r_pts = [
-        (144, 238), (170, 240), (168, 261), (162, 282),
-        (161, 302), (169, 324), (177, 345), (151, 345),
-        (153, 325), (144, 306), (140, 286), (141, 263),
+        (144, 238), (170, 240), (170, 264), (164, 281),
+        (162, 298), (168, 313), (178, 327), (185, 343),
+        (168, 345), (152, 344), (153, 328), (146, 311),
+        (140, 294), (140, 275), (142, 256),
     ]
     pieces.append(PieceSpec(
         "F_PANTS_R", 11, "Frog Trousers (Right Leg)", "grey", z_order=22,
@@ -335,32 +343,38 @@ def build_raw_pieces() -> List[PieceSpec]:
         raw_poly=make_spline_poly(f_hand_r_pts, smooth=True, samples=6),
     ))
 
-    # Continuous green Frog head + body
+    # Continuous green Frog head + body:
+    # Left profile preserves Frog's rounded snout, crisp mouth-corner pinch at (140,172),
+    # PRONOUNCED LOWER LIP jutting out at (137.5, 176..179), and sharp under-lip chin tuck at (143.5, 184)!
     f_body_pts = [
-        (137, 168), (139, 158), (145, 149), (156, 141),
+        # Upper snout & upper lip tip
+        (137, 165), (139, 156), (145, 149), (156, 141),
         (165, 136), (173, 136),
+        # Right eye socket wrapping down back of head/neck into Toad's brow notch
         (191, 133), (197, 140), (199, 148), (206, 156),
-        (214, 168), (221, 181), (226, 192),
+        (214, 168), (221, 181), (226, 193), (222, 197),
+        # Behind Toad down to belt
         (212, 214), (193, 234), (170, 236), (146, 234),
-        (141, 218), (140, 197), (141, 184), (139, 176),
+        # Left chest curving up into the sharp under-lip chin tuck, pronounced lower lip, and upper lip!
+        (141, 218), (140, 200), (141.5, 190),
+        (143.5, 184.5),   # Sharp inward under-lip tuck
+        (138.0, 180.0),   # Pronounced lower lip bottom edge
+        (137.5, 175.5),   # Pronounced lower lip front bulge
+        (140.5, 172.5),   # Crisp pinch between upper & lower lip
+        (137.2, 169.5),   # Upper lip lower edge
     ]
+    # Exact arched half-moon contour of Frog's open mouth (traced from 4x zoom_frog_head.png; >=2.0 mm lip bridge)
     f_mouth_cutout = make_spline_poly([
-        (144, 171), (146, 163), (152, 158), (162, 157),
+        (145.7, 171.5), (146.8, 163), (152.5, 158), (162, 157),
         (173, 159), (185, 163), (195, 168), (197, 170),
-        (185, 170), (170, 171), (156, 173), (147, 173),
+        (185, 170), (170, 171.5), (156, 173.5), (148.2, 173.5),
     ], smooth=True, samples=10)
-    # Smile groove curving gently UPWARD at the corner of Frog's mouth!
-    f_mouth_corner_groove = make_groove(
-        "Frog upturned smile crease",
-        [(195, 169), (202, 173), (209, 173), (213, 169)],
-        width_mm=1.15, depth_mm=1.5,
-    )
     pieces.append(PieceSpec(
         "F_BODY", 3, "Frog Head & Body (Continuous)", "green", z_order=33,
         relief_height_mm=3.8, texture="smooth_frog_skin",
         raw_poly=make_spline_poly(f_body_pts),
         cutouts=[f_mouth_cutout],
-        grooves=[f_mouth_corner_groove],
+        grooves=[],
     ))
 
     # Frog's white eyes
@@ -392,13 +406,15 @@ def build_raw_pieces() -> List[PieceSpec]:
 
     # -----------------------------------------------------------------------
     # 4. TOAD'S PAJAMAS (Grayish-Brown, Option B debossed botanical print)
+    #    Toad's left sleeve and jacket back are ONE continuous piece connected
+    #    beneath Frog's green hand, with a deep carved elbow-crease groove!
     # -----------------------------------------------------------------------
     t_pj_leg_r_pts = [
         (202, 298), (229, 302), (233, 326), (234, 353),
         (220, 355), (205, 354), (203, 330), (201, 312),
     ]
     pieces.append(PieceSpec(
-        "T_PJ_LEG_R", 22, "Toad Pajama Leg (Right)", "gray_brown", z_order=42,
+        "T_PJ_LEG_R", 21, "Toad Pajama Leg (Right)", "gray_brown", z_order=42,
         relief_height_mm=3.6, texture="pajama_debossed_botanical",
         raw_poly=make_spline_poly(t_pj_leg_r_pts),
     ))
@@ -408,14 +424,15 @@ def build_raw_pieces() -> List[PieceSpec]:
         (265, 349), (251, 356), (235, 355), (232, 330), (229, 312),
     ]
     pieces.append(PieceSpec(
-        "T_PJ_LEG_L", 23, "Toad Pajama Leg (Left)", "gray_brown", z_order=44,
+        "T_PJ_LEG_L", 22, "Toad Pajama Leg (Left)", "gray_brown", z_order=44,
         relief_height_mm=3.7, texture="pajama_debossed_botanical",
         raw_poly=make_spline_poly(t_pj_leg_l_pts),
     ))
 
+    # Toad's right pajama sleeve: right edge hugs Toad's pronounced lower lip & under-lip tuck!
     t_pj_sleeve_r_pts = [
-        (184, 232), (195, 234), (198, 256), (198, 276),
-        (190, 273), (182, 266), (180, 250),
+        (184, 228), (195, 229), (203, 238), (200, 256), (198, 272),
+        (190, 270), (182, 264), (180, 248),
     ]
     pieces.append(PieceSpec(
         "T_PJ_SLEEVE_R", 18, "Toad Pajama Right Sleeve", "gray_brown", z_order=48,
@@ -429,87 +446,98 @@ def build_raw_pieces() -> List[PieceSpec]:
         (192, 296), (191, 278),
     ]
     pieces.append(PieceSpec(
-        "T_PJ_TORSO", 21, "Toad Pajama Torso", "gray_brown", z_order=50,
+        "T_PJ_TORSO", 20, "Toad Pajama Torso", "gray_brown", z_order=50,
         relief_height_mm=3.8, texture="pajama_debossed_botanical",
         raw_poly=make_spline_poly(t_pj_torso_pts),
     ))
 
-    t_pj_coat_back_pts = [
-        (268, 252), (281, 252), (283, 265), (284, 278),
-        (283, 290), (279, 298), (272, 304), (262, 306),
-        (257, 302), (256, 293), (257, 282), (258, 272),
-    ]
-    pieces.append(PieceSpec(
-        "T_PJ_COAT_BACK", 20, "Toad Pajama Jacket Back", "gray_brown", z_order=51,
-        relief_height_mm=3.8, texture="pajama_debossed_botanical",
-        raw_poly=make_spline_poly(t_pj_coat_back_pts),
-    ))
-
-    t_pj_sleeve_l_pts = [
+    # ONE CONTINUOUS PIECE for Toad's left sleeve + jacket back, connected by the bridge
+    # beneath Frog's green hand (#5), with a deep carved elbow-fold groove matching zoom_toad_jacket.png!
+    t_pj_sleeve_back_pts = [
+        # Left sleeve upper edge & bridge beneath Frog's green hand
         (234, 260), (247, 253), (257, 243), (265, 238),
-        (271, 247), (271, 258), (268, 266), (261, 272),
-        (251, 276), (240, 279), (239, 270),
+        (274, 245), (281, 252),
+        # Outer billowing jacket back edge
+        (283, 265), (284, 278), (283, 290), (279, 298),
+        (272, 304), (262, 306),
+        # Inner tuck along torso up to underside of sleeve at (258, 274)
+        (257, 302), (256, 293), (257, 282), (258, 274),
+        # Underside of sleeve cuff back to Toad's belly hand
+        (250, 276), (240, 279), (239, 270),
     ]
+    t_pj_elbow_groove = make_groove(
+        "Toad left sleeve elbow crease",
+        [(257.5, 274.2), (263.5, 270.5), (268.5, 265.2), (270.8, 258.8)],
+        width_mm=1.1, depth_mm=1.4,
+    )
     pieces.append(PieceSpec(
-        "T_PJ_SLEEVE_L", 19, "Toad Pajama Left Sleeve", "gray_brown", z_order=53,
-        relief_height_mm=4.0, texture="pajama_debossed_botanical",
-        raw_poly=make_spline_poly(t_pj_sleeve_l_pts),
+        "T_PJ_SLEEVE_BACK", 19, "Toad Left Sleeve & Jacket Back", "gray_brown", z_order=52,
+        relief_height_mm=3.9, texture="pajama_debossed_botanical",
+        raw_poly=make_spline_poly(t_pj_sleeve_back_pts, smooth=True, samples=10),
+        grooves=[t_pj_elbow_groove],
     ))
 
     # -----------------------------------------------------------------------
     # 5. TOAD'S SINGLE CONTINUOUS FACE (BOTH EYES + PARTIAL MOUTH) & HANDS
     # -----------------------------------------------------------------------
-    # Toad's raised right hand: tucked naturally beside his cheek, shifted ~3 px
-    # left/lower so Toad's RIGHT eye dome peeks out cleanly beside his left eye!
+    # Toad's raised right hand: slender, compact silhouette matched pixel-for-pixel
+    # to 4x zoom_leg_and_hand.png (wrist meets sleeve cleanly at y=228..229!).
     t_hand_r_pts = [
-        (184, 234), (184, 215), (188, 200), (194, 191),
-        (199, 192), (198, 202), (203, 198), (208, 201),
-        (206, 209), (199, 220), (195, 231), (190, 237),
+        (185, 229), (184, 217), (186, 207), (191, 199),
+        (196, 191), (199, 189), (200, 193), (198, 201),
+        (204, 196), (207, 198), (203, 205), (209, 201),
+        (210, 204), (201, 213), (196, 221), (193, 229),
     ]
     pieces.append(PieceSpec(
         "T_HAND_R", 14, "Toad Raised Hand", "tan", z_order=59,
-        relief_height_mm=4.2, texture="sculpted_hand",
+        relief_height_mm=4.3, texture="sculpted_hand",
         raw_poly=make_spline_poly(t_hand_r_pts, smooth=True, samples=8),
     ))
 
-    # SINGLE CONTINUOUS TAN PIECE for Toad's entire head, BOTH eyes, ear bump, and puffed chin!
-    # - Right eye dome (viewer's left, peeking beside raised hand): x=208..226, y=191..204
-    # - Left eye dome (viewer's right, prominent): x=228..249, y=187..201
-    # - Far-right natural ear/cheek bump (NO eyelid groove!): x=252..266, y=202..216
+    # SINGLE CONTINUOUS TAN PIECE for Toad's entire head, BOTH eyes, ear bump,
+    # PRONOUNCED LOWER LIP beside his right wrist, and puffed chin!
+    # Traced directly from zoom_toad_head.png:
+    # - Left cheek curves down to mouth corner pinch at (197, 224)
+    # - Pronounced lower lip bulges cleanly OUT at (193.5, 228..233) beside his right wrist
+    # - Sharp inward tuck under his lower lip at (201.5, 237..241) before chin swells out!
     t_head_pts = [
-        # Left cheek rising to Toad's right eye dome
-        (195, 235), (198, 221), (205, 209),
-        # Right eye dome (partially behind raised hand on its far left edge)
-        (210, 196), (217, 192), (225, 194),
-        # Slight bridge between the two eyes, then prominent left eye dome
-        (229, 188), (237, 187), (245, 191), (249, 199),
+        # Under-lip inward tuck & pronounced lower lip beside right wrist ->
+        # Upper cheek tucks cleanly UNDER T_HAND_R (z_order=59) so the black leading
+        # line along Toad's hand stays a strictly constant 1.10 mm width (zero thickening)!
+        (201.5, 241.5),   # Sharp inward under-lip tuck above throat
+        (200.5, 236.5),   # Underside of lower lip
+        (194.0, 233.0),   # Pronounced lower lip bottom edge
+        (193.5, 227.5),   # Pronounced lower lip front bulge (meets hand wrist cleanly)
+        (192.5, 223.0),   # Tucks cleanly under T_HAND_R palm edge (constant-width seam!)
+        (194.5, 213.0), (199.0, 203.0),
+        # Matching 23x14 right-eye oval (centered ~(211, 200), top arc at y=193!)
+        (202, 195), (209, 193), (216, 195), (221, 198),
+        # Bridge notch between eyes at (224, 196), then matching 23x14 left-eye dome
+        (225, 195), (229, 188), (237, 187), (245, 191), (249, 199),
         # Natural far-right ear/cheek bump (NOT an eye)
         (253, 203), (259, 203), (264, 207), (266, 216),
-        # Right jaw & big puffed Toad chin/throat
+        # Right jaw & big puffed Toad chin/throat curving back up to under-lip tuck
         (266, 230), (263, 241), (253, 253), (238, 261),
-        (221, 274), (208, 278), (197, 270), (195, 252),
+        (221, 274), (208, 278), (197, 270), (195.5, 255), (198.0, 246.5),
     ]
-    # Toad's mouth: partial-width black cutout arching part of the way across his face
-    # (stops ~6 mm inside BOTH cheeks so the entire face stays ONE sturdy piece!)
-    # Width 1.55 mm -> after 2*0.55 leading? Wait: cutouts are subtracted BEFORE leading erosion!
-    # So a 2.5 mm tall stroke cutout -> eroded by 0.55 mm on each side? Wait:
-    # For an interior hole in `base`, `base.buffer(-LEADING_HALF_MM)` EXPANDS the hole outward
-    # by LEADING_HALF_MM (0.55 mm) on each side, making the black fin 2*0.55 + cutout_width!
-    # So to get a crisp ~1.25 mm wide black mouth rib (plus 0.16 mm clearance each side = 1.57 mm slot),
-    # the raw cutout stroke only needs width_mm = 0.25 mm! Let's verify exact rib width!
+    # Toad's mouth: partial-width black cutout arching across his face (>=2.0 mm solid tan bridge on both cheeks!)
     t_mouth_cutout = make_stroke_poly(
-        [(205, 222), (215, 216), (228, 214), (241, 216), (252, 222)],
+        [(203.4, 223.2), (214.5, 216.2), (228, 214.0), (242, 216.0), (253, 222.5)],
         width_mm=0.35,
     )
-    # Deep carved grooves for BOTH of Toad's closed eyelids (sitting side-by-side on top of his head!)
-    toad_eye_groove_right = make_groove(
-        "Toad closed right eyelid (beside hand)",
-        [(210, 200), (216, 203), (222, 202)],
-        width_mm=1.05, depth_mm=1.4,
+    # Deep carved grooves on Toad's face (no full split!):
+    # 1. Forehead/nose contour line sweeping cleanly from Toad's hand right up to the
+    #    inner corner of his eye dome notch (225, 195), separating the main part of his
+    #    head/nose from his right eye dome peeking behind it!
+    # 2. Closed left eyelid curve on his prominent left eye dome.
+    toad_forehead_groove = make_groove(
+        "Toad forehead/nose contour (separating right eye dome)",
+        [(209.8, 202.2), (215.2, 199.3), (220.2, 197.1), (224.8, 195.2)],
+        width_mm=1.1, depth_mm=1.45,
     )
     toad_eye_groove_left = make_groove(
         "Toad closed left eyelid",
-        [(229, 196), (235, 200), (242, 200), (247, 198)],
+        [(229, 196), (235, 200), (242, 200), (246.5, 198)],
         width_mm=1.1, depth_mm=1.45,
     )
     pieces.append(PieceSpec(
@@ -517,7 +545,7 @@ def build_raw_pieces() -> List[PieceSpec]:
         relief_height_mm=4.3, texture="toad_warty_skin",
         raw_poly=make_spline_poly(t_head_pts, smooth=True, samples=10),
         cutouts=[t_mouth_cutout],
-        grooves=[toad_eye_groove_right, toad_eye_groove_left],
+        grooves=[toad_forehead_groove, toad_eye_groove_left],
     ))
 
     # Toad's belly hand
@@ -557,28 +585,32 @@ def compute_mosaic_geometry() -> Tuple[Polygon, List[PieceSpec], Dict]:
     the 3.6 mm black rectangular frame rim!
     """
     figure_pieces = build_raw_pieces()
-    frame_rect = box(0.0, 0.0, FRAME_WIDTH_MM, FRAME_HEIGHT_MM)
+    # Gently rounded rectangular frame (exact 8.0 mm corner radius)
+    r = FRAME_CORNER_RADIUS_MM
+    frame_rect = box(r, r, FRAME_WIDTH_MM - r, FRAME_HEIGHT_MM - r).buffer(r, resolution=32)
 
     # Sort figure pieces back-to-front by z_order
     figure_pieces.sort(key=lambda p: p.z_order)
 
     # Build the sky-blue background raw domain:
-    # Inner rectangle inset by (OUTER_BORDER_MM - LEADING_HALF_MM) so after LEADING_HALF_MM erosion
-    # the outer black border is EXACTLY OUTER_BORDER_MM (3.6 mm) wide!
-    sky_inset = OUTER_BORDER_MM - LEADING_HALF_MM
-    inner_rect = box(sky_inset, sky_inset, FRAME_WIDTH_MM - sky_inset, FRAME_HEIGHT_MM - sky_inset)
-    # Black boss collar around the top-center 5.0 mm through-hole, bridged cleanly to top border
-    hole_boss = unary_union([
-        Point(HANG_HOLE_X_MM, HANG_HOLE_Y_MM).buffer(HANG_BOSS_RADIUS_MM - LEADING_HALF_MM, resolution=32),
-        box(HANG_HOLE_X_MM - 3.6, HANG_HOLE_Y_MM, HANG_HOLE_X_MM + 3.6, FRAME_HEIGHT_MM),
-    ])
-    # Full union of all foreground figures (including Frog's eyes & filled figure silhouette)
+    # - NO black border on the left, right, or top edges (sky extends flush to x=0, x=W, y=H)!
+    # - Wide solid black ground plinth along the bottom (y = 0 .. BOTTOM_GROUND_MM) so
+    #   Frog & Toad stand directly on it!
+    # - Clean 5.0 mm top-center through-hole bored straight through sky + black backing.
+    # Extend raw sky box slightly past open outer edges (left/right/top) BEFORE leading erosion,
+    # then clip cleanly to frame_rect so there is NO black rim on left/right/top, while
+    # keeping exact LEADING_HALF_MM + CLEARANCE_MM against Frog & Toad and the black ground line!
+    pad_open = 5.0
+    sky_domain_raw = box(-pad_open, BOTTOM_GROUND_MM + LEADING_HALF_MM,
+                         FRAME_WIDTH_MM + pad_open, FRAME_HEIGHT_MM + pad_open)
+
+    # Full union of all foreground figures
     all_figures_union = unary_union([p.raw_poly for p in figure_pieces])
     # Slightly bridge micro-gaps between fingers/toes (< 2.5 mm) so sky-blue stays clean & sturdy!
     figures_closed_gaps = all_figures_union.buffer(1.4, join_style=1).buffer(-1.4, join_style=1)
     figures_mask = unary_union([all_figures_union, figures_closed_gaps])
 
-    sky_raw_all = inner_rect.difference(figures_mask).difference(hole_boss)
+    sky_raw_all = sky_domain_raw.difference(figures_mask)
     if not sky_raw_all.is_valid:
         sky_raw_all = make_valid(sky_raw_all)
 
@@ -591,16 +623,16 @@ def compute_mosaic_geometry() -> Tuple[Polygon, List[PieceSpec], Dict]:
 
     sky_pieces: List[PieceSpec] = []
     sky_names = [
-        ("SKY_MAIN", "Sky-Blue Background (Main Wrap)"),
+        ("SKY_MAIN", "Sky-Blue Background (Full Top & Sides)"),
         ("SKY_LEGS", "Sky-Blue Inset (Between Legs)"),
-        ("SKY_CORNER", "Sky-Blue Lower Corner"),
+        ("SKY_CORNER", "Sky-Blue Inset"),
     ]
     next_num = max(p.num for p in figure_pieces) + 1
     for idx, sg in enumerate(sky_geoms):
         sid, slabel = sky_names[idx] if idx < len(sky_names) else (f"SKY_{idx+1}", f"Sky-Blue Region {idx+1}")
         sky_pieces.append(PieceSpec(
             sid, next_num + idx, slabel, "sky_blue", z_order=1 + idx,
-            relief_height_mm=2.9,  # 2.6 + 2.9 = 5.5 mm (recessed 0.5 mm below 6.0 mm black frame!)
+            relief_height_mm=3.4,  # 2.6 mm black backing + 3.4 mm sky = 6.0 mm flush outer edge!
             texture="sky_cathedral_ripple",
             raw_poly=sg,
         ))
@@ -631,7 +663,8 @@ def compute_mosaic_geometry() -> Tuple[Polygon, List[PieceSpec], Dict]:
         "frame_in": [round(FRAME_WIDTH_MM / 25.4, 2), round(FRAME_HEIGHT_MM / 25.4, 2)],
         "frame_edge_thickness_mm": FRAME_EDGE_THICKNESS_MM,
         "frame_base_thickness_mm": FRAME_BASE_THICKNESS_MM,
-        "outer_black_border_mm": OUTER_BORDER_MM,
+        "bottom_ground_mm": BOTTOM_GROUND_MM,
+        "side_top_border_mm": 0.0,
         "hang_hole_type": "through_hole",
         "hang_hole_diameter_mm": HANG_HOLE_DIAMETER_MM,
         "clearance_mm": CLEARANCE_MM,
@@ -639,6 +672,8 @@ def compute_mosaic_geometry() -> Tuple[Polygon, List[PieceSpec], Dict]:
         "pieces": [],
         "warnings": [],
     }
+
+    hang_hole_geom = Point(HANG_HOLE_X_MM, HANG_HOLE_Y_MM).buffer(HANG_HOLE_DIAMETER_MM / 2.0, resolution=32)
 
     final_pieces: List[PieceSpec] = []
     for p in all_pieces:
@@ -648,10 +683,20 @@ def compute_mosaic_geometry() -> Tuple[Polygon, List[PieceSpec], Dict]:
             smooth_r = 0.55 if p.color_key == "sky_blue" else CORNER_SMOOTH_MM
             pocket = pocket.buffer(-smooth_r, join_style=1).buffer(smooth_r, join_style=1)
             pocket = pocket.intersection(base.buffer(-LEADING_HALF_MM + 0.05, join_style=1))
+        if p.color_key == "sky_blue":
+            # Clip pocket cleanly to the outer frame rectangle (flush left, right, top!)
+            pocket = pocket.intersection(frame_rect)
         if isinstance(pocket, MultiPolygon):
             pocket = max(pocket.geoms, key=lambda g: g.area)
 
-        tile = pocket.buffer(-CLEARANCE_MM, join_style=1) if not pocket.is_empty else Polygon()
+        if p.color_key == "sky_blue":
+            # Inset ONLY internal walls & bottom ground edge by CLEARANCE_MM;
+            # keep open left, right, and top outer edges flush with frame_rect!
+            tile_unclipped = base.buffer(-(LEADING_HALF_MM + CLEARANCE_MM), join_style=1)
+            tile_unclipped = tile_unclipped.buffer(-0.55, join_style=1).buffer(0.55, join_style=1)
+            tile = tile_unclipped.intersection(frame_rect).difference(hang_hole_geom)
+        else:
+            tile = pocket.buffer(-CLEARANCE_MM, join_style=1) if not pocket.is_empty else Polygon()
         if isinstance(tile, MultiPolygon):
             tile = max(tile.geoms, key=lambda g: g.area)
 
@@ -660,6 +705,17 @@ def compute_mosaic_geometry() -> Tuple[Polygon, List[PieceSpec], Dict]:
 
         p.pocket_poly = pocket
         p.tile_poly = tile
+        # Clip every groove cleanly to the exact tile boundary so grooves connect cleanly edge-to-edge
+        if p.grooves and not tile.is_empty:
+            clipped_grooves: List[GrooveSpec] = []
+            for g in p.grooves:
+                gl = LineString(g.points_mm).intersection(tile)
+                if not gl.is_empty:
+                    segs = [gl] if gl.geom_type == "LineString" else [s for s in gl.geoms if s.geom_type == "LineString"]
+                    if segs:
+                        best = max(segs, key=lambda s: s.length)
+                        clipped_grooves.append(GrooveSpec(g.label, list(best.coords), g.width_mm, g.depth_mm))
+            p.grooves = clipped_grooves
         final_pieces.append(p)
 
         core = tile.buffer(-0.6) if not tile.is_empty else Polygon()
@@ -772,7 +828,7 @@ def render_previews(out_dir: Path, src_img_path: Path):
         ax.text(cx, cy, str(p.num), color="white", fontsize=7.5, fontweight="bold",
                 ha="center", va="center", zorder=8,
                 bbox=dict(boxstyle="circle,pad=0.18", facecolor="black", edgecolor="cyan", alpha=0.78, lw=0.6))
-    ax.set_title("Overlay Alignment Proof (Rev 3) — Yellow = Deep Carved Grooves (No Split)", fontsize=10.5, fontweight="bold")
+    ax.set_title("Overlay Alignment Proof (Rev 13) — Yellow = Deep Carved Grooves (No Split)", fontsize=10.5, fontweight="bold")
     ax.axis("off")
     plt.tight_layout()
     plt.savefig(out_dir / "overlay_proof.png", dpi=160)
@@ -787,26 +843,27 @@ def render_previews(out_dir: Path, src_img_path: Path):
     ax_main = fig.add_subplot(gs[:, 0])
     ax_main.set_facecolor("#F5F3EE")
 
-    # Drop shadow behind rectangular black frame
+    # Drop shadow behind gently rounded rectangular frame
     shadow = mpatches.FancyBboxPatch(
         (2.5, -2.5), FRAME_WIDTH_MM, FRAME_HEIGHT_MM,
-        boxstyle="round,pad=0.0,rounding_size=2.0",
+        boxstyle=f"round,pad=0.0,rounding_size={FRAME_CORNER_RADIUS_MM}",
         facecolor="#00000028", edgecolor="none", zorder=1
     )
     ax_main.add_patch(shadow)
 
-    # Flush 6.0 mm black rectangular frame
+    # Gently rounded rectangular black backing frame (wide 6 mm ground along bottom + 1.1 mm leading walls)
     frame_patch = mpatches.FancyBboxPatch(
         (0.0, 0.0), FRAME_WIDTH_MM, FRAME_HEIGHT_MM,
-        boxstyle="round,pad=0.0,rounding_size=2.0",
-        facecolor=PALETTE["black"]["hex"], edgecolor="#333336", linewidth=1.2, zorder=2
+        boxstyle=f"round,pad=0.0,rounding_size={FRAME_CORNER_RADIUS_MM}",
+        facecolor=PALETTE["black"]["hex"], edgecolor="#333336", linewidth=1.0, zorder=2
     )
     ax_main.add_patch(frame_patch)
 
     # Draw recessed pockets + colored tiles + textures + deep grooves
     groove_colors = {
-        "green": "#395218",
-        "tan":   "#6F4F1C",
+        "green":      "#395218",
+        "tan":        "#6F4F1C",
+        "gray_brown": "#494337",
     }
     for p in pieces:
         if p.pocket_poly is None or p.pocket_poly.is_empty:
@@ -868,13 +925,13 @@ def render_previews(out_dir: Path, src_img_path: Path):
         ax_main.text(lx, ly, str(p.num), fontsize=6.5, fontweight="bold",
                      color=txt_col, ha="center", va="center", alpha=0.88, zorder=9)
 
-    # Top-center THROUGH-HOLE inside the solid black collar
+    # Top-center THROUGH-HOLE directly through sky-blue piece + black backing plate
     hang_hole = mpatches.Circle((HANG_HOLE_X_MM, HANG_HOLE_Y_MM), radius=HANG_HOLE_DIAMETER_MM / 2.0,
                                 facecolor="#F5F3EE", edgecolor="#44444A", linewidth=1.1, zorder=10)
     ax_main.add_patch(hang_hole)
-    ax_main.annotate("5.0 mm through-hole\n(in black collar)",
-                     xy=(HANG_HOLE_X_MM + 3.2, HANG_HOLE_Y_MM),
-                     xytext=(HANG_HOLE_X_MM + 24.0, HANG_HOLE_Y_MM - 1.0),
+    ax_main.annotate("5.0 mm through-hole\n(sky + black backing)",
+                     xy=(HANG_HOLE_X_MM + 3.0, HANG_HOLE_Y_MM),
+                     xytext=(HANG_HOLE_X_MM + 22.0, HANG_HOLE_Y_MM - 1.0),
                      fontsize=7.6, color="#1B1B1D", fontweight="bold",
                      arrowprops=dict(arrowstyle="->", color="#1B1B1D", lw=0.9), zorder=11)
 
@@ -893,7 +950,7 @@ def render_previews(out_dir: Path, src_img_path: Path):
     ax_main.set_ylim(-22, FRAME_HEIGHT_MM + 10)
     ax_main.set_aspect("equal")
     ax_main.axis("off")
-    ax_main.set_title(f"Frog & Toad Stained-Glass Bas-Relief Mosaic — Rev 3 ({len(pieces)} Tiles + Flush 6 mm Frame)",
+    ax_main.set_title(f"Frog & Toad Stained-Glass Bas-Relief Mosaic — Rev 13 ({len(pieces)} Tiles + Rounded 8\" Frame)",
                       fontsize=10.8, fontweight="bold", pad=8, color="#1D1D1F")
 
     # Top-Right: Color Palette & Piece Key
@@ -909,15 +966,15 @@ def render_previews(out_dir: Path, src_img_path: Path):
     sky_nums = [p.num for p in pieces if p.color_key == "sky_blue"]
     sky_desc = f"{sky_nums[0]}–{sky_nums[-1]} Sky Wrap & Insets (cathedral glass)" if len(sky_nums) > 1 else f"{sky_nums[0]} Sky-Blue Wrap (cathedral glass)"
     color_groups = [
-        ("black",      "Flush 6 mm rim + 1.1 mm leading + mouths/pupils"),
+        ("black",      "Wide 6 mm ground base + 1.1 mm leading + mouths/pupils"),
         ("sky_blue",   sky_desc),
-        ("green",      "3 Continuous Body (smile groove), 4–5 Hands, 6–7 Feet"),
+        ("green",      "3 Continuous Head & Body, 4–5 Hands, 6–7 Feet"),
         ("white",      "1–2 Frog Eyes (drop around black pupils)"),
         ("ochre",      "8 Jacket Sleeve, 9 Jacket Lapel (twill)"),
         ("dark_brown", "10 Belt (or print in Jacket Brown)"),
         ("grey",       "11–12 Frog Trousers (vertical linen)"),
         ("tan",        "13 One-Piece Face (both eyes+mouth), 14–15 Hands, 16–17 Feet"),
-        ("gray_brown", "18–23 Toad Pajamas (Option B debossed)"),
+        ("gray_brown", "18–22 Toad Pajamas (Option B debossed)"),
     ]
     y_pos = 9.10
     for ckey, desc in color_groups:
@@ -937,23 +994,22 @@ def render_previews(out_dir: Path, src_img_path: Path):
     ax_det.add_patch(mpatches.FancyBboxPatch((0.05, 0.05), 9.9, 9.9, boxstyle="round,pad=0.05,rounding_size=0.3",
                                              facecolor="#FFFFFF", edgecolor="#D6D3CB", lw=1.0))
 
-    ax_det.text(0.45, 9.25, "Cross-Section: Flush 6 mm Frame, Sky & Relief", fontsize=9.5, fontweight="bold", color="#1D1D1F")
+    ax_det.text(0.45, 9.25, "Cross-Section: Flush 6 mm Edge, Sky & Bas-Relief", fontsize=9.5, fontweight="bold", color="#1D1D1F")
     z0 = 5.25
     s = 0.40
-    # 2.6 mm black floor + 6.0 mm outer edge + 6.0 mm leading wall
+    # 2.6 mm black floor + open outer sky edge (no black side rim!) + 6.0 mm leading walls
     ax_det.add_patch(mpatches.Rectangle((0.55, z0), 8.9, 2.6 * s, facecolor="#1B1B1D", edgecolor="none"))
-    ax_det.add_patch(mpatches.Rectangle((0.55, z0), 0.65, 6.0 * s, facecolor="#1B1B1D", edgecolor="none"))
     ax_det.add_patch(mpatches.Rectangle((3.55, z0), 0.42, 6.0 * s, facecolor="#1B1B1D", edgecolor="none"))
     ax_det.add_patch(mpatches.Rectangle((6.55, z0), 0.42, 6.0 * s, facecolor="#1B1B1D", edgecolor="none"))
     ax_det.add_patch(mpatches.Rectangle((8.80, z0), 0.65, 6.0 * s, facecolor="#1B1B1D", edgecolor="none"))
 
-    # Sky-Blue tile (recessed slightly at 5.5 mm total so figures pop!)
-    xs_sky = np.linspace(1.30, 3.45, 50)
-    ys_sky = z0 + 2.6 * s + (2.9 + 0.12 * np.sin(xs_sky * 9.0)) * s
-    ax_det.add_patch(mpatches.Polygon([(1.30, z0 + 2.6 * s)] + list(zip(xs_sky, ys_sky)) + [(3.45, z0 + 2.6 * s)],
+    # Sky-Blue tile flush with left/right/top outer edge (2.6 + 3.4 = 6.0 mm total!)
+    xs_sky = np.linspace(0.55, 3.45, 60)
+    ys_sky = z0 + 2.6 * s + (3.4 + 0.10 * np.sin(xs_sky * 9.0)) * s
+    ax_det.add_patch(mpatches.Polygon([(0.55, z0 + 2.6 * s)] + list(zip(xs_sky, ys_sky)) + [(3.45, z0 + 2.6 * s)],
                                       facecolor=PALETTE["sky_blue"]["hex"], edgecolor="#467B96", lw=0.7))
 
-    # Toad Face tile (domed proud to ~6.9 mm with deep carved eyelid groove!)
+    # Toad Face tile (domed proud to ~6.9 mm with deep carved contour groove!)
     xs_t1 = np.linspace(4.07, 6.45, 70)
     base_t1 = 3.7 + 0.6 * np.sin(np.pi * (xs_t1 - 4.07) / (6.45 - 4.07))
     groove_dip = -1.45 * np.exp(-((xs_t1 - 5.25) / 0.12) ** 2)
@@ -969,10 +1025,10 @@ def render_previews(out_dir: Path, src_img_path: Path):
     ax_det.add_patch(mpatches.Polygon([(7.07, z0 + 2.6 * s)] + list(zip(xs_t2, ys_t2)) + [(8.70, z0 + 2.6 * s)],
                                       facecolor=PALETTE["gray_brown"]["hex"], edgecolor="#4B4539", lw=0.7))
 
-    ax_det.text(0.88, z0 + 6.4 * s, "6 mm\nrim", ha="center", va="bottom", fontsize=6.5, color="#222")
-    ax_det.text(2.38, z0 + 6.4 * s, "Sky\n(5.5 mm)", ha="center", va="bottom", fontsize=6.5, color="#2E6784")
+    ax_det.text(2.0, z0 + 6.4 * s, "Sky flush to edge\n(6.0 mm total)", ha="center", va="bottom", fontsize=6.5, color="#2E6784")
     ax_det.text(5.25, z0 + 7.4 * s, "Deep groove\n(1 piece)", ha="center", va="bottom", fontsize=6.5, color="#6F4F1C")
     ax_det.text(7.88, z0 + 6.6 * s, "Pajama\n(0.16 gap)", ha="center", va="bottom", fontsize=6.5, color="#4B4539")
+    ax_det.text(9.12, z0 + 6.4 * s, "6 mm\nbase", ha="center", va="bottom", fontsize=6.4, color="#222")
     ax_det.text(5.0, z0 + 1.3 * s, "2.6 mm black floor", ha="center", va="center", fontsize=6.9, color="white")
 
     # Lower half: Option B Pajama Texture Zoom-In

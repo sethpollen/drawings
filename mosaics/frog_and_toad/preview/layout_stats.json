@@ -9,22 +9,56 @@
   ],
   "frame_edge_thickness_mm": 6.0,
   "frame_base_thickness_mm": 2.6,
+  "bottom_ground_mm": 24.5,
+  "side_top_border_mm": 0.0,
   "hang_hole_type": "through_hole",
   "hang_hole_diameter_mm": 5.0,
   "clearance_mm": 0.16,
   "min_leading_mm": 1.1,
   "pieces": [
     {
+      "num": 23,
+      "id": "SKY_MAIN",
+      "label": "Sky-Blue Background (Full Top & Sides)",
+      "color": "sky_blue",
+      "area_mm2": 17052.9,
+      "size_mm": [
+        172.0,
+        177.4
+      ],
+      "relief_height_mm": 3.4,
+      "texture": "sky_cathedral_ripple",
+      "interior_holes": 1,
+      "grooves": [],
+      "printable_core_ok": true
+    },
+    {
+      "num": 24,
+      "id": "SKY_LEGS",
+      "label": "Sky-Blue Inset (Between Legs)",
+      "color": "sky_blue",
+      "area_mm2": 347.9,
+      "size_mm": [
+        18.3,
+        50.5
+      ],
+      "relief_height_mm": 3.4,
+      "texture": "sky_cathedral_ripple",
+      "interior_holes": 0,
+      "grooves": [],
+      "printable_core_ok": true
+    },
+    {
       "num": 7,
       "id": "F_FOOT_L",
       "label": "Frog Left Foot",
       "color": "green",
-      "area_mm2": 280.2,
+      "area_mm2": 324.9,
       "size_mm": [
-        40.7,
+        40.1,
         20.5
       ],
-      "relief_height_mm": 3.2,
+      "relief_height_mm": 3.3,
       "texture": "sculpted_webbed_foot",
       "interior_holes": 0,
       "grooves": [],
@@ -35,19 +69,19 @@
       "id": "F_FOOT_R",
       "label": "Frog Right Foot",
       "color": "green",
-      "area_mm2": 398.4,
+      "area_mm2": 346.4,
       "size_mm": [
-        50.3,
-        19.5
+        49.8,
+        19.3
       ],
-      "relief_height_mm": 3.3,
+      "relief_height_mm": 3.4,
       "texture": "sculpted_webbed_foot",
       "interior_holes": 0,
       "grooves": [],
       "printable_core_ok": true
     },
     {
-      "num": 17,
+      "num": 16,
       "id": "T_FOOT_R",
       "label": "Toad Right Foot",
       "color": "tan",
@@ -56,14 +90,14 @@
         35.5,
         19.3
       ],
-      "relief_height_mm": 3.5,
+      "relief_height_mm": 3.6,
       "texture": "sculpted_webbed_foot",
       "interior_holes": 0,
       "grooves": [],
       "printable_core_ok": true
     },
     {
-      "num": 18,
+      "num": 17,
       "id": "T_FOOT_L",
       "label": "Toad Left Foot",
       "color": "tan",
@@ -72,7 +106,7 @@
         47.2,
         24.6
       ],
-      "relief_height_mm": 3.6,
+      "relief_height_mm": 3.7,
       "texture": "sculpted_webbed_foot",
       "interior_holes": 0,
       "grooves": [],
@@ -83,12 +117,12 @@
       "id": "F_PANTS_L",
       "label": "Frog Trousers (Left Leg)",
       "color": "grey",
-      "area_mm2": 805.7,
+      "area_mm2": 544.5,
       "size_mm": [
-        19.3,
-        70.5
+        21.2,
+        70.8
       ],
-      "relief_height_mm": 2.9,
+      "relief_height_mm": 3.1,
       "texture": "vertical_linen",
       "interior_holes": 0,
       "grooves": [],
@@ -99,12 +133,12 @@
       "id": "F_PANTS_R",
       "label": "Frog Trousers (Right Leg)",
       "color": "grey",
-      "area_mm2": 920.4,
+      "area_mm2": 1063.9,
       "size_mm": [
-        24.0,
-        71.4
+        29.5,
+        69.8
       ],
-      "relief_height_mm": 3.0,
+      "relief_height_mm": 3.2,
       "texture": "vertical_linen",
       "interior_holes": 0,
       "grooves": [],
@@ -115,12 +149,12 @@
       "id": "F_BELT",
       "label": "Frog Belt",
       "color": "dark_brown",
-      "area_mm2": 78.5,
+      "area_mm2": 77.6,
       "size_mm": [
-        25.2,
-        6.4
+        24.8,
+        6.5
       ],
-      "relief_height_mm": 3.2,
+      "relief_height_mm": 3.4,
       "texture": "smooth_leather",
       "interior_holes": 0,
       "grooves": [],
@@ -136,7 +170,7 @@
         10.1,
         23.0
       ],
-      "relief_height_mm": 3.1,
+      "relief_height_mm": 3.3,
       "texture": "diagonal_twill",
       "interior_holes": 0,
       "grooves": [],
@@ -147,12 +181,12 @@
       "id": "F_JACKET_SLEEVE",
       "label": "Frog Jacket Sleeve",
       "color": "ochre",
-      "area_mm2": 442.5,
+      "area_mm2": 442.2,
       "size_mm": [
         34.0,
         37.1
       ],
-      "relief_height_mm": 3.1,
+      "relief_height_mm": 3.3,
       "texture": "diagonal_twill",
       "interior_holes": 0,
       "grooves": [],
@@ -168,7 +202,7 @@
         24.1,
         26.5
       ],
-      "relief_height_mm": 3.4,
+      "relief_height_mm": 3.6,
       "texture": "sculpted_hand",
       "interior_holes": 0,
       "grooves": [],
@@ -179,17 +213,15 @@
       "id": "F_BODY",
       "label": "Frog Head & Body (Continuous)",
       "color": "green",
-      "area_mm2": 2028.8,
+      "area_mm2": 1988.6,
       "size_mm": [
-        58.7,
+        58.9,
         66.6
       ],
-      "relief_height_mm": 3.7,
+      "relief_height_mm": 3.8,
       "texture": "smooth_frog_skin",
       "interior_holes": 1,
-      "grooves": [
-        "Frog mouth corner crease"
-      ],
+      "grooves": [],
       "printable_core_ok": true
     },
     {
@@ -202,7 +234,7 @@
         12.7,
         10.7
       ],
-      "relief_height_mm": 4.1,
+      "relief_height_mm": 4.2,
       "texture": "domed_eye",
       "interior_holes": 0,
       "grooves": [],
@@ -218,14 +250,14 @@
         14.2,
         12.1
       ],
-      "relief_height_mm": 4.2,
+      "relief_height_mm": 4.3,
       "texture": "domed_eye",
       "interior_holes": 0,
       "grooves": [],
       "printable_core_ok": true
     },
     {
-      "num": 23,
+      "num": 21,
       "id": "T_PJ_LEG_R",
       "label": "Toad Pajama Leg (Right)",
       "color": "gray_brown",
@@ -233,38 +265,6 @@
       "size_mm": [
         21.0,
         36.2
-      ],
-      "relief_height_mm": 3.5,
-      "texture": "pajama_debossed_botanical",
-      "interior_holes": 0,
-      "grooves": [],
-      "printable_core_ok": true
-    },
-    {
-      "num": 24,
-      "id": "T_PJ_LEG_L",
-      "label": "Toad Pajama Leg (Left)",
-      "color": "gray_brown",
-      "area_mm2": 623.1,
-      "size_mm": [
-        23.8,
-        34.3
-      ],
-      "relief_height_mm": 3.6,
-      "texture": "pajama_debossed_botanical",
-      "interior_holes": 0,
-      "grooves": [],
-      "printable_core_ok": true
-    },
-    {
-      "num": 19,
-      "id": "T_PJ_SLEEVE_R",
-      "label": "Toad Pajama Right Sleeve",
-      "color": "gray_brown",
-      "area_mm2": 182.1,
-      "size_mm": [
-        10.5,
-        25.3
       ],
       "relief_height_mm": 3.6,
       "texture": "pajama_debossed_botanical",
@@ -274,13 +274,13 @@
     },
     {
       "num": 22,
-      "id": "T_PJ_TORSO",
-      "label": "Toad Pajama Torso",
+      "id": "T_PJ_LEG_L",
+      "label": "Toad Pajama Leg (Left)",
       "color": "gray_brown",
-      "area_mm2": 669.0,
+      "area_mm2": 623.1,
       "size_mm": [
-        44.1,
-        29.7
+        23.8,
+        34.3
       ],
       "relief_height_mm": 3.7,
       "texture": "pajama_debossed_botanical",
@@ -289,14 +289,14 @@
       "printable_core_ok": true
     },
     {
-      "num": 21,
-      "id": "T_PJ_COAT_BACK",
-      "label": "Toad Pajama Jacket Back",
+      "num": 18,
+      "id": "T_PJ_SLEEVE_R",
+      "label": "Toad Pajama Right Sleeve",
       "color": "gray_brown",
-      "area_mm2": 433.0,
+      "area_mm2": 227.1,
       "size_mm": [
-        17.5,
-        35.9
+        13.2,
+        26.4
       ],
       "relief_height_mm": 3.7,
       "texture": "pajama_debossed_botanical",
@@ -306,73 +306,75 @@
     },
     {
       "num": 20,
-      "id": "T_PJ_SLEEVE_L",
-      "label": "Toad Pajama Left Sleeve",
+      "id": "T_PJ_TORSO",
+      "label": "Toad Pajama Torso",
       "color": "gray_brown",
-      "area_mm2": 263.0,
+      "area_mm2": 673.3,
       "size_mm": [
-        21.7,
-        22.6
+        44.4,
+        30.0
       ],
-      "relief_height_mm": 3.9,
+      "relief_height_mm": 3.8,
       "texture": "pajama_debossed_botanical",
       "interior_holes": 0,
       "grooves": [],
       "printable_core_ok": true
     },
     {
-      "num": 15,
+      "num": 19,
+      "id": "T_PJ_SLEEVE_BACK",
+      "label": "Toad Left Sleeve & Jacket Back",
+      "color": "gray_brown",
+      "area_mm2": 709.8,
+      "size_mm": [
+        29.6,
+        41.6
+      ],
+      "relief_height_mm": 3.9,
+      "texture": "pajama_debossed_botanical",
+      "interior_holes": 0,
+      "grooves": [
+        "Toad left sleeve elbow crease"
+      ],
+      "printable_core_ok": true
+    },
+    {
+      "num": 13,
+      "id": "T_HEAD",
+      "label": "Toad Face & Chin (Continuous, Both Eyes)",
+      "color": "tan",
+      "area_mm2": 1791.9,
+      "size_mm": [
+        47.7,
+        60.3
+      ],
+      "relief_height_mm": 4.3,
+      "texture": "toad_warty_skin",
+      "interior_holes": 1,
+      "grooves": [
+        "Toad forehead/nose contour (separating right eye dome)",
+        "Toad closed left eyelid"
+      ],
+      "printable_core_ok": true
+    },
+    {
+      "num": 14,
       "id": "T_HAND_R",
       "label": "Toad Raised Hand",
       "color": "tan",
-      "area_mm2": 237.4,
+      "area_mm2": 187.6,
       "size_mm": [
-        17.8,
-        30.4
+        16.4,
+        26.1
       ],
-      "relief_height_mm": 4.0,
+      "relief_height_mm": 4.3,
       "texture": "sculpted_hand",
       "interior_holes": 0,
       "grooves": [],
       "printable_core_ok": true
     },
     {
-      "num": 14,
-      "id": "T_CHIN",
-      "label": "Toad Chin & Throat",
-      "color": "tan",
-      "area_mm2": 1261.2,
-      "size_mm": [
-        46.1,
-        41.9
-      ],
-      "relief_height_mm": 4.2,
-      "texture": "toad_warty_skin",
-      "interior_holes": 0,
-      "grooves": [],
-      "printable_core_ok": true
-    },
-    {
-      "num": 13,
-      "id": "T_HEAD_TOP",
-      "label": "Toad Upper Face (Both Eyes)",
-      "color": "tan",
-      "area_mm2": 484.3,
-      "size_mm": [
-        46.1,
-        24.2
-      ],
-      "relief_height_mm": 4.3,
-      "texture": "toad_warty_skin",
-      "interior_holes": 0,
-      "grooves": [
-        "Toad closed right eyelid",
-        "Toad closed left eyelid"
-      ],
-      "printable_core_ok": true
-    },
-    {
-      "num": 16,
+      "num": 15,
       "id": "T_HAND_L",
       "label": "Toad Belly Hand",
       "color": "tan",
@@ -381,7 +383,7 @@
         18.5,
         17.2
       ],
-      "relief_height_mm": 4.2,
+      "relief_height_mm": 4.3,
       "texture": "sculpted_hand",
       "interior_holes": 0,
       "grooves": [],
@@ -397,7 +399,7 @@
         14.0,
         21.6
       ],
-      "relief_height_mm": 4.3,
+      "relief_height_mm": 4.4,
       "texture": "sculpted_hand",
       "interior_holes": 0,
       "grooves": [],
