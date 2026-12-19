@@ -36,17 +36,17 @@ from shapely.validation import make_valid
 FRAME_HEIGHT_MM = 203.2          # 8.00 inches exact
 FRAME_WIDTH_MM = 172.0           # 6.77 inches
 FRAME_CORNER_RADIUS_MM = 8.0     # Gentle storybook-style rounded outer corners
-FRAME_EDGE_THICKNESS_MM = 6.0    # 6.0 mm total edge thickness (black ground + leading; 2.6 black + 3.4 sky at sides/top)
-FRAME_BASE_THICKNESS_MM = 2.6    # Backing floor thickness under glued tiles
+FRAME_EDGE_THICKNESS_MM = 8.0    # 8.0 mm total edge thickness (+2 mm added to back: 4.6 black + 3.4 sky = 8.0 mm)
+FRAME_BASE_THICKNESS_MM = 4.6    # Backing floor thickness under glued tiles (was 2.6 mm -> +2.0 mm on back!)
 BOTTOM_GROUND_MM = 24.5          # Wide solid black ground base (~1") that Frog & Toad stand on!
-CLEARANCE_MM = 0.16              # XY clearance per side where tiles meet black walls
+CLEARANCE_MM = 0.15              # XY clearance per side where tiles meet black walls (dialed in from fit test!)
 LEADING_HALF_MM = 0.55           # 1.10 mm minimum black leading wall between tiles
 CORNER_SMOOTH_MM = 0.35          # Small corner rounding for 0.4 mm nozzle
 
-# Top-center hanging through-hole (5.0 mm cylindrical bore through sky-blue + black backing)
+# Top-center hanging through-hole (8.0 mm cylindrical bore through background + black backing)
 HANG_HOLE_X_MM = FRAME_WIDTH_MM / 2.0
-HANG_HOLE_Y_MM = FRAME_HEIGHT_MM - 9.5   # 9.5 mm below top edge
-HANG_HOLE_DIAMETER_MM = 5.0              # 5.0 mm through-hole for wall nail
+HANG_HOLE_Y_MM = FRAME_HEIGHT_MM - 9.5   # 9.5 mm below top edge (5.5 mm solid margin above hole)
+HANG_HOLE_DIAMETER_MM = 8.0              # 8.0 mm through-hole for wall nail
 
 # Mapping from source.jpg pixel coords (x_px, y_px) -> frame coords (x_mm, y_mm)
 SRC_X_MIN, SRC_X_MAX = 66.0, 286.0
@@ -193,14 +193,14 @@ class PieceSpec:
 
 
 PALETTE = {
-    "sky_blue":   {"name": "Sky Blue PLA (Background)",    "hex": "#8AC3E0"},
+    "sky_blue":   {"name": "Cream Beige PLA (Background)", "hex": "#E7DEC9"},
     "green":      {"name": "Green PLA (Frog)",             "hex": "#6E9438"},
     "white":      {"name": "White PLA (Eyes)",             "hex": "#F4F2EA"},
     "ochre":      {"name": "Warm Brown PLA (Frog Jacket)", "hex": "#A17429"},
     "dark_brown": {"name": "Dark Brown PLA (Belt)",        "hex": "#5E4325"},
     "grey":       {"name": "Dull Grey PLA (Trousers)",     "hex": "#9B968A"},
     "tan":        {"name": "Tan Brown PLA (Toad)",         "hex": "#C89D54"},
-    "gray_brown": {"name": "Grayish-Brown PLA (Pajamas)",  "hex": "#8D8572"},
+    "gray_brown": {"name": "Cocoa Brown PLA (Pajamas)",    "hex": "#7B5B3E"},
     "black":      {"name": "Black PLA (Frame & Leading)",  "hex": "#1B1B1D"},
 }
 

@@ -1,20 +1,20 @@
 {
   "total_parts": 25,
   "all_watertight": true,
-  "total_volume_cm3": 208.51,
-  "estimated_pla_mass_g_solid": 258.6,
+  "total_volume_cm3": 282.98,
+  "estimated_pla_mass_g_solid": 350.9,
   "parts": [
     {
       "num": 0,
       "id": "BLACK_FRAME",
       "color": "black",
       "watertight": true,
-      "volume_cm3": 106.37,
-      "faces": 61628,
+      "volume_cm3": 176.87,
+      "faces": 61764,
       "size_mm": [
         172.0,
         203.2,
-        6.0
+        8.0
       ]
     },
     {
@@ -24,12 +24,12 @@
       "color": "white",
       "texture": "domed_eye",
       "watertight": true,
-      "volume_cm3": 0.22,
-      "faces": 3984,
+      "volume_cm3": 0.28,
+      "faces": 4020,
       "size_mm": [
-        12.66,
-        10.66,
-        4.24
+        12.68,
+        10.68,
+        5.7
       ]
     },
     {
@@ -39,12 +39,12 @@
       "color": "white",
       "texture": "domed_eye",
       "watertight": true,
-      "volume_cm3": 0.4,
-      "faces": 6616,
+      "volume_cm3": 0.47,
+      "faces": 6620,
       "size_mm": [
-        14.2,
-        12.08,
-        4.35
+        14.22,
+        12.1,
+        5.7
       ]
     },
     {
@@ -54,12 +54,12 @@
       "color": "green",
       "texture": "smooth_frog_skin",
       "watertight": true,
-      "volume_cm3": 7.6,
-      "faces": 73240,
+      "volume_cm3": 9.18,
+      "faces": 73352,
       "size_mm": [
-        58.86,
-        66.61,
-        4.29
+        58.88,
+        66.63,
+        6.3
       ]
     },
     {
@@ -69,12 +69,12 @@
       "color": "green",
       "texture": "sculpted_hand",
       "watertight": true,
-      "volume_cm3": 1.18,
-      "faces": 19988,
+      "volume_cm3": 1.36,
+      "faces": 20088,
       "size_mm": [
-        24.15,
-        26.47,
-        4.1
+        24.17,
+        26.49,
+        5.3
       ]
     },
     {
@@ -84,12 +84,12 @@
       "color": "green",
       "texture": "sculpted_hand",
       "watertight": true,
-      "volume_cm3": 0.68,
-      "faces": 10988,
+      "volume_cm3": 0.8,
+      "faces": 11040,
       "size_mm": [
-        13.97,
-        21.63,
-        4.38
+        13.99,
+        21.65,
+        5.6
       ]
     },
     {
@@ -99,12 +99,12 @@
       "color": "green",
       "texture": "sculpted_webbed_foot",
       "watertight": true,
-      "volume_cm3": 1.33,
-      "faces": 13656,
+      "volume_cm3": 1.5,
+      "faces": 13744,
       "size_mm": [
-        49.76,
-        19.25,
-        4.39
+        49.77,
+        19.27,
+        5.3
       ]
     },
     {
@@ -114,12 +114,12 @@
       "color": "green",
       "texture": "sculpted_webbed_foot",
       "watertight": true,
-      "volume_cm3": 1.25,
-      "faces": 12812,
+      "volume_cm3": 1.42,
+      "faces": 12876,
       "size_mm": [
-        40.09,
-        20.5,
-        4.4
+        40.11,
+        20.52,
+        5.32
       ]
     },
     {
@@ -130,10 +130,10 @@
       "texture": "diagonal_twill",
       "watertight": true,
       "volume_cm3": 1.61,
-      "faces": 16592,
+      "faces": 16648,
       "size_mm": [
-        33.96,
-        37.14,
+        33.98,
+        37.16,
         4.08
       ]
     },
@@ -145,10 +145,10 @@
       "texture": "diagonal_twill",
       "watertight": true,
       "volume_cm3": 0.53,
-      "faces": 5776,
+      "faces": 5792,
       "size_mm": [
-        10.12,
-        23.02,
+        10.14,
+        23.05,
         4.03
       ]
     },
@@ -159,11 +159,11 @@
       "color": "dark_brown",
       "texture": "smooth_leather",
       "watertight": true,
-      "volume_cm3": 0.27,
-      "faces": 5296,
+      "volume_cm3": 0.28,
+      "faces": 5320,
       "size_mm": [
-        24.76,
-        6.45,
+        24.78,
+        6.47,
         4.08
       ]
     },
@@ -174,11 +174,11 @@
       "color": "grey",
       "texture": "vertical_linen",
       "watertight": true,
-      "volume_cm3": 3.86,
-      "faces": 38784,
+      "volume_cm3": 3.87,
+      "faces": 38880,
       "size_mm": [
-        29.54,
-        69.77,
+        29.56,
+        69.79,
         4.0
       ]
     },
@@ -190,10 +190,10 @@
       "texture": "vertical_linen",
       "watertight": true,
       "volume_cm3": 1.92,
-      "faces": 20616,
+      "faces": 20708,
       "size_mm": [
-        21.18,
-        70.85,
+        21.19,
+        70.87,
         3.95
       ]
     },
@@ -204,12 +204,12 @@
       "color": "tan",
       "texture": "toad_warty_skin",
       "watertight": true,
-      "volume_cm3": 7.44,
-      "faces": 96048,
+      "volume_cm3": 8.66,
+      "faces": 96212,
       "size_mm": [
-        47.71,
-        60.3,
-        4.71
+        47.73,
+        60.32,
+        6.48
       ]
     },
     {
@@ -219,12 +219,12 @@
       "color": "tan",
       "texture": "sculpted_hand",
       "watertight": true,
-      "volume_cm3": 0.75,
-      "faces": 12352,
+      "volume_cm3": 0.89,
+      "faces": 12424,
       "size_mm": [
-        16.4,
-        26.12,
-        4.28
+        16.42,
+        26.14,
+        5.5
       ]
     },
     {
@@ -234,12 +234,12 @@
       "color": "tan",
       "texture": "sculpted_hand",
       "watertight": true,
-      "volume_cm3": 0.95,
-      "faces": 14644,
+      "volume_cm3": 1.12,
+      "faces": 14704,
       "size_mm": [
-        18.52,
-        17.15,
-        4.29
+        18.54,
+        17.17,
+        5.5
       ]
     },
     {
@@ -249,12 +249,12 @@
       "color": "tan",
       "texture": "sculpted_webbed_foot",
       "watertight": true,
-      "volume_cm3": 1.01,
-      "faces": 10676,
+      "volume_cm3": 1.14,
+      "faces": 10720,
       "size_mm": [
-        35.49,
-        19.32,
-        4.41
+        35.51,
+        19.34,
+        5.32
       ]
     },
     {
@@ -264,12 +264,12 @@
       "color": "tan",
       "texture": "sculpted_webbed_foot",
       "watertight": true,
-      "volume_cm3": 1.73,
-      "faces": 17108,
+      "volume_cm3": 1.93,
+      "faces": 17184,
       "size_mm": [
-        47.2,
-        24.58,
-        4.43
+        47.22,
+        24.6,
+        5.33
       ]
     },
     {
@@ -279,12 +279,12 @@
       "color": "gray_brown",
       "texture": "pajama_debossed_botanical",
       "watertight": true,
-      "volume_cm3": 0.8,
-      "faces": 12568,
+      "volume_cm3": 0.81,
+      "faces": 12584,
       "size_mm": [
-        13.24,
-        26.43,
-        3.96
+        13.26,
+        26.45,
+        3.97
       ]
     },
     {
@@ -294,12 +294,12 @@
       "color": "gray_brown",
       "texture": "pajama_debossed_botanical",
       "watertight": true,
-      "volume_cm3": 2.57,
-      "faces": 38540,
+      "volume_cm3": 2.6,
+      "faces": 38600,
       "size_mm": [
-        29.61,
-        41.59,
-        4.2
+        29.63,
+        41.61,
+        4.21
       ]
     },
     {
@@ -309,11 +309,11 @@
       "color": "gray_brown",
       "texture": "pajama_debossed_botanical",
       "watertight": true,
-      "volume_cm3": 2.42,
-      "faces": 36524,
+      "volume_cm3": 2.43,
+      "faces": 36620,
       "size_mm": [
-        44.38,
-        29.96,
+        44.4,
+        29.98,
         4.17
       ]
     },
@@ -324,12 +324,12 @@
       "color": "gray_brown",
       "texture": "pajama_debossed_botanical",
       "watertight": true,
-      "volume_cm3": 2.21,
-      "faces": 32332,
+      "volume_cm3": 2.22,
+      "faces": 32376,
       "size_mm": [
-        20.99,
-        36.2,
-        4.22
+        21.01,
+        36.22,
+        4.21
       ]
     },
     {
@@ -339,11 +339,11 @@
       "color": "gray_brown",
       "texture": "pajama_debossed_botanical",
       "watertight": true,
-      "volume_cm3": 2.25,
-      "faces": 33132,
+      "volume_cm3": 2.27,
+      "faces": 33188,
       "size_mm": [
-        23.77,
-        34.29,
+        23.79,
+        34.31,
         4.24
       ]
     },
@@ -354,11 +354,11 @@
       "color": "sky_blue",
       "texture": "sky_cathedral_ripple",
       "watertight": true,
-      "volume_cm3": 57.98,
-      "faces": 15664,
+      "volume_cm3": 57.63,
+      "faces": 15868,
       "size_mm": [
         172.0,
-        177.44,
+        177.45,
         3.4
       ]
     },
@@ -369,11 +369,11 @@
       "color": "sky_blue",
       "texture": "sky_cathedral_ripple",
       "watertight": true,
-      "volume_cm3": 1.18,
-      "faces": 2068,
+      "volume_cm3": 1.19,
+      "faces": 2064,
       "size_mm": [
-        18.35,
-        50.55,
+        18.37,
+        50.57,
         3.4
       ]
     }

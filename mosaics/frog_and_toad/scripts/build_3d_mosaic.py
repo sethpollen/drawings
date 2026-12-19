@@ -33,6 +33,9 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 from scipy.spatial import Delaunay, cKDTree
+from scipy.sparse import lil_matrix, csr_matrix
+from scipy.sparse.linalg import spsolve
+from scipy.interpolate import RegularGridInterpolator
 from shapely.geometry import Polygon, MultiPolygon, Point, LineString
 from shapely.ops import unary_union
 from shapely import contains_xy
@@ -102,71 +105,296 @@ def build_frame_and_sky_openscad(
     scad_dir.mkdir(parents=True, exist_ok=True)
     indiv_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Black backing frame:
-    #    - Base plate: Z = 0 .. 2.60 mm (full rounded frame minus 5.0 mm through-hole)
-    #    - Black interface fences between colored pieces: Z = 2.60 .. 4.50 mm (1.90 mm tall,
-    #      so all colored pieces stand cleanly 1.3–2.4 mm PROUD above the black interface lines!)
-    #    - Solid bottom black ground base (y <= BOTTOM_GROUND_MM): Z = 2.60 .. 6.00 mm (matches
-    #      6.0 mm outer edge thickness and sky-blue top/sides!)
-    FENCE_HEIGHT_MM = 4.50
-    pockets_union = unary_union([p.pocket_poly for p in pieces if p.pocket_poly and not p.pocket_poly.is_empty])
-    walls_2d = frame_rect.difference(pockets_union)
-    hang_hole = Point(ml.HANG_HOLE_X_MM, ml.HANG_HOLE_Y_MM).buffer(ml.HANG_HOLE_DIAMETER_MM / 2.0, resolution=48)
-    base_2d = frame_rect.difference(hang_hole)
-    walls_2d = walls_2d.difference(hang_hole)
+    # 1. Black backing frame (+2.0 mm on back; fences raised +0.4 mm to 2.30 mm above floor = 6.90 mm!):
+    #    - Full-depth beige side-wrap rabbet: above y = SKY_MAIN pocket min_y (25.60 mm), the black backing
+    #      steps inward by WRAP_WALL_MM + CLEARANCE_MM (2.40 + 0.15 = 2.55 mm) along the left, top, and right
+    #      outer edges so the Cream Beige background wraps cleanly all the way down to Z = 0.00 mm (8.0 mm thick)
+    #      with ZERO black visible from the sides or top!
+    FENCE_HEIGHT_MM = ml.FRAME_BASE_THICKNESS_MM + 2.30   # 6.90 mm
+    WRAP_WALL_MM = 2.40
+    WRAP_INSET_MM = WRAP_WALL_MM + ml.CLEARANCE_MM        # 2.55 mm
+    p_sky_main = [p for p in pieces if p.piece_id == "SKY_MAIN"][0]
+    sky_pocket_min_y = p_sky_main.pocket_poly.bounds[1]   # 25.60 mm
 
     from shapely.geometry import box as sbox
+    from shapely import affinity as shp_aff
+
+    wrap_rabbet_2d = (
+        frame_rect.difference(frame_rect.buffer(-WRAP_INSET_MM, resolution=32))
+        .intersection(sbox(0.0, sky_pocket_min_y, ml.FRAME_WIDTH_MM, ml.FRAME_HEIGHT_MM))
+    )
+    frame_base_outline_2d = frame_rect.difference(wrap_rabbet_2d)
+
+    pockets_union = unary_union([p.pocket_poly for p in pieces if p.pocket_poly and not p.pocket_poly.is_empty])
+    walls_2d = frame_base_outline_2d.difference(pockets_union)
+    hang_hole = Point(ml.HANG_HOLE_X_MM, ml.HANG_HOLE_Y_MM).buffer(ml.HANG_HOLE_DIAMETER_MM / 2.0, resolution=48)
+    base_2d = frame_base_outline_2d.difference(hang_hole)
+    walls_2d = walls_2d.difference(hang_hole)
+
     ground_zone = sbox(0.0, 0.0, ml.FRAME_WIDTH_MM, ml.BOTTOM_GROUND_MM)
     ground_walls_2d = walls_2d.intersection(ground_zone)
 
+    # Foreshortened 45-deg interlocking herringbone paved brick walkway (scale_y = 0.52 -> ~31-deg viewing angle!)
+    # Project zero-gap ground-plane cells FIRST, then inset by 0.38 mm in screen space for exact uniform 0.76 mm mortar!
+    GROUND_GROOVE_DEPTH_MM = 0.60
+    walkway_zone = (
+        frame_rect.buffer(-2.2)
+        .intersection(sbox(0.0, 0.0, ml.FRAME_WIDTH_MM, ml.BOTTOM_GROUND_MM - 1.2))
+        .difference(pockets_union.buffer(1.15))
+    )
+    paver_field = walkway_zone.buffer(-0.65)
+    wb = walkway_zone.bounds
+    s_hb, scale_y_hb = 6.2, 0.52
+    hb_clipped = []
+    for p_idx in range(-30, 50):
+        for q_idx in range(-30, 50):
+            x0, y0 = p_idx + 2 * q_idx, p_idx - 2 * q_idx
+            for cell in (
+                sbox(x0 * s_hb, y0 * s_hb, (x0 + 2) * s_hb, (y0 + 1) * s_hb),
+                sbox(x0 * s_hb, (y0 + 1) * s_hb, (x0 + 1) * s_hb, (y0 + 3) * s_hb),
+            ):
+                c_rot = shp_aff.rotate(cell, 45.0, origin=(0, 0))
+                proj = Polygon([(86.0 + cx, 2.0 + cy * scale_y_hb) for cx, cy in c_rot.exterior.coords])
+                if proj.bounds[2] < wb[0] - 2 or proj.bounds[0] > wb[2] + 2 or proj.bounds[3] < wb[1] - 2 or proj.bounds[1] > wb[3] + 2:
+                    continue
+                brick = proj.buffer(-0.38, join_style=2)
+                if brick.is_empty:
+                    continue
+                brick = brick.buffer(-0.32).buffer(0.32, resolution=1)
+                if brick.is_empty:
+                    continue
+                cb = brick.intersection(paver_field)
+                if not cb.is_empty:
+                    cb = cb.buffer(-0.20).buffer(0.20, resolution=1).simplify(0.05, preserve_topology=True)
+                    if not cb.is_empty and cb.area >= 2.0:
+                        hb_clipped.append(cb)
+    walkway_bricks_2d = unary_union(hb_clipped)
+    ground_rim_2d = ground_walls_2d.difference(walkway_zone).simplify(0.04, preserve_topology=True)
+    ground_top_textured_2d = unary_union([ground_rim_2d, walkway_bricks_2d])
+
+    # 1.2 mm x 45 deg front-facing outer perimeter chamfer helper (fast: ONLY covers the top 1.2 mm chamfer band!)
+    OUTER_CHAMFER_MM = 1.20
+    frame_rect_chamfer_top = frame_rect.buffer(-OUTER_CHAMFER_MM, resolution=32)
+
+    def chamfer_band_scad(z_start: float, chamfer: float = OUTER_CHAMFER_MM, indent: str = "  ") -> str:
+        eps = 0.02
+        return (
+            f"{indent}hull() {{\n"
+            f"{indent}  translate([0, 0, {z_start - 0.05:.3f}])\n"
+            f"{indent}    linear_extrude(height={eps:.3f}) {{\n"
+            + _geom_to_scad_2d(frame_rect, indent + "      ")
+            + f"{indent}    }}\n"
+            f"{indent}  translate([0, 0, {z_start + chamfer - eps:.3f}])\n"
+            f"{indent}    linear_extrude(height={eps:.3f}) {{\n"
+            + _geom_to_scad_2d(frame_rect_chamfer_top, indent + "      ")
+            + f"{indent}    }}\n"
+            f"{indent}}}\n"
+        )
+
+    # 0.40 mm thick x 8.0 mm outward x 8.0 mm wide independent corner adhesion tags
+    # (2 independent non-intersecting tags per corner — one on each flat edge flanking the corner!)
+    TAG_THICK_MM = 0.40
+    TAG_OUT_MM = 8.00
+    TAG_WIDTH_MM = 8.00
+
+    # 1. Black Backing Frame (8 independent corner tags unioned in 2D at Z = 0..0.40 mm;
+    #    top 4 tags shifted inward by WRAP_INSET_MM = 2.55 mm to connect cleanly to the recessed rabbet edge!)
+    bot_tag_y = (ml.FRAME_CORNER_RADIUS_MM + 1.5, ml.FRAME_CORNER_RADIUS_MM + 1.5 + TAG_WIDTH_MM)
+    top_tag_y = (ml.FRAME_HEIGHT_MM - ml.FRAME_CORNER_RADIUS_MM - 1.5 - TAG_WIDTH_MM, ml.FRAME_HEIGHT_MM - ml.FRAME_CORNER_RADIUS_MM - 1.5)
+    frame_tag_xs = [
+        (ml.FRAME_CORNER_RADIUS_MM + 1.5, ml.FRAME_CORNER_RADIUS_MM + 1.5 + TAG_WIDTH_MM),
+        (ml.FRAME_WIDTH_MM - ml.FRAME_CORNER_RADIUS_MM - 1.5 - TAG_WIDTH_MM, ml.FRAME_WIDTH_MM - ml.FRAME_CORNER_RADIUS_MM - 1.5),
+    ]
+    frame_tags_2d = unary_union([
+        # Bottom-left & bottom-right vertical tags (full width x = 0 / 172)
+        sbox(-TAG_OUT_MM, bot_tag_y[0], 1.5, bot_tag_y[1]),
+        sbox(ml.FRAME_WIDTH_MM - 1.5, bot_tag_y[0], ml.FRAME_WIDTH_MM + TAG_OUT_MM, bot_tag_y[1]),
+        # Top-left & top-right vertical tags (recessed width x = 2.55 / 169.45)
+        sbox(WRAP_INSET_MM - TAG_OUT_MM, top_tag_y[0], WRAP_INSET_MM + 1.5, top_tag_y[1]),
+        sbox(ml.FRAME_WIDTH_MM - WRAP_INSET_MM - 1.5, top_tag_y[0], ml.FRAME_WIDTH_MM - WRAP_INSET_MM + TAG_OUT_MM, top_tag_y[1]),
+        # Bottom horizontal tags (y = 0)
+        *[sbox(x0, -TAG_OUT_MM, x1, 1.5) for x0, x1 in frame_tag_xs],
+        # Top horizontal tags (recessed top y = 200.65)
+        *[sbox(x0, ml.FRAME_HEIGHT_MM - WRAP_INSET_MM - 1.5, x1, ml.FRAME_HEIGHT_MM - WRAP_INSET_MM + TAG_OUT_MM) for x0, x1 in frame_tag_xs],
+    ])
+    base_2d_tagged = unary_union([base_2d, frame_tags_2d])
+
+    def build_frame_scad_str(include_tags: bool) -> str:
+        z_ch = ml.FRAME_EDGE_THICKNESS_MM - OUTER_CHAMFER_MM  # 6.80 mm
+        parts = [
+            "union() {\n",
+        ]
+        if include_tags:
+            parts.append(
+                f"  // Exact 0.40 mm bottom layer including 8 independent corner adhesion tags (8 mm wide x 8 mm outward)\n"
+                f"  linear_extrude(height={TAG_THICK_MM:.3f}) {{\n"
+                + _geom_to_scad_2d(base_2d_tagged, "    ")
+                + "  }\n"
+                f"  // Remaining backing floor up to 4.60 mm (0.05 mm internal overlap)\n"
+                f"  translate([0, 0, {TAG_THICK_MM - 0.05:.3f}])\n"
+                f"    linear_extrude(height={ml.FRAME_BASE_THICKNESS_MM - TAG_THICK_MM + 0.05:.3f}) {{\n"
+                + _geom_to_scad_2d(base_2d, "      ")
+                + "    }\n"
+            )
+        else:
+            parts.append(
+                f"  // 4.60 mm solid backing floor\n"
+                f"  linear_extrude(height={ml.FRAME_BASE_THICKNESS_MM:.3f}) {{\n"
+                + _geom_to_scad_2d(base_2d, "    ")
+                + "  }\n"
+            )
+        parts.append(
+            f"  // 6.90 mm black interface fences between all colored pieces\n"
+            f"  translate([0, 0, {ml.FRAME_BASE_THICKNESS_MM - 0.05:.3f}])\n"
+            f"    linear_extrude(height={FENCE_HEIGHT_MM - ml.FRAME_BASE_THICKNESS_MM + 0.05:.3f}) {{\n"
+            + _geom_to_scad_2d(walls_2d, "      ")
+            + "    }\n"
+            f"  // 8.00 mm solid bottom ground base with exact 1.2 mm x 45 deg front outer chamfer (Z = 6.8..8.0 mm)\n"
+            f"  intersection() {{\n"
+            f"    union() {{\n"
+            f"      translate([0, 0, {z_ch - 0.05:.3f}])\n"
+            f"        linear_extrude(height={OUTER_CHAMFER_MM - GROUND_GROOVE_DEPTH_MM + 0.05:.3f}) {{\n"
+            + _geom_to_scad_2d(ground_walls_2d, "          ")
+            + "        }\n"
+            f"      translate([0, 0, {ml.FRAME_EDGE_THICKNESS_MM - GROUND_GROOVE_DEPTH_MM - 0.04:.3f}])\n"
+            f"        linear_extrude(height={GROUND_GROOVE_DEPTH_MM + 0.04:.3f}) {{\n"
+            + _geom_to_scad_2d(ground_rim_2d, "          ")
+            + "        }\n"
+            f"    }}\n"
+            + chamfer_band_scad(z_ch, OUTER_CHAMFER_MM, "    ")
+            + "  }\n"
+            f"  // 0.60 mm raised 45-deg interlocking herringbone bricks inside curb (strictly clear of chamfer!)\n"
+            f"  translate([0, 0, {ml.FRAME_EDGE_THICKNESS_MM - GROUND_GROOVE_DEPTH_MM - 0.05:.3f}])\n"
+            f"    linear_extrude(height={GROUND_GROOVE_DEPTH_MM + 0.05:.3f}) {{\n"
+            + _geom_to_scad_2d(walkway_bricks_2d, "      ")
+            + "    }\n"
+            "}\n"
+        )
+        return "".join(parts)
+
+    frame_clean_scad = scad_dir / "00_black_frame_clean.scad"
+    frame_clean_stl = scad_dir / "00_black_frame_clean.stl"
+    frame_clean_scad.write_text(build_frame_scad_str(include_tags=False))
+    frame_mesh = compile_openscad(frame_clean_scad, frame_clean_stl)
+
     frame_scad = scad_dir / "00_black_frame.scad"
     frame_stl = indiv_dir / "00_black_frame.stl"
-    scad_code = [
-        "// Frog & Toad 8-inch Stained-Glass Mosaic — Black Backing Frame\n",
-        "// 2.6 mm glue floor, 4.5 mm black interface fences (tiles stand 1.3-2.4 mm proud!), 6.0 mm bottom ground\n",
-        "union() {\n",
-        f"  // 2.6 mm solid backing floor\n",
-        f"  linear_extrude(height={ml.FRAME_BASE_THICKNESS_MM:.3f}) {{\n",
-        _geom_to_scad_2d(base_2d, "    "),
-        "  }\n",
-        f"  // 4.50 mm black interface fences between all colored pieces (overlaps floor by 0.05 mm)\n",
-        f"  translate([0, 0, {ml.FRAME_BASE_THICKNESS_MM - 0.05:.3f}])\n",
-        f"    linear_extrude(height={FENCE_HEIGHT_MM - ml.FRAME_BASE_THICKNESS_MM + 0.05:.3f}) {{\n",
-        _geom_to_scad_2d(walls_2d, "      "),
-        "    }\n",
-        f"  // 6.00 mm solid bottom ground base (flush 6.0 mm outer edge)\n",
-        f"  translate([0, 0, {FENCE_HEIGHT_MM - 0.05:.3f}])\n",
-        f"    linear_extrude(height={ml.FRAME_EDGE_THICKNESS_MM - FENCE_HEIGHT_MM + 0.05:.3f}) {{\n",
-        _geom_to_scad_2d(ground_walls_2d, "      "),
-        "    }\n",
-        "}\n",
-    ]
-    frame_scad.write_text("".join(scad_code))
-    frame_mesh = compile_openscad(frame_scad, frame_stl)
-    print(f"  [OpenSCAD] 00_black_frame.stl: watertight={frame_mesh.is_watertight}, "
-          f"vol={frame_mesh.volume/1000:.2f} cm3, bbox_z={[round(v,2) for v in frame_mesh.bounds[:,2]]}")
+    frame_scad.write_text(
+        "// Frog & Toad 8-inch Black Backing Frame with 0.4 mm x 8 mm corner adhesion tags\n"
+        + build_frame_scad_str(include_tags=True)
+    )
+    frame_print_mesh = compile_openscad(frame_scad, frame_stl)
+    print(f"  [OpenSCAD] 00_black_frame.stl (with corner tags): watertight={frame_print_mesh.is_watertight}, "
+          f"size={[round(float(v),1) for v in frame_print_mesh.extents]} mm, vol={frame_print_mesh.volume/1000:.2f} cm3")
 
-    # 2. Dead-flat Sky-Blue tiles (3.40 mm thick, zero surface texture -> for built-in build-plate texture!)
+    # 2. Dead-flat Sky-Blue tiles (3.40 mm thick, 1.2 mm front chamfer + 4 corner adhesion tags for face-down print!)
     sky_meshes: Dict[str, trimesh.Trimesh] = {}
+    sky_print_meshes: Dict[str, trimesh.Trimesh] = {}
     for p in pieces:
         if p.color_key != "sky_blue":
             continue
         fname = f"{p.num:02d}_{p.piece_id.lower()}"
         scad_path = scad_dir / f"{fname}.scad"
         stl_path = indiv_dir / f"{fname}.stl"
-        sky_code = [
-            f"// {p.label} — Dead-flat 3.40 mm tile (print face-down on textured build plate)\n",
-            f"linear_extrude(height={p.relief_height_mm:.3f}) {{\n",
-            _geom_to_scad_2d(p.tile_poly, "  "),
-            "}\n",
-        ]
-        scad_path.write_text("".join(sky_code))
-        mesh = compile_openscad(scad_path, stl_path)
-        sky_meshes[p.piece_id] = mesh
-        print(f"  [OpenSCAD] {fname}.stl: watertight={mesh.is_watertight}, "
-              f"vol={mesh.volume/1000:.2f} cm3, z={[round(v,2) for v in mesh.bounds[:,2]]}")
+        if p.piece_id == "SKY_MAIN":
+            z_ch = p.relief_height_mm - OUTER_CHAMFER_MM  # 2.20 mm
+            # Full-depth 2.40 mm side-wrap skirt descending from z = 0 down to z = -4.60 mm (flush with back wall!)
+            sky_skirt_2d = p.tile_poly.difference(frame_rect.buffer(-WRAP_WALL_MM, resolution=32))
+            sky_base_str = (
+                f"  // Full-depth 2.40 mm wrap-around skirt along left, top & right sides (z = -4.60 .. +0.05 mm)\n"
+                f"  translate([0, 0, {-ml.FRAME_BASE_THICKNESS_MM:.3f}])\n"
+                f"    linear_extrude(height={ml.FRAME_BASE_THICKNESS_MM + 0.05:.3f}) {{\n"
+                + _geom_to_scad_2d(sky_skirt_2d, "      ")
+                + "    }\n"
+                f"  linear_extrude(height={z_ch + 0.05:.3f}) {{\n"
+                + _geom_to_scad_2d(p.tile_poly, "    ")
+                + "  }\n"
+                f"  intersection() {{\n"
+                f"    translate([0, 0, {z_ch - 0.05:.3f}])\n"
+                f"      linear_extrude(height={OUTER_CHAMFER_MM + 0.05:.3f}) {{\n"
+                + _geom_to_scad_2d(p.tile_poly, "        ")
+                + "      }\n"
+                + chamfer_band_scad(z_ch, OUTER_CHAMFER_MM, "    ")
+                + "  }\n"
+            )
+            clean_scad = scad_dir / f"{fname}_clean.scad"
+            clean_stl = scad_dir / f"{fname}_clean.stl"
+            clean_scad.write_text("union() {\n" + sky_base_str + "}\n")
+            mesh = compile_openscad(clean_scad, clean_stl)
+            sky_meshes[p.piece_id] = mesh
 
-    return frame_mesh, sky_meshes
+            # 8 independent corner tags (2 per corner, 8.0 mm wide x 8.0 mm outward x 0.40 mm thick)
+            # Placed on front face (z = 3.00 .. 3.40 mm) -> sit DEAD FLAT at Z = 0.00 .. 0.40 mm when flipped face-down!
+            sky_min_y = p.tile_poly.bounds[1]
+            sky_tag_ys = [
+                (sky_min_y + 2.25, sky_min_y + 2.25 + TAG_WIDTH_MM),
+                (ml.FRAME_HEIGHT_MM - ml.FRAME_CORNER_RADIUS_MM - 1.5 - TAG_WIDTH_MM, ml.FRAME_HEIGHT_MM - ml.FRAME_CORNER_RADIUS_MM - 1.5),
+            ]
+            sky_top_xs = [
+                (ml.FRAME_CORNER_RADIUS_MM + 1.5, ml.FRAME_CORNER_RADIUS_MM + 1.5 + TAG_WIDTH_MM),
+                (ml.FRAME_WIDTH_MM - ml.FRAME_CORNER_RADIUS_MM - 1.5 - TAG_WIDTH_MM, ml.FRAME_WIDTH_MM - ml.FRAME_CORNER_RADIUS_MM - 1.5),
+            ]
+            # Bottom corners of SKY_MAIN are 90-deg straight corners at y = 25.75 (x=0..44.0 and x=150.5..172.0):
+            # Start 3.5 mm in from outer edge so they stay cleanly separate from the vertical tags (overlap ends at 2.6 mm)!
+            sky_bot_xs = [
+                (3.5, 3.5 + TAG_WIDTH_MM),
+                (ml.FRAME_WIDTH_MM - 3.5 - TAG_WIDTH_MM, ml.FRAME_WIDTH_MM - 3.5),
+            ]
+            tag_lines = []
+            z_front_tag = p.relief_height_mm - TAG_THICK_MM
+            ch_in = OUTER_CHAMFER_MM + 1.4  # 2.60 mm inward to fuse solidly behind the 1.2 mm front chamfer
+            # Left & right vertical tags (4 tags)
+            for y0, y1 in sky_tag_ys:
+                tag_lines.append(
+                    f"  translate([{-TAG_OUT_MM:.3f}, {y0:.3f}, {z_front_tag:.3f}]) "
+                    f"cube([{TAG_OUT_MM + ch_in:.3f}, {y1 - y0:.3f}, {TAG_THICK_MM:.3f}]);\n"
+                )
+                tag_lines.append(
+                    f"  translate([{ml.FRAME_WIDTH_MM - ch_in:.3f}, {y0:.3f}, {z_front_tag:.3f}]) "
+                    f"cube([{TAG_OUT_MM + ch_in:.3f}, {y1 - y0:.3f}, {TAG_THICK_MM:.3f}]);\n"
+                )
+            # Top horizontal tags (2 tags, chamfered top edge -> fuse 2.6 mm inward)
+            for x0, x1 in sky_top_xs:
+                tag_lines.append(
+                    f"  translate([{x0:.3f}, {ml.FRAME_HEIGHT_MM - ch_in:.3f}, {z_front_tag:.3f}]) "
+                    f"cube([{x1 - x0:.3f}, {TAG_OUT_MM + ch_in:.3f}, {TAG_THICK_MM:.3f}]);\n"
+                )
+            # Bottom horizontal tags (2 tags, unchamfered pocket edge -> fuse 1.4 mm inward)
+            for x0, x1 in sky_bot_xs:
+                tag_lines.append(
+                    f"  translate([{x0:.3f}, {sky_min_y - TAG_OUT_MM:.3f}, {z_front_tag:.3f}]) "
+                    f"cube([{x1 - x0:.3f}, {TAG_OUT_MM + 1.4:.3f}, {TAG_THICK_MM:.3f}]);\n"
+                )
+            scad_path.write_text(
+                f"// {p.label} — 3.40 mm tile with 1.2 mm front chamfer + 8 independent 0.4 x 8 x 8 mm corner tags\n"
+                "union() {\n" + sky_base_str + "".join(tag_lines) + "}\n"
+            )
+            mesh_tagged = compile_openscad(scad_path, stl_path)
+            # Flip individual 23_sky_main.stl face-down onto Z=0 so both individual & plate are print-ready!
+            rot_x = trimesh.transformations.rotation_matrix(math.pi, [1, 0, 0])
+            mesh_tagged_fd = mesh_tagged.copy()
+            mesh_tagged_fd.apply_transform(rot_x)
+            mb = mesh_tagged_fd.bounds
+            mesh_tagged_fd.apply_translation([-mb[0, 0], -mb[0, 1], -mb[0, 2]])
+            mesh_tagged_fd.export(str(stl_path))
+            sky_print_meshes[p.piece_id] = mesh_tagged
+            print(f"  [OpenSCAD] {fname}.stl (with 8 corner tags, face-down): watertight={mesh_tagged_fd.is_watertight}, "
+                  f"size={[round(float(v),1) for v in mesh_tagged_fd.extents]} mm, vol={mesh_tagged_fd.volume/1000:.2f} cm3")
+        else:
+            sky_code = [
+                f"// {p.label} — Dead-flat 3.40 mm tile (print face-down on textured build plate)\n",
+                f"linear_extrude(height={p.relief_height_mm:.3f}) {{\n",
+                _geom_to_scad_2d(p.tile_poly, "  "),
+                "}\n",
+            ]
+            scad_path.write_text("".join(sky_code))
+            mesh = compile_openscad(scad_path, stl_path)
+            sky_meshes[p.piece_id] = mesh
+            sky_print_meshes[p.piece_id] = mesh
+            print(f"  [OpenSCAD] {fname}.stl: watertight={mesh.is_watertight}, "
+                  f"vol={mesh.volume/1000:.2f} cm3, z={[round(v,2) for v in mesh.bounds[:,2]]}")
+
+    return frame_mesh, frame_print_mesh, sky_meshes, sky_print_meshes
 
 
 # ---------------------------------------------------------------------------
@@ -227,66 +455,108 @@ def _smoothstep(edge0: float, edge1: float, x: np.ndarray) -> np.ndarray:
     return t * t * (3.0 - 2.0 * t)
 
 
+def _poisson_pillow(xy: np.ndarray, poly: Polygon, grid_step: float = 0.45, gamma: float = 0.68) -> np.ndarray:
+    """
+    Solve the exact 2D Poisson equation (-Laplacian u = 1 inside poly, u = 0 on boundary)
+    via sparse direct solve to get a C-infinity smooth, zero-crease organic pillow dome
+    normalized to [0, 1] — completely eliminating medial-axis roof ridges!
+    """
+    minx, miny, maxx, maxy = poly.bounds
+    pad = 2.0 * grid_step
+    xs = np.arange(minx - pad, maxx + pad + 1e-6, grid_step)
+    ys = np.arange(miny - pad, maxy + pad + 1e-6, grid_step)
+    nx, ny = len(xs), len(ys)
+    gx, gy = np.meshgrid(xs, ys, indexing="ij")
+    inside = contains_xy(poly, gx.ravel(), gy.ravel()).reshape(nx, ny)
+    # Ensure outer border of grid is always outside (Dirichlet 0)
+    inside[0, :] = False; inside[-1, :] = False
+    inside[:, 0] = False; inside[:, -1] = False
+
+    idx_map = -np.ones((nx, ny), dtype=np.int32)
+    pts_ij = np.argwhere(inside)
+    m = len(pts_ij)
+    if m < 4:
+        return np.zeros(len(xy), dtype=float)
+    idx_map[inside] = np.arange(m, dtype=np.int32)
+
+    # Assemble 5-point discrete Laplacian matrix A (m x m) using vectorized COO arrays
+    rows = [np.arange(m, dtype=np.int32)]
+    cols = [np.arange(m, dtype=np.int32)]
+    vals = [np.full(m, 4.0, dtype=float)]
+    ii, jj = pts_ij[:, 0], pts_ij[:, 1]
+    for di, dj in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        nb = idx_map[ii + di, jj + dj]
+        valid = nb >= 0
+        rows.append(np.arange(m, dtype=np.int32)[valid])
+        cols.append(nb[valid])
+        vals.append(np.full(int(np.sum(valid)), -1.0, dtype=float))
+
+    from scipy.sparse import coo_matrix
+    A = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m, m)).tocsc()
+    u_vec = spsolve(A, np.ones(m, dtype=float))
+    u_grid = np.zeros((nx, ny), dtype=float)
+    u_grid[inside] = np.maximum(u_vec, 0.0)
+    umax = float(np.max(u_grid))
+    if umax > 1e-9:
+        u_grid /= umax
+    # Soft gamma shaping (<1 gives fuller rounded shoulders like blown glass, 0 at boundary!)
+    u_grid = np.power(np.clip(u_grid, 0.0, 1.0), gamma)
+
+    interp = RegularGridInterpolator((xs, ys), u_grid, method="linear", bounds_error=False, fill_value=0.0)
+    return np.clip(interp(xy), 0.0, 1.0)
+
+
 def evaluate_tile_heightfield(p: ml.PieceSpec, xy: np.ndarray) -> np.ndarray:
     """
     Evaluate the sculpted bas-relief + custom FDM texture height z_top(x, y) in mm
-    above the 2.6 mm black backing floor for a single Frog & Toad tile.
-
-    All tiles start at a clean edge shoulder (~0.65-0.80 mm below peak, never below 2.2 mm)
-    so the tile drops deeply into its 3.4 mm pocket while its domed bas-relief rises
-    smoothly proud of the 6.0 mm black leading walls!
+    above the backing glue floor for a single Frog & Toad tile.
+    Uses C-infinity smooth Poisson soap-bubble cushions for organic skin/hands/eyes/feet
+    so there are ZERO medial-axis crease ridges!
     """
     poly = p.tile_poly
     x = xy[:, 0]
     y = xy[:, 1]
     minx, miny, maxx, maxy = poly.bounds
-    cx = 0.5 * (minx + maxx)
-    cy = 0.5 * (miny + maxy)
-    w = max(maxx - minx, 1.0)
-    h = max(maxy - miny, 1.0)
 
-    # Distance from tile boundary (0 at rim, increasing inward)
+    # Distance from tile boundary (used for edge masking of micro-textures)
     d_edge = _compute_boundary_distance(xy, poly)
-    d_max = max(float(np.max(d_edge)), 1.0)
 
-    # Base sculpted dome profile: every piece starts cleanly proud (+1.2 to +1.8 mm above the 4.5 mm black fences!)
-    # and domes smoothly upward into sculpted bas-relief!
-    # Floor is 2.6 mm, fence top is 4.5 mm -> tile thickness 3.2..4.6 mm = 5.8..7.2 mm total height!
+    # Base sculpted dome profile: every piece starts cleanly proud (+1.2 to +1.8 mm above the 6.5 mm black fences!)
+    # Frog & Toad skin pieces rise ~3.0 mm above their outer edges via C-infinity smooth Poisson cushions!
     peak = max(p.relief_height_mm, 3.6)
     tex = p.texture
 
     if tex == "domed_eye":
-        # Bulging glassy Frog eyeball dome!
-        edge_base = max(peak - 0.90, 3.30)
-        dome_norm = np.clip(d_edge / max(d_max, 2.5), 0.0, 1.0)
-        z = edge_base + 0.95 * np.sqrt(np.clip(2.0 * dome_norm - dome_norm ** 2, 0.0, 1.0))
+        # Silky smooth plump Frog eyeball dome (+2.3 mm rise)
+        pillow = _poisson_pillow(xy, poly, grid_step=0.25, gamma=0.58)
+        z = 3.40 + 2.30 * pillow
 
     elif tex == "smooth_frog_skin":
-        # Frog's continuous head & body: silky-smooth organic bas-relief!
-        edge_base = max(peak - 0.65, 3.25)
-        dome = 0.75 * np.tanh(d_edge / 5.5) ** 0.75
-        z = edge_base + dome
+        # Frog's continuous head & body: buttery-smooth ~3.0 mm Poisson cushion (ZERO medial-axis creases!)
+        pillow = _poisson_pillow(xy, poly, grid_step=0.45, gamma=0.65)
+        edge_base = 3.25
+        z = edge_base + 2.55 * pillow
+        # Soft anatomical fullness on Frog's rounded snout & chest (multiplied by smooth pillow so edge stays 0)
         snout_xy = ml.px_to_mm([(165, 150)])[0]
-        belly_xy = ml.px_to_mm([(167, 202)])[0]
-        r_snout = np.hypot((x - snout_xy[0]) / 12.0, (y - snout_xy[1]) / 7.5)
-        r_belly = np.hypot((x - belly_xy[0]) / 15.0, (y - belly_xy[1]) / 20.0)
-        z += 0.35 * np.exp(-r_snout ** 2) * _smoothstep(0.0, 2.5, d_edge)
-        z += 0.30 * np.exp(-r_belly ** 2) * _smoothstep(0.0, 3.0, d_edge)
+        belly_xy = ml.px_to_mm([(167, 200)])[0]
+        r_snout = np.hypot((x - snout_xy[0]) / 14.0, (y - snout_xy[1]) / 9.0)
+        r_belly = np.hypot((x - belly_xy[0]) / 18.0, (y - belly_xy[1]) / 24.0)
+        z += 0.65 * np.exp(-r_snout ** 2) * np.sqrt(pillow)
+        z += 0.50 * np.exp(-r_belly ** 2) * pillow
 
     elif tex == "toad_warty_skin":
-        # Toad's continuous head & puffed chin: SAME silky-smooth organic skin texture as Frog (NO warts!),
-        # keeping Toad's expressive eye domes, puffed chin, lower lip, and deep carved forehead/eyelid grooves!
-        edge_base = max(peak - 0.75, 3.55)
-        dome = 0.80 * np.tanh(d_edge / 5.8) ** 0.75
-        z = edge_base + dome
+        # Toad's continuous head & puffed chin: SAME buttery-smooth ~3.0 mm Poisson cushion as Frog (NO warts, ZERO creases!)
+        pillow = _poisson_pillow(xy, poly, grid_step=0.45, gamma=0.64)
+        edge_base = 3.45
+        z = edge_base + 2.55 * pillow
         chin_xy = ml.px_to_mm([(226, 244)])[0]
         eye_l_xy = ml.px_to_mm([(237, 194)])[0]
         eye_r_xy = ml.px_to_mm([(212, 196)])[0]
         lip_xy = ml.px_to_mm([(199, 230)])[0]
-        z += 0.38 * np.exp(-((x - chin_xy[0]) / 16.0) ** 2 - ((y - chin_xy[1]) / 15.0) ** 2) * _smoothstep(0.0, 3.0, d_edge)
-        z += 0.36 * np.exp(-((x - eye_l_xy[0]) / 6.5) ** 2 - ((y - eye_l_xy[1]) / 5.0) ** 2) * _smoothstep(0.0, 1.5, d_edge)
-        z += 0.24 * np.exp(-((x - eye_r_xy[0]) / 5.5) ** 2 - ((y - eye_r_xy[1]) / 4.0) ** 2) * _smoothstep(0.0, 1.2, d_edge)
-        z += 0.20 * np.exp(-((x - lip_xy[0]) / 4.5) ** 2 - ((y - lip_xy[1]) / 4.0) ** 2) * _smoothstep(0.0, 1.0, d_edge)
+        z += 0.50 * np.exp(-((x - chin_xy[0]) / 18.0) ** 2 - ((y - chin_xy[1]) / 17.0) ** 2) * pillow
+        z += 0.95 * np.exp(-((x - eye_l_xy[0]) / 7.5) ** 2 - ((y - eye_l_xy[1]) / 6.0) ** 2) * np.sqrt(pillow)
+        z += 0.65 * np.exp(-((x - eye_r_xy[0]) / 6.0) ** 2 - ((y - eye_r_xy[1]) / 4.8) ** 2) * np.sqrt(pillow)
+        z += 0.45 * np.exp(-((x - lip_xy[0]) / 5.5) ** 2 - ((y - lip_xy[1]) / 4.8) ** 2) * np.sqrt(pillow)
 
     elif tex == "diagonal_twill":
         # Frog's jacket sleeve & lapel: rounded form + crisp 45° diagonal tweed/twill ribbing
@@ -314,12 +584,17 @@ def evaluate_tile_heightfield(p: ml.PieceSpec, xy: np.ndarray) -> np.ndarray:
         z = edge_base + dome + buckle
 
     elif tex == "pajama_debossed_botanical":
-        # OPTION B: Pressed linen + soft draped cloth folds + crisp 0.85 mm DEBOSSED botanical 3-petal stamps!
-        edge_base = max(peak - 0.50, 3.35)
-        dome = 0.55 * np.tanh(d_edge / 4.6) ** 0.75
-        drape = 0.24 * np.sin(x * 0.22 + y * 0.14) * np.cos(y * 0.18 - x * 0.08)
-        weave = 0.14 * np.sin(2.0 * math.pi * y / 1.50)
-        z = edge_base + dome + (drape + weave) * _smoothstep(0.7, 2.0, d_edge)
+        # Alternating 2.2 x 2.2 mm raised/recessed square waffle dimples (exact 0.40 mm peak-to-valley)
+        # + superimposed 1.85 mm deep debossed 3-petal floral stamps on softly draped cloth!
+        edge_base = max(peak - 0.40, 3.45)
+        dome = 0.58 * np.tanh(d_edge / 4.6) ** 0.75
+        drape = 0.20 * np.sin(x * 0.22 + y * 0.14) * np.cos(y * 0.18 - x * 0.08)
+        z = edge_base + dome + drape * _smoothstep(0.7, 2.0, d_edge)
+
+        cell = 2.2
+        wx = np.tanh(2.8 * np.sin(math.pi * x / cell))
+        wy = np.tanh(2.8 * np.sin(math.pi * y / cell))
+        waffle = 0.20 * (wx * wy) / (math.tanh(2.8) ** 2)
 
         stamp_mask = _smoothstep(1.0, 1.9, d_edge)
         for g in p.grooves:
@@ -345,43 +620,49 @@ def evaluate_tile_heightfield(p: ml.PieceSpec, xy: np.ndarray) -> np.ndarray:
                         px = gx + 1.05 * math.cos(a)
                         py = gy + 1.05 * math.sin(a)
                         r_p = np.hypot(x - px, y - py)
-                        p_dep = _smoothstep(0.92, 0.58, r_p)
+                        p_dep = _smoothstep(0.95, 0.56, r_p)
                         motif_depth = np.maximum(motif_depth, p_dep)
                     r_c = np.hypot(x - gx, y - gy)
-                    motif_depth = np.maximum(motif_depth, 0.90 * _smoothstep(0.55, 0.25, r_c))
+                    motif_depth = np.maximum(motif_depth, 0.92 * _smoothstep(0.56, 0.24, r_c))
                     deboss = np.maximum(deboss, motif_depth)
                 gx += step
                 col_idx += 1
             gy += step
             row_idx += 1
 
-        z -= 0.85 * deboss * stamp_mask
+        waffle_mask = _smoothstep(0.5, 1.5, d_edge) * (1.0 - 0.85 * deboss)
+        for g in p.grooves:
+            gd = _groove_distance(xy, g)
+            waffle_mask *= _smoothstep(1.2, 2.2, gd)
+        z += waffle * waffle_mask
+        z -= 1.85 * deboss * stamp_mask
 
     elif tex == "sculpted_hand":
-        # Rounded palm cushion + gentle finger doming
-        edge_base = max(peak - 0.65, 3.45)
-        dome = 0.65 * np.tanh(d_edge / 2.6) ** 0.72
-        z = edge_base + dome
+        # Silky smooth Poisson-cushioned palm & fingers!
+        pillow = _poisson_pillow(xy, poly, grid_step=0.32, gamma=0.60)
+        edge_base = max(peak - 0.55, 3.55)
+        z = edge_base + 1.75 * pillow
 
     elif tex == "sculpted_webbed_foot":
-        # Arched instep + pronounced sculpted toe-bone ridges standing cleanly proud on the 6.0 mm ground!
-        edge_base = max(peak - 0.35, 3.40)
-        dome = 0.60 * np.tanh(d_edge / 3.4) ** 0.72
+        # Silky smooth Poisson-arched instep + sculpted toe-bone ridges!
+        pillow = _poisson_pillow(xy, poly, grid_step=0.38, gamma=0.62)
+        edge_base = max(peak - 0.35, 3.45)
         ang = math.radians(-33.0)
         u_perp = x * math.sin(ang) + y * math.cos(ang)
-        toe_ridges = 0.45 * (0.5 + 0.5 * np.cos(2.0 * math.pi * u_perp / 4.2))
-        z = edge_base + dome + toe_ridges * _smoothstep(0.6, 1.8, d_edge)
+        toe_ridges = 0.48 * (0.5 + 0.5 * np.cos(2.0 * math.pi * u_perp / 4.2))
+        z = edge_base + 1.40 * pillow + toe_ridges * _smoothstep(0.6, 1.8, d_edge)
 
     else:
         edge_base = 3.30
         z = edge_base + 0.60 * np.tanh(d_edge / 4.0) ** 0.75
 
-    # Carve any deep interior contour grooves (1.65 mm deep for crisp shadow lines!)
+    # Carve any deep interior contour grooves (1.9 mm deep on rounded brow / 1.65 mm on pajamas!)
     for g in p.grooves:
         gd = _groove_distance(xy, g)
-        half_w = (g.width_mm * 1.12) / 2.0
-        t = np.clip(gd / (half_w * 1.45), 0.0, 1.0)
-        cut = (g.depth_mm + 0.22) * ((1.0 - t) ** 1.55)
+        half_w = (g.width_mm * 1.15) / 2.0
+        t = np.clip(gd / (half_w * 1.50), 0.0, 1.0)
+        extra_d = 0.45 if tex == "toad_warty_skin" else 0.22
+        cut = (g.depth_mm + extra_d) * ((1.0 - t) ** 1.55)
         z -= cut
 
     # Safety floor: never let any groove or deboss go thinner than 1.4 mm solid PLA!
@@ -401,7 +682,9 @@ def build_textured_tile_mesh(p: ml.PieceSpec, spacing_mm: float = 0.34) -> trime
     # Slightly finer spacing on smaller/detailed tiles & grooved tiles
     if p.piece_id in ("F_EYE_L", "F_EYE_R", "F_BELT", "T_HAND_R", "T_HAND_L", "F_HAND_L", "F_HAND_R"):
         sp = min(spacing_mm, 0.26)
-    elif p.texture == "pajama_debossed_botanical" or p.grooves:
+    elif p.texture == "pajama_debossed_botanical":
+        sp = min(spacing_mm, 0.23)
+    elif p.grooves:
         sp = min(spacing_mm, 0.28)
     else:
         sp = spacing_mm
@@ -526,44 +809,116 @@ def hex_to_rgba(hex_str: str) -> List[int]:
     return [int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), 255]
 
 
-def pack_plate(meshes_with_names: List[Tuple[str, trimesh.Trimesh]], gap_mm: float = 5.0, flip_facedown: bool = False) -> trimesh.Trimesh:
+def _mesh_footprint_2d(mesh: trimesh.Trimesh) -> Polygon:
+    """Extract a clean 2D XY silhouette polygon from a flat-bottomed tile mesh."""
+    from shapely.ops import unary_union
+    fn = mesh.face_normals
+    bot_tris = mesh.triangles[fn[:, 2] < -0.5]
+    polys = [Polygon(t[:, :2]) for t in bot_tris if Polygon(t[:, :2]).area > 1e-6]
+    fp = unary_union(polys).buffer(0)
+    return fp.simplify(0.25, preserve_topology=True)
+
+
+def pack_plate(
+    meshes_with_names: List[Tuple[str, trimesh.Trimesh]],
+    gap_mm: float = 2.0,
+    flip_facedown: bool = False,
+) -> trimesh.Trimesh:
     """
-    Pack a group of same-color tiles cleanly onto a compact 2D print bed at Z=0.
-    If flip_facedown=True (for sky-blue tiles!), rotate 180° around X so the front
-    face sits flat on the textured build plate at Z=0!
+    Tightly nest same-color tiles onto a compact 2D print bed at Z=0 using true
+    2D Shapely polygon footprints, 4 orientations (0/90/180/270 deg), and
+    radial/grid bottom-left-compact placement to minimize printer travel distance.
     """
-    placed = []
-    # Sort largest height first for tidy row packing
+    from shapely import affinity as shp_aff
+    from shapely.ops import unary_union
+
     items = []
     for name, m in meshes_with_names:
         mc = m.copy()
         if flip_facedown:
-            # Rotate 180° around X so top (+Z) becomes bottom (Z=0 on build plate!)
             rot = trimesh.transformations.rotation_matrix(math.pi, [1, 0, 0])
             mc.apply_transform(rot)
         b = mc.bounds
         mc.apply_translation([-b[0, 0], -b[0, 1], -b[0, 2]])
-        sx, sy = mc.extents[0], mc.extents[1]
-        items.append((name, mc, sx, sy))
+        fp = _mesh_footprint_2d(mc)
+        items.append((name, mc, fp))
 
     if len(items) == 1:
         return items[0][1]
 
-    # Simple shelf packer targeting ~180 mm max row width
-    items.sort(key=lambda it: it[3], reverse=True)
-    x_cur, y_cur, row_h = 0.0, 0.0, 0.0
-    max_row_w = 190.0
-    for name, mc, sx, sy in items:
-        if x_cur > 0.0 and x_cur + sx > max_row_w:
-            x_cur = 0.0
-            y_cur += row_h + gap_mm
-            row_h = 0.0
-        mc.apply_translation([x_cur, y_cur, 0.0])
-        placed.append(mc)
-        x_cur += sx + gap_mm
-        row_h = max(row_h, sy)
+    # Largest pieces first
+    items.sort(key=lambda it: it[2].area, reverse=True)
+    placed_meshes: List[trimesh.Trimesh] = []
+    placed_polys: List[Polygon] = []
 
-    return trimesh.util.concatenate(placed)
+    for idx, (name, mc, fp) in enumerate(items):
+        if idx == 0:
+            placed_meshes.append(mc)
+            placed_polys.append(fp)
+            continue
+
+        occ = unary_union(placed_polys)
+        occ_buf = occ.buffer(gap_mm, join_style=2)
+        ob = occ_buf.bounds
+
+        best = None  # (score, angle_deg, dx, dy, rot_poly, rot_mesh)
+        for ang in (0, 90, 180, 270):
+            rm = mc.copy()
+            if ang:
+                rm.apply_transform(trimesh.transformations.rotation_matrix(math.radians(ang), [0, 0, 1]))
+            rb = rm.bounds
+            rm.apply_translation([-rb[0, 0], -rb[0, 1], -rb[0, 2]])
+            rfp = _mesh_footprint_2d(rm)
+            sx, sy = rfp.bounds[2] - rfp.bounds[0], rfp.bounds[3] - rfp.bounds[1]
+
+            # Coarse grid scan around occupied bounding box
+            step = 1.5
+            xs = np.arange(ob[0] - sx - 1.0, ob[2] + 2.0, step)
+            ys = np.arange(ob[1] - sy - 1.0, ob[3] + 2.0, step)
+            for x in xs:
+                for y in ys:
+                    cand = shp_aff.translate(rfp, xoff=float(x), yoff=float(y))
+                    if cand.intersects(occ_buf):
+                        continue
+                    nb0 = min(occ.bounds[0], cand.bounds[0])
+                    nb1 = min(occ.bounds[1], cand.bounds[1])
+                    nb2 = max(occ.bounds[2], cand.bounds[2])
+                    nb3 = max(occ.bounds[3], cand.bounds[3])
+                    w, h = nb2 - nb0, nb3 - nb1
+                    # Prefer compact square-ish bounding box + short center-to-center travel
+                    dist = cand.centroid.distance(occ.centroid)
+                    score = (w * h) + 18.0 * (w + h) + 2.5 * dist
+                    if best is None or score < best[0]:
+                        best = (score, ang, float(x), float(y), cand, rm)
+
+        # Fine local refinement around best coarse placement (0.3 mm step)
+        _, best_ang, bx, by, best_poly, best_rm = best
+        rfp0 = _mesh_footprint_2d(best_rm)
+        for dx in np.arange(-1.5, 1.51, 0.3):
+            for dy in np.arange(-1.5, 1.51, 0.3):
+                tx, ty = bx + float(dx), by + float(dy)
+                cand = shp_aff.translate(rfp0, xoff=tx, yoff=ty)
+                if cand.intersects(occ_buf):
+                    continue
+                nb0 = min(occ.bounds[0], cand.bounds[0])
+                nb1 = min(occ.bounds[1], cand.bounds[1])
+                nb2 = max(occ.bounds[2], cand.bounds[2])
+                nb3 = max(occ.bounds[3], cand.bounds[3])
+                w, h = nb2 - nb0, nb3 - nb1
+                dist = cand.centroid.distance(occ.centroid)
+                score = (w * h) + 18.0 * (w + h) + 2.5 * dist
+                if score < best[0]:
+                    best = (score, best_ang, tx, ty, cand, best_rm)
+
+        _, _, fx, fy, final_poly, final_rm = best
+        final_rm.apply_translation([fx, fy, 0.0])
+        placed_meshes.append(final_rm)
+        placed_polys.append(final_poly)
+
+    combined = trimesh.util.concatenate(placed_meshes)
+    b = combined.bounds
+    combined.apply_translation([-b[0, 0], -b[0, 1], -b[0, 2]])
+    return combined
 
 
 def build_all():
@@ -578,8 +933,10 @@ def build_all():
     frame_rect, pieces, stats = ml.compute_mosaic_geometry()
     print(f"Building 3D mosaic: {len(pieces)} tiles + 1 black backing frame...")
 
-    # 1. OpenSCAD exact prismatic parts (Black Frame + Flat Sky-Blue tiles)
-    frame_mesh, sky_meshes = build_frame_and_sky_openscad(frame_rect, pieces, scad_dir, indiv_dir)
+    # 1. OpenSCAD exact prismatic parts (Black Frame + Flat Sky-Blue tiles, clean + print-tagged!)
+    frame_mesh, frame_print_mesh, sky_meshes, sky_print_meshes = build_frame_and_sky_openscad(
+        frame_rect, pieces, scad_dir, indiv_dir
+    )
 
     # 2. High-res sculpted bas-relief + textured Frog & Toad tiles
     tile_meshes: Dict[str, trimesh.Trimesh] = dict(sky_meshes)
@@ -618,12 +975,16 @@ def build_all():
     print(f"ALL {len(audit_rows)} MESHES ARE 100% WATERTIGHT & MANIFOLD!")
 
     # 3. Export color-grouped print plates ready for slicer!
-    #    Frame gets its own plate; Sky-Blue gets BOTH upright AND face-down plate!
-    frame_mesh.export(str(plate_dir / "plate_01_black_frame.stl"))
+    #    Frame plate & Sky-Blue face-down plate include 0.4 mm x 8 mm corner adhesion tags at Z=0!
+    f_plate = frame_print_mesh.copy()
+    fb = f_plate.bounds
+    f_plate.apply_translation([-fb[0, 0], -fb[0, 1], -fb[0, 2]])
+    f_plate.export(str(plate_dir / "plate_01_black_frame.stl"))
 
     by_color: Dict[str, List[Tuple[str, trimesh.Trimesh]]] = {}
     for p in pieces:
-        by_color.setdefault(p.color_key, []).append((p.piece_id, tile_meshes[p.piece_id]))
+        mesh_for_plate = sky_print_meshes[p.piece_id] if p.color_key == "sky_blue" else tile_meshes[p.piece_id]
+        by_color.setdefault(p.color_key, []).append((p.piece_id, mesh_for_plate))
 
     plate_order = [
         ("sky_blue",   "plate_02_sky_blue_facedown_for_plate_texture.stl", True),
@@ -649,7 +1010,7 @@ def build_all():
             combined.apply_translation([-b[0, 0], -b[0, 1], -b[0, 2]])
             pmesh = combined
         else:
-            pmesh = pack_plate(by_color[ckey], gap_mm=6.0, flip_facedown=flip)
+            pmesh = pack_plate(by_color[ckey], gap_mm=2.0, flip_facedown=flip)
         pmesh.export(str(plate_dir / pname))
         print(f"  [Plate] {pname}: {len(by_color[ckey])} pieces, size={[round(float(v),1) for v in pmesh.extents]} mm")
 
