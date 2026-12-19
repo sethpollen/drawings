@@ -22,8 +22,8 @@ All designs target a standard **0.4 mm FDM nozzle** (`0.20 mm` standard layer he
 | Element | Dimensions (`W × D × H`) | Notes |
 | :--- | :---: | :--- |
 | **Heroscape Hex Pitch** | **44.45 mm** (1.75") flat-to-flat | Point-to-point: 51.3 mm (2.02") |
-| **Rubble Ridge** | `24.6 × 5.2 × 5.0 mm` | Clean geometric prism + rectangular channel keel (`5.2 mm` in `5.8 mm` trough) + 120° mitred ends |
-| **Status Disks (later)** | **Plain colored disks** | Simple flat disks placed under minis for disabled/stuck states |
+| **Rubble Ridge** | `20.6 × 8.6 × 7.5 mm` | Custom textured triangular-prism ridge ([rubble.scad](rubble.scad), `side = 5.86 mm`, `channel_depth = 1.6 mm`) |
+| **Disabled Disk** | `Ø32.1 × 2.4 mm` | Custom two-color black/yellow hazard-striped stackable disk ([disk.scad](disk.scad)) |
 | **Infantry Bot** | `12.7 × 11.7 × 11.0 mm` | Single-piece support-free spider-bot drone with twin shoulder guns & front visor; 3 fit neatly on one hex |
 | **Heavy Tank** | `19.3 × 32.7 × 15.6 mm` | Flat-deck hull, seated breech block, lowered turret |
 | **Missile Tank** | `21.0 × 27.0 × 14.7 mm` | Lowered treads + snug low armored 3-missile turret |
@@ -38,19 +38,16 @@ All designs target a standard **0.4 mm FDM nozzle** (`0.20 mm` standard layer he
 
 ## 3. On-Board Game State System
 
-### A. Plain Stackable Colored Status Disks (To Be Modeled Later)
+### A. Stackable Disabled Disks ([disk.scad](disk.scad))
 
-Simple flat colored PLA disks placed directly under baseless miniatures:
+Two-color black/yellow hazard-striped disks (`Ø32.1 × 2.4 mm`) placed directly under baseless miniatures to track combat-disabled turns:
 
-| State | Rules Ref | Disk Color & Stacking Mechanic |
+| State | Rules Ref | Stacking Mechanic |
 | :--- | :---: | :--- |
-| **Combat-Disabled (Enemy Turn)** | `4.02`, `7.11` | Stack **2 Yellow disks** under the unit. At the start of every friendly Recovery phase, **remove 1 Yellow disk** from each combat-disabled unit (`2 → 1 → recovered`). |
-| **Combat-Disabled (Own Ram)** | `6.07.1`, `11.04.3` | Place **1 Yellow disk** under the unit — automatically removed on your next Recovery phase (`1 → recovered`). |
-| **Terrain-Disabled** *(G.E.V.)* | `5.08.2`, `5.08.4` | **1 Green disk** — do not auto-remove; roll each Recovery phase to clear. |
-| **Stuck in Swamp** *(G.E.V.)* | `5.08.3` | **1 Brown disk** — permanent; unit can still fire normally, cannot move. |
-| **Optional / Future States** | `3.05.2`, `12.07` | **Red** (Damaged Laser), **Blue/Gray** (`D1–D3` Hardened CP), or **White** (Special/Target). |
+| **Combat-Disabled (Enemy Turn)** | `4.02`, `7.11` | Stack **2 disks** under the unit. At the start of every friendly Recovery phase, **remove 1 disk** from each combat-disabled unit (`2 → 1 → recovered`). |
+| **Combat-Disabled (Own Ram)** | `6.07.1`, `11.04.3` | Place **1 disk** under the unit — automatically removed on your next Recovery phase (`1 → recovered`). |
 
-> **Why stacking 2 Yellow disks works so well:** You never have to remember *when* a unit was disabled — stack height literally equals turns remaining until recovery, and every disk is a quick, plain flat print.
+> **Why stacking 2 disks works so well:** You never have to remember *when* a unit was disabled — stack height literally equals turns remaining until recovery.
 
 ### B. Other On-Board State
 - **Moved / Fired Tracking (`5.07.1`, `7.13.3`):** Every miniature has an unmistakable **front direction** (gun barrels, hover prow, bunker door, mech stride/cannons). Rotate units 180° (or 60°) as they act.
@@ -67,43 +64,3 @@ Simple flat colored PLA disks placed directly under baseless miniatures:
 - **FDM Printability Strategy:**
   - Single-piece PLA print with tree supports (~**48.6 mm** tall, `45.0 × 37.1 mm` overall, `29.6 × 26.6 mm` walking foot stance, center of mass dead-centered over the feet).
   - Reinforced **`20.4 mm` wide armored waist**, fused chest-cannon muzzle brakes (no sliver gaps), and rear Main Battery breeches widened slightly (`1.4 mm`) to touch and brace against the torso flanks.
-
----
-
-## 5. Phased Build Roadmap
-
-### Phase 1 — Core Original-Game Unit CAD & Calibration
-- [x] **All Original-Game Unit Models & Watertight STLs (`stl/`):**
-  - **OGRE** — [ogre.stl](stl/ogre.stl) (×1)
-  - **Command Post** (`D0`) — [command_post.stl](stl/command_post.stl) (×1; hexagonal bunker with roof-seated radar dish)
-  - **Heavy Tank** (`4/2 D3 M3`) — [heavy_tank.stl](stl/heavy_tank.stl) (recommended ×6; flat-deck hull, seated breech block, lowered turret)
-  - **Missile Tank** (`3/4 D2 M2`) — [missile_tank.stl](stl/missile_tank.stl) (recommended ×5; lowered treads + low armored 3-missile turret)
-  - **GEV** (`2/2 D2 M4-3`) — [gev.stl](stl/gev.stl) (recommended ×6; twin-gun StuG-style casemate, compact rear rudders, bed-seated sponsons)
-  - **Howitzer** (`6/8 D1 M0`) — [howitzer.stl](stl/howitzer.stl) (recommended ×3; `Ø31 mm` clean circular pad, lowered turret, 21° siege barrel)
-  - **Infantry Squads** (`1/1` per squad) — [infantry_bot.stl](stl/infantry_bot.stl) (×20 for *Mark III Attack*, ×30 for *Mark V Attack*)
-- [ ] **Test-Print & Fit Check:** Print 3× infantry bots + sample armor/OGRE pieces to verify PLA tolerances and scale on real Heroscape tiles.
-
-### Phase 2 — Playable Table Aids (Original Game Ready)
-- [ ] **Plain Colored Status Disks:** Simple flat stackable disks (~12–16 Yellow for combat-disabled).
-- [x] **Rubble Ridge Tokens:** [rubble_ridge.stl](stl/rubble_ridge.stl) (`24.6 × 5.2 × 5.0 mm`, support-free PLA) — clean hipped prism with rectangular keel sized for the `5.8 mm` Heroscape inter-hex channel (`0.30 mm` clearance/side); chains cleanly around 120° corners & 3-way Y-junctions.
-- [ ] **Side Reference Card:** Clean printable 1-page Unit Stat Table + CRT for the *Mark III* / *Mark V Attack* starting scenarios.
-
-### Phase 3 — Board Polish & Quality-of-Life
-- [ ] **Crater / Map Aids:** Optional Heroscape-compatible crater caps/overlays (or use Heroscape lava/water/elevated tiles directly) + boundary markers for the North / Central / South setup lines (`1.05`).
-- [ ] **OGRE Damage Dashboard:** 3D-printed pegboard or slider tray to replace dry-erase OGRE record sheets.
-
-### Phase 4 — Expansion (*Mark V Attack* Forces & *G.E.V.*)
-- [ ] **Larger Defender Force:** Print extra infantry bots (up to 30 squads) & armor (up to 20 units) for *Mark V Attack*.
-- [ ] **Additional Armor Units:** Light Tank, Light GEV, Superheavy Tank, Mobile Howitzer, GEV-PC (capable of carrying 3 infantry bots), Missile Crawler (with removable Cruise Missile), Truck/Hovertruck.
-- [ ] **G.E.V. Disks & Structures:** Green Terrain-Disabled disks, Brown Stuck disks, Buildings (Admin, Strongpoint, Reactor, Laser, Laser Tower), Train, and Damaged/Rubble/Bridge-Out markers.
-
----
-
-## 6. Tooling & Working Conventions
-- **CAD Pipeline (OpenSCAD + `trimesh`, with Blender available if needed):**
-  - **OpenSCAD (`cad/*.scad`):** All parametric models — shared constants ([dimensions.scad](cad/dimensions.scad)), baseless armor units, Command Post, unified OGRE mech, infantry bots, and future plain status disks / ridge tokens / dashboard.
-  - **Validation (`trimesh`):** Automated check on every exported STL (`stl/*.stl`) confirming single-shell (`shells=1`), watertight manifold geometry, bed contact (`z = 0`), and exact millimeter dimensions.
-  - **Previews (`renders/*.png`):** Multi-angle OpenSCAD inspection renders ([armor_closeups.png](renders/armor_closeups.png), [infantry_bot_preview.png](renders/infantry_bot_preview.png), [command_post_views.png](renders/command_post_views.png), [ogre_views.png](renders/ogre_views.png), [full_lineup.png](renders/full_lineup.png)).
-- **Baseless Units:** All armor units, the Command Post, and the OGRE print and stand directly on `z = 0` with no explicit base (paired later with simple plain colored status disks).
-- **Supports Policy:** Shallow overhangs and tree supports are fine where they improve silhouettes (e.g., OGRE arms/pelvis, Howitzer barrel), while practical printability tweaks keep supports minimal (seated Heavy Tank breech, roof-seated Command Post radar dish, bed-seated GEV sponsons).
-- **Faction Colors:** Single contrasting PLA color per side (e.g., Combine Red vs. Paneurope Blue) with Yellow / Green / Brown status disks.

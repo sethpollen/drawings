@@ -2,6 +2,10 @@
 
 See `PLAN.md` for the full project roadmap, unit dimensions table, and game-state design.
 
+## Reference Documents (Google Drive)
+- **OGRE Reference Folder:** https://drive.google.com/drive/folders/1-_4fv-9iD5pfiqcVNFMKeoA8eF42hf5Z (Folder ID: `1-_4fv-9iD5pfiqcVNFMKeoA8eF42hf5Z`)
+- Whenever you need to check official *OGRE* rules, scenarios, combat results tables (CRT), unit stats/references, or quick-start material, inspect this Google Drive folder (via `gdrive readonly ls 1-_4fv-9iD5pfiqcVNFMKeoA8eF42hf5Z` and `gdrive readonly download`) in addition to any local copies in the workspace.
+
 ## STL Export & Validation
 - Always export STL files in **binary STL** format — never ASCII STL.
 - When exporting with OpenSCAD (`openscad`), always pass `--export-format binstl` (e.g., `openscad --export-format binstl -o stl/<name>.stl cad/<name>.scad`).
