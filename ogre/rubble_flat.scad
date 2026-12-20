@@ -1,24 +1,24 @@
 length = 21.1;
 width = 5.7;
-depth = 1.7;
+depth = 1.6;
 
 eps = 0.001;
 
-difference() {
-  hull() {
-    linear_extrude(depth)
-    square([length-1.8, width], center=true);
+module piece_2d() {
+  difference() {
+    square([26.2, width], center=true);
     
-    translate([0, 0, depth/2])
-    linear_extrude(eps)
-    square([length, width], center=true);
+    for (a = [-1, 1], b = [-1, 1])
+    scale([a, b])
+    translate([13.1, 0])
+    rotate([0, 0, 30])
+    square(10);
   }
-  
-  hole_depth = 0.22;
-
-  for (z = [-eps, depth-hole_depth+eps])
-  translate([0, 0, z])
-  linear_extrude(hole_depth)
-  offset(-1.3)
-  square([length-1.8, width], center=true);
 }
+
+module piece() {
+  linear_extrude(depth)
+  piece_2d();
+}
+
+piece();

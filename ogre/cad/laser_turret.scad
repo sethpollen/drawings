@@ -1,15 +1,15 @@
 // Baseless Laser Turret (Section 12 — 15 SP, Range 30, intercepts Ogre missiles on 10+)
-// Low fortified octagonal armored emplacement (~27.0 x 27.0 x 19.8 mm post-scale) topped by
-// a faceted armored hemispherical energy emitter dome, twin ribbed capacitor pods, and an
-// elevated 32-deg hexagonal laser focusing shroud with a concave emitter dish & central lens
-// cone (instantly distinct from the circular ballistic Howitzer!).
+// Low fortified octagonal armored emplacement (~24.9 x 29.0 x 15.6 mm post-scale) topped by
+// a faceted armored hemispherical energy emitter dome, twin ribbed capacitor pods, and a
+// HORIZONTAL straight-ahead hexagonal laser focusing cannon with stepped radiator rings,
+// self-supporting underside cooling fin strut, and concave emitter dish + focusing cone.
 //
 // Two-color split mode (-D 'PART="..."'):
 //   - "full"          : Original one-piece model (default)
 //   - "split_base"    : Gray octagonal armored bunker emplacement with chamfered D-keyed
 //                       center alignment peg (100% support-free on z=0)
-//   - "split_emitter" : Gold faceted laser emitter dome + capacitor pods + angled focusing
-//                       barrel with self-supporting D-keyed underside socket (flat on z=0;
+//   - "split_emitter" : Gold faceted laser emitter dome + capacitor pods + horizontal focusing
+//                       cannon with self-supporting D-keyed underside socket (flat on z=0;
 //                       interchangeable with laser_tower.scad!)
 //   - "assembled"     : Two-color assembled preview (gold emitter + gray base)
 //   - "exploded"      : Two-color exploded assembly preview
@@ -22,13 +22,13 @@ $fn = 48;
 PART = "full"; // "full" | "split_base" | "split_emitter" | "assembled" | "exploded" | "print_plate"
 
 // Shared Laser Turret / Tower interface constants (pre-scale)
-LSR_PAD_R        = 14.2;  // 28.4 mm point-to-point pre-scale (~27.0 mm post-scale)
+LSR_PAD_R        = 14.2;  // 28.4 mm point-to-point pre-scale (~24.9 mm flat-to-flat post-scale)
 LSR_BASE_H       = 6.4;   // Emplacement plinth top height (pre-scale)
 LSR_FIT_CLEAR    = 0.20 / ARMOR_SCALE;
 LSR_PEG_R        = 3.8;   // D-keyed center alignment peg radius
 LSR_PEG_H        = 2.2;   // D-keyed peg height above base top
 LSR_PEG_FLAT_Y   = 2.9;   // Front (+Y) flat on D-key peg for unambiguous forward facing
-LSR_ELEV_DEG     = 32;    // Anti-missile skyward emitter elevation
+LSR_ELEV_DEG     = 0;     // Straight-ahead horizontal laser cannon!
 
 // 2D D-keyed peg cross-section (flat front +Y face locks emitter facing forward)
 module laser_peg_profile_2d(r = LSR_PEG_R, flat_y = LSR_PEG_FLAT_Y) {
@@ -46,7 +46,6 @@ module laser_turret_base_raw() {
 
     union() {
         difference() {
-            // Sloped octagonal bunker plinth
             rotate([0, 0, 22.5])
                 cylinder(h = pad_h, r1 = pad_r, r2 = pad_r - 2.0, $fn = 8);
 
@@ -78,7 +77,7 @@ module laser_turret_base_raw() {
     }
 }
 
-// Reusable armored laser emitter dome + twin capacitor pods + 32-deg focusing emitter lens
+// Reusable armored laser emitter dome + twin capacitor pods + HORIZONTAL focusing laser cannon
 // Seated with flat bottom plane at local z = 0!
 module laser_emitter_turret_raw() {
     union() {
@@ -87,14 +86,11 @@ module laser_emitter_turret_raw() {
 
         // 2. Faceted Armored Hemispherical Energy Dome
         translate([0, -0.4, 1.4]) {
-            // Lower octagonal armored turret skirt
             rotate([0, 0, 22.5])
                 cylinder(h = 4.4, r1 = 7.6, r2 = 6.8, $fn = 8);
-            // Upper faceted dome crown
             translate([0, 0, 4.3])
                 rotate([0, 0, 22.5])
                     cylinder(h = 3.2, r1 = 6.8, r2 = 3.8, $fn = 8);
-            // Top sensor / target-acquisition cupola dome
             translate([0, -1.0, 7.3])
                 cylinder(h = 1.3, r1 = 2.6, r2 = 1.8, $fn = 16);
         }
@@ -106,48 +102,52 @@ module laser_emitter_turret_raw() {
                 translate([sx, -1.0, 3.8])        cube([3.2, 8.8, 3.8], center = true);
                 translate([sx * 0.90, -1.2, 6.2]) cube([2.4, 7.0, 1.4], center = true);
             }
-            // Crisp vertical heat-sink ribs along outer pod flank
             for (iy = [-3.6, -1.2, 1.2]) {
                 translate([sx + (sx > 0 ? 1.4 : -1.4), iy, 3.8])
                     cube([0.9, 1.2, 3.4], center = true);
             }
         }
 
-        // Rear armored power-capacitor bustle counterbalancing the lens shroud
+        // Rear armored power-capacitor bustle counterbalancing the horizontal cannon
         hull() {
             translate([0, -5.8, 1.2]) cube([7.6, 3.6, 2.4], center = true);
             translate([0, -7.8, 4.0]) cube([7.2, 4.0, 4.2], center = true);
             translate([0, -6.6, 6.4]) cube([5.8, 3.2, 1.6], center = true);
         }
 
-        // 4. Elevated 32-Deg Hexagonal Focusing Laser Emitter Barrel + Recessed Parabolic Dish
-        translate([0, 1.8, 5.2]) {
+        // 4. Self-Supporting Angled Underside Emitter Cradle Strut (for clean horizontal FDM print!)
+        hull() {
+            translate([0,  6.2, 0.9]) cube([4.4, 3.2, 1.8], center = true);
+            translate([0,  9.2, 3.4]) cube([3.4, 6.4, 2.2], center = true);
+            translate([0, 12.8, 4.0]) cube([2.4, 4.6, 1.4], center = true);
+        }
+
+        // 5. Straight-Ahead Horizontal Hexagonal Focusing Laser Emitter Cannon + Concave Dish
+        translate([0, 2.6, 4.5]) {
             rotate([LSR_ELEV_DEG, 0, 0]) {
                 rotate([-90, 0, 0]) {
-                    // Heavy armored elevation collar
+                    // Heavy armored horizontal emitter collar
                     rotate([0, 0, 30])
-                        cylinder(h = 5.4, r1 = 3.6, r2 = 3.2, $fn = 6);
+                        cylinder(h = 5.4, r1 = 3.5, r2 = 3.1, $fn = 6);
 
                     // Stepped heat-radiator cooling rings along focusing tube
                     for (rz = [5.2, 7.6, 10.0]) {
                         translate([0, 0, rz])
                             rotate([0, 0, 30])
-                                cylinder(h = 1.3, r = 3.15, $fn = 6);
+                                cylinder(h = 1.3, r = 3.1, $fn = 6);
                     }
                     // Inner focusing barrel tube
                     translate([0, 0, 5.0])
-                        cylinder(h = 7.4, r = 2.45, $fn = 24);
+                        cylinder(h = 7.2, r = 2.4, $fn = 24);
 
-                    // Flared Hexagonal Emitter Lens Shroud with Concave Dish & Focusing Emitter Cone!
-                    translate([0, 0, 11.4]) {
+                    // Flared Hexagonal Emitter Lens Shroud with Concave Dish & Focusing Crystal Cone
+                    translate([0, 0, 11.2]) {
                         difference() {
                             rotate([0, 0, 30])
-                                cylinder(h = 3.2, r1 = 2.8, r2 = 3.6, $fn = 6);
-                            // Deep concave parabolic emitter dish
+                                cylinder(h = 3.2, r1 = 2.8, r2 = 3.55, $fn = 6);
                             translate([0, 0, 1.3])
-                                cylinder(h = 2.2, r1 = 1.4, r2 = 2.75, $fn = 24);
+                                cylinder(h = 2.2, r1 = 1.4, r2 = 2.7, $fn = 24);
                         }
-                        // Chunky central laser emitter focusing crystal cone inside dish!
                         translate([0, 0, 1.1])
                             cylinder(h = 2.2, r1 = 1.15, r2 = 0.55, $fn = 12);
                     }
@@ -166,7 +166,6 @@ module laser_turret() {
     }
 }
 
-// Split Base: gray octagonal bunker emplacement + chamfered D-keyed alignment peg (support-free!)
 module laser_turret_split_base() {
     pad_h   = LSR_BASE_H;
     chamfer = 0.5;
@@ -189,7 +188,6 @@ module laser_turret_split_base() {
     }
 }
 
-// Split Emitter seated flat on z=0 with self-supporting 45-deg tapered D-keyed socket
 module laser_split_emitter_print() {
     hole_r  = LSR_PEG_R + LSR_FIT_CLEAR;
     hole_fy = LSR_PEG_FLAT_Y + LSR_FIT_CLEAR;
@@ -200,7 +198,6 @@ module laser_split_emitter_print() {
     difference() {
         laser_emitter_turret_raw();
 
-        // Self-supporting D-keyed blind alignment socket (45-deg conical roof -> zero internal supports)
         union() {
             hull() {
                 translate([0, 0, -0.05])

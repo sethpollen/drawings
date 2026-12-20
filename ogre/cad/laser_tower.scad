@@ -1,7 +1,7 @@
 // Baseless Laser Tower (Section 12.03 — 20 SP, Range 60, intercepts Ogre missiles on 10+)
-// Dramatic tall fortified octagonal armored pylon tower (~27.0 x 27.0 x 34.6 mm post-scale)
+// Dramatic tall fortified octagonal armored pylon tower (~24.9 x 29.0 x 30.4 mm post-scale)
 // with 4 heavy structural corner buttresses, mid-tower capacitor gallery ring, and flared
-// armored crown deck topped by the exact same faceted laser emitter dome as laser_turret.scad!
+// armored crown deck topped by the exact same HORIZONTAL laser emitter dome as laser_turret.scad!
 //
 // Two-color split mode (-D 'PART="..."'):
 //   - "full"          : Original one-piece model (default)
@@ -20,13 +20,13 @@ $fn = 48;
 PART = "full"; // "full" | "split_base" | "split_emitter" | "assembled" | "exploded" | "print_plate"
 
 // Shared Laser Tower / Turret interface constants (pre-scale)
-LTWR_PAD_R       = 14.2;  // 28.4 mm point-to-point base (~27.0 mm post-scale)
-LTWR_TOWER_H     = 22.0;  // Tall tower crown deck height (pre-scale -> ~20.9 mm base, ~34.6 mm total!)
+LTWR_PAD_R       = 14.2;  // 28.4 mm point-to-point base (~24.9 mm flat-to-flat post-scale)
+LTWR_TOWER_H     = 22.0;  // Tall tower crown deck height (pre-scale -> ~20.9 mm base)
 LTWR_FIT_CLEAR   = 0.20 / ARMOR_SCALE;
 LTWR_PEG_R       = 3.8;   // Matches laser_turret.scad D-keyed peg exactly!
 LTWR_PEG_H       = 2.2;
 LTWR_PEG_FLAT_Y  = 2.9;
-LTWR_ELEV_DEG    = 32;
+LTWR_ELEV_DEG    = 0;     // Straight-ahead horizontal laser cannon!
 
 module ltwr_peg_profile_2d(r = LTWR_PEG_R, flat_y = LTWR_PEG_FLAT_Y) {
     intersection() {
@@ -46,7 +46,6 @@ module laser_tower_base_raw() {
         difference() {
             rotate([0, 0, 22.5])
                 cylinder(h = 5.0, r1 = pad_r, r2 = pad_r - 2.2, $fn = 8);
-            // Recessed armored access blast-door on front (+Y)
             translate([0, pad_r - 1.5, 2.2])
                 cube([5.4, 2.8, 3.6], center = true);
         }
@@ -57,7 +56,6 @@ module laser_tower_base_raw() {
                 rotate([0, 0, 22.5])
                     cylinder(h = 14.2, r1 = 10.6, r2 = 8.4, $fn = 8);
 
-            // Recessed vertical armored cooling slits on the 4 cardinal faces
             for (a = [0 : 90 : 270]) {
                 rotate([0, 0, a])
                     translate([0, 9.2, 11.4])
@@ -93,17 +91,14 @@ module laser_tower_base_raw() {
 
         // 5. Flared Upper Armored Crown Platform Deck (z = 18.0..LTWR_TOWER_H, 45-deg self-supporting flare!)
         difference() {
-            union() {
-                hull() {
-                    translate([0, 0, 17.8])
-                        rotate([0, 0, 22.5])
-                            cylinder(h = 0.6, r = 8.4, $fn = 8);
-                    translate([0, 0, 20.2])
-                        rotate([0, 0, 22.5])
-                            cylinder(h = 1.8, r = 10.8, $fn = 8);
-                }
+            hull() {
+                translate([0, 0, 17.8])
+                    rotate([0, 0, 22.5])
+                        cylinder(h = 0.6, r = 8.4, $fn = 8);
+                translate([0, 0, 20.2])
+                    rotate([0, 0, 22.5])
+                        cylinder(h = 1.8, r = 10.8, $fn = 8);
             }
-            // Crisp concentric turntable ring groove on crown top
             translate([0, 0, h - 0.65])
                 difference() {
                     cylinder(h = 0.9, r = 9.6, $fn = 36);
@@ -113,7 +108,7 @@ module laser_tower_base_raw() {
     }
 }
 
-// Identical armored laser emitter dome as laser_turret.scad (flat bottom at local z = 0)
+// Identical horizontal armored laser emitter dome as laser_turret.scad (flat bottom at local z = 0)
 module ltwr_emitter_turret_raw() {
     union() {
         cylinder(h = 1.6, r1 = 8.4, r2 = 8.0, $fn = 36);
@@ -146,24 +141,32 @@ module ltwr_emitter_turret_raw() {
             translate([0, -6.6, 6.4]) cube([5.8, 3.2, 1.6], center = true);
         }
 
-        translate([0, 1.8, 5.2]) {
+        // Self-supporting angled underside emitter cradle strut
+        hull() {
+            translate([0,  6.2, 0.9]) cube([4.4, 3.2, 1.8], center = true);
+            translate([0,  9.2, 3.4]) cube([3.4, 6.4, 2.2], center = true);
+            translate([0, 12.8, 4.0]) cube([2.4, 4.6, 1.4], center = true);
+        }
+
+        // Straight-ahead horizontal hexagonal laser emitter cannon
+        translate([0, 2.6, 4.5]) {
             rotate([LTWR_ELEV_DEG, 0, 0]) {
                 rotate([-90, 0, 0]) {
                     rotate([0, 0, 30])
-                        cylinder(h = 5.4, r1 = 3.6, r2 = 3.2, $fn = 6);
+                        cylinder(h = 5.4, r1 = 3.5, r2 = 3.1, $fn = 6);
                     for (rz = [5.2, 7.6, 10.0]) {
                         translate([0, 0, rz])
                             rotate([0, 0, 30])
-                                cylinder(h = 1.3, r = 3.15, $fn = 6);
+                                cylinder(h = 1.3, r = 3.1, $fn = 6);
                     }
                     translate([0, 0, 5.0])
-                        cylinder(h = 7.4, r = 2.45, $fn = 24);
-                    translate([0, 0, 11.4]) {
+                        cylinder(h = 7.2, r = 2.4, $fn = 24);
+                    translate([0, 0, 11.2]) {
                         difference() {
                             rotate([0, 0, 30])
-                                cylinder(h = 3.2, r1 = 2.8, r2 = 3.6, $fn = 6);
+                                cylinder(h = 3.2, r1 = 2.8, r2 = 3.55, $fn = 6);
                             translate([0, 0, 1.3])
-                                cylinder(h = 2.2, r1 = 1.4, r2 = 2.75, $fn = 24);
+                                cylinder(h = 2.2, r1 = 1.4, r2 = 2.7, $fn = 24);
                         }
                         translate([0, 0, 1.1])
                             cylinder(h = 2.2, r1 = 1.15, r2 = 0.55, $fn = 12);
