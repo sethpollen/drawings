@@ -1,0 +1,30 @@
+{
+	"compatible_printers": [
+		"Elegoo Neptune 4 Plus 0.4 nozzle"
+	],
+	"filament_extruder_variant": [
+		"Direct Drive Standard"
+	],
+	"filament_max_volumetric_speed": [
+		"7"
+	],
+	"filament_settings_id": [
+		"Wood PLA 60°C bed"
+	],
+	"from": "User",
+	"hot_plate_temp": [
+		"57"
+	],
+	"hot_plate_temp_initial_layer": [
+		"60"
+	],
+	"inherits": "Overture PLA @System",
+	"name": "Wood PLA 60°C bed",
+	"nozzle_temperature": [
+		"205"
+	],
+	"nozzle_temperature_initial_layer": [
+		"205"
+	],
+	"version": "2.4.0.3"
+}

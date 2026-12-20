@@ -24,6 +24,7 @@ All designs target a standard **0.4 mm FDM nozzle** (`0.20 mm` standard layer he
 | **Heroscape Hex Pitch** | **44.45 mm** (1.75") flat-to-flat | Point-to-point: 51.3 mm (2.02") |
 | **Rubble Ridge** | `20.6 × 8.6 × 7.5 mm` | Custom textured triangular-prism ridge ([rubble.scad](rubble.scad), `side = 5.86 mm`, `channel_depth = 1.6 mm`) |
 | **Disabled Disk** | `Ø32.1 × 2.4 mm` | Custom two-color black/yellow hazard-striped stackable disk ([disk.scad](disk.scad)) |
+| **CRT Die** | `18.0 × 18.0 × 18.0 mm` | Single-piece d6 encoding the OGRE CRT via dot rows, `½` semicircle, and `X` ([crt_die.scad](cad/crt_die.scad)); `1.2 mm` 45° edge chamfers, `1.0 mm` debosses for black paint infill, **90% infill** (~6.2 g PLA) |
 | **Infantry Bot** | `12.7 × 11.7 × 11.0 mm` | Single-piece support-free spider-bot drone with twin shoulder guns & front visor; 3 fit neatly on one hex |
 | **Heavy Tank** | `19.3 × 32.7 × 15.6 mm` | Flat-deck hull, seated breech block, lowered turret |
 | **Missile Tank** | `21.0 × 27.0 × 14.7 mm` | Lowered treads + snug low armored 3-missile turret |
@@ -53,7 +54,7 @@ Two-color black/yellow hazard-striped disks (`Ø32.1 × 2.4 mm`) placed directly
 - **Moved / Fired Tracking (`5.07.1`, `7.13.3`):** Every miniature has an unmistakable **front direction** (gun barrels, hover prow, bunker door, mech stride/cannons). Rotate units 180° (or 60°) as they act.
 - **Infantry Squads (`3.02`, `5.02.3`):** Individual chunky spider-bot **infantry bots** (`12.7 × 11.7 × 11.0 mm`, 1 bot = 1 squad; up to 3 fit comfortably on a single Heroscape hex with room for ridges). Single-piece support-free PLA prints with twin forward shoulder guns and a recessed front visor for unambiguous moved/fired facing. Infantry never need status disks (`5.08.1`, `7.11`) — taking a `D` hit simply removes a bot.
 - **Command Post (`3.05`):** Binary alive/destroyed in the classic orange-map scenarios (`D0`, no health tracking needed).
-- **Static Unit Stats:** Kept off the miniatures on a **clean side reference table** (Unit Stats, CRT, Terrain Effects). Miniatures rely on unmistakable silhouettes instead of tiny embossed text.
+- **Static Unit Stats & CRT Die:** Static unit stats live on a **clean side reference card** (`ogre_reference_card.pdf`), while combat rolls can be resolved directly with the custom **CRT Die** ([crt_die.stl](stl/crt_die.stl)) — each face encodes the `D` odds as rows of dots (`3 & 4` angled 45°, `2 & 3`, `1 & 2`, `1`, `½` semicircle) plus `X` on roll 6 (better odds = `X`, worse = `NE`). Print single-piece at **90% infill** (~6.2 g PLA) with the `X` face on the build plate and paint the `1.0 mm` debossed recesses black.
 - **OGRE Damage & Treads (`3.04.1`):** Tracked off-board on a record sheet or a future **3D-printed OGRE pegboard/slider dashboard** (especially useful for 45–60 tread units).
 
 ---
