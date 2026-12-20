@@ -28,7 +28,7 @@ Adding a second Ogre miniature or distinct cybertank silhouettes unlocks multi-O
 | Cybertank | Equivalent Cost (`13.03`) | Role & Scenarios Unlocked |
 | :--- | :---: | :--- |
 | **2nd Mark III** | `17 AU` | Unlocks **Two Mark IIIs Attacking** (2- or 3-player), **Ogre Duel** (Mark III vs. Mark III), and **Dogpile**. *(Can reuse `ogre.stl` in a second filament color.)* |
-| **Mark I** | `4 AU` | Small, cheap early cybertank (`1 MB`, `4 AP`, `15` treads). Great for small skirmishes or mixing an Ogre into a conventional armor force via `13.03`. |
+| **Mark I** | `4 AU` | Small, cheap early cybertank (`1 MB`, `4 AP`, `18` treads). Great for small skirmishes or mixing an Ogre into a conventional armor force via `13.03`. |
 | **Mark II** | `8 AU` | Mid-weight escort/raider cybertank; fits easily into point-buy battles alongside tanks and GEVs. |
 | **Mark III-B** | `20 AU` | Up-gunned Mark III with **two Main Batteries** instead of one — fun step between Mark III and Mark V. |
 | **Fencer** / **Fencer-B** | `22 AU` / `23 AU` | Paneuropean missile-rack cybertank (`4` missile racks, light close-range guns; Fencer-B adds a heavier turret). Unlocks **Fencer Attack** and asymmetric Ogre Duels. |
