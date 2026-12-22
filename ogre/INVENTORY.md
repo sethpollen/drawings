@@ -1,13 +1,14 @@
 # Current Units
 
-| Unit | Qty | Color | Notes |
+| Unit | Gold Qty | Blue Qty | Notes |
 | :--- | :---: | :---: | :--- |
-| **OGRE** | **1** | Gray | Can be used for any OGRE type. |
-| **Infantry** | **45** | Gold | Counts as an individual squad. |
-| **Howitzer** | **4** | Gold | |
-| **Heavy Tank** | **8** | Gold | |
-| **Missile Tank** | **8** | Gold | |
-| **GEV** | **10** | Gold | |
-| **GEV** | **12** | Blue | |
-| **Command Post** | **1** | Gold | Can be used for any type of CP (mobile or hardened). |
-| **Command Post** | **1** | Blue | Can be used for any type of CP (mobile or hardened). |
+| **OGRE** | | | **1× Gray, 1× Black.** Can be used for any OGRE type. |
+| **Infantry** | **45** | | Counts as an individual squad. |
+| **Howitzer** | **4** | | |
+| **Mobile Howitzer** | **2** | | |
+| **Heavy Tank** | **8** | | |
+| **Superheavy Tank** | **2** | | |
+| **Missile Tank** | **8** | | |
+| **GEV** | **10** | **12** | |
+| **GEV-PC** | **6** | | |
+| **Command Post** | **1** | **1** | Can be used for any type of CP (mobile or hardened). |

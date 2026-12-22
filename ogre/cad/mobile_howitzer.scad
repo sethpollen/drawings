@@ -102,57 +102,57 @@ module mhwz_gustav_frame_raw(include_groove = true) {
                 hull() {
                     translate([sx * MHWZ_POD_X, sy * MHWZ_POD_Y, MHWZ_POD_H + 0.45])
                         cylinder(h = 1.6, r = 2.2, center = true, $fn = 24);
-                    translate([sx * gx, sy * (MHWZ_POD_Y - 0.6), 5.6])
-                        cube([3.0, 6.4, 3.0], center = true);
+                    translate([sx * gx, sy * (MHWZ_POD_Y - 0.6), 5.0])
+                        cube([3.0, 6.4, 4.2], center = true);
                 }
-                // Angled ~45-deg structural underside gusset brace from pod inner wall up to girder
+                // Heavy structural underside gusset brace from pod inner wall into thickened girder
                 hull() {
-                    translate([sx * (MHWZ_POD_X - MHWZ_POD_W/2 + 0.3), sy * MHWZ_POD_Y, 3.0])
+                    translate([sx * (MHWZ_POD_X - MHWZ_POD_W/2 + 0.3), sy * MHWZ_POD_Y, 2.5])
                         cube([1.2, 4.6, 1.8], center = true);
-                    translate([sx * gx, sy * (MHWZ_POD_Y - 0.4), 5.1])
-                        cube([2.6, 5.6, 2.2], center = true);
+                    translate([sx * gx, sy * (MHWZ_POD_Y - 0.4), 3.9])
+                        cube([2.6, 5.6, 2.8], center = true);
                 }
             }
         }
 
-        // 3. Twin Massive Longitudinal Schwerer Gustav Box-Girders (I-beam flanges + recessed truss webs!)
+        // 3. Twin Massive Longitudinal Schwerer Gustav Box-Girders (thickened 1.4 mm downward!)
         for (sx = [-1, 1]) {
             difference() {
                 union() {
-                    translate([sx * gx, 0, 5.45])
-                        cube([2.2, glen, 3.4], center = true);
-                    // Bold top & bottom I-beam flange rails (flush cleanly below z = deck_z = 7.4)
+                    translate([sx * gx, 0, 4.70])
+                        cube([2.2, glen, 4.90], center = true);
+                    // Bold top & bottom I-beam flange rails (top unchanged below deck_z; bottom lowered 1.4 mm post-scale!)
                     translate([sx * gx, 0, 6.95])
                         cube([3.0, glen + 0.6, 0.85], center = true);
-                    translate([sx * gx, 0, 3.90])
+                    translate([sx * gx, 0, 2.426])
                         cube([3.0, glen + 0.6, 0.85], center = true);
                     // Vertical riveted girder stiffener ribs along outer web
                     for (iy = [-9.6, -4.8, 0, 4.8, 9.6]) {
-                        translate([sx * (gx + 1.15), iy, 5.45])
-                            cube([0.75, 1.3, 3.1], center = true);
+                        translate([sx * (gx + 1.15), iy, 4.70])
+                            cube([0.75, 1.3, 4.50], center = true);
                     }
                 }
                 // Crisp recessed structural lightening bays in outer girder web (blind pockets, not holes!)
                 for (iy = [-7.2, -2.4, 2.4, 7.2]) {
-                    translate([sx * (gx + 1.05), iy, 5.45])
-                        cube([1.1, 2.8, 1.6], center = true);
+                    translate([sx * (gx + 1.05), iy, 4.70])
+                        cube([1.1, 2.8, 2.40], center = true);
                 }
             }
         }
 
-        // 4. Continuous Solid Full-Length Armored Carriage Deck (ZERO holes when viewed from above!)
+        // 4. Continuous Solid Full-Length Armored Carriage Deck (thickened 1.4 mm downward, ZERO top holes!)
         //    Spans continuously between both girders from front buffer beam (+13.4) to rear beam (-13.4)
         difference() {
             union() {
-                // Solid steel carriage deck slab spanning full length between girders (z = 4.0..deck_z)
-                translate([0, 0, 5.7])
-                    cube([gx * 2 + 0.4, glen - 0.4, 3.4], center = true);
+                // Solid steel carriage deck slab (z = 2.526..7.40 -> 2.40 mm post-scale ground clearance!)
+                translate([0, 0, 4.963])
+                    cube([gx * 2 + 0.4, glen - 0.4, 4.874], center = true);
 
-                // Heavy front & rear end buffer cross-beams integrated cleanly at y = ±12.6
-                translate([0,  12.4, 5.5])
-                    cube([gx * 2 + 2.4, 2.4, 3.3], center = true);
-                translate([0, -12.4, 5.5])
-                    cube([gx * 2 + 2.4, 2.4, 3.3], center = true);
+                // Heavy front & rear end buffer cross-beams (z = 2.376..7.15 -> 2.26 mm post-scale clearance!)
+                translate([0,  12.4, 4.763])
+                    cube([gx * 2 + 2.4, 2.4, 4.774], center = true);
+                translate([0, -12.4, 4.763])
+                    cube([gx * 2 + 2.4, 2.4, 4.774], center = true);
 
                 // Low forward armored driver/fire-director cupola on front prow (unmistakable +Y front!)
                 translate([0, 11.4, deck_z + 0.45])
@@ -161,11 +161,11 @@ module mhwz_gustav_frame_raw(include_groove = true) {
                         translate([0, -0.3, 0.95]) cube([4.8, 2.4, 0.85], center = true);
                     }
 
-                // Twin Gustav-style rear stabilizer bumper jacks on stern beam
+                // Twin Gustav-style rear stabilizer bumper jacks on stern beam (flush with girder bottom = 1.90 mm!)
                 for (sx = [-3.6, 3.6]) {
                     hull() {
-                        translate([sx, -13.5, 5.5]) cube([2.2, 2.2, 2.8], center = true);
-                        translate([sx, -14.8, 4.3]) cube([2.0, 1.6, 3.6], center = true);
+                        translate([sx, -13.5, 4.75]) cube([2.2, 2.2, 4.0], center = true);
+                        translate([sx, -14.8, 4.05]) cube([2.0, 1.6, 4.1], center = true);
                     }
                 }
 
