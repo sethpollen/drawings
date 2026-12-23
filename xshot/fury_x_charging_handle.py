@@ -134,6 +134,9 @@ PIN_SOCKET_TOP_Z = 8.10                      # Anchors 14 mm into top bridge (le
 PIN_LENGTH = (PIN_SOCKET_TOP_Z - HANDLE_BOT_Z) - 0.60  # 46.50 mm pin in 47.10 mm deep blind socket
 
 OUT_DIR = Path("/home/pollen/drawings/xshot")
+STL_DIR = OUT_DIR / "stl"            # Final production-run print STLs only
+STL_TEST_DIR = OUT_DIR / "stl_test"  # Test-fit gauge STLs
+STEP_DIR = OUT_DIR / "step"          # All B-Rep STEP files
 
 
 # =============================================================================
@@ -748,6 +751,9 @@ def orient_jaw_flat_on_outer_face(jaw_part):
 # =============================================================================
 
 OUT_DIR.mkdir(parents=True, exist_ok=True)
+STL_DIR.mkdir(parents=True, exist_ok=True)
+STL_TEST_DIR.mkdir(parents=True, exist_ok=True)
+STEP_DIR.mkdir(parents=True, exist_ok=True)
 
 main_body = build_main_handle_body()
 clamp_jaw = build_right_clamp_jaw()
@@ -766,38 +772,38 @@ assert abs(bb_body.max.Z - MOUNT_TOP_Z) < 0.05, f"Unexpected top Z: {bb_body.max
 assert abs((bb_body.max.Y - bb_body.min.Y) - MOUNT_LENGTH_Y) < 0.05, "Mount length mismatch"
 assert bb_jaw.max.Z < JAW_POCKET_CEIL_Z - 0.15, "Jaw vertical clearance violated"
 
-# --- Export Print-Ready Parts (oriented flat on Z = 0) ---
+# --- Export Final Production-Run Print Parts (STLs -> stl/, STEPs -> step/) ---
 body_print = orient_for_print(main_body, MOUNT_TOP_Z)
 body_print.label = "fury_x_handle_body_print"
 jaw_print = orient_jaw_flat_on_outer_face(clamp_jaw)
 jaw_print.label = "fury_x_clamp_jaw_print"
 
-export_step(body_print, str(OUT_DIR / "fury_x_handle_body_print.step"))
-export_stl(body_print, str(OUT_DIR / "fury_x_handle_body_print.stl"), tolerance=0.02, angular_tolerance=0.08)
+export_step(body_print, str(STEP_DIR / "fury_x_handle_body_print.step"))
+export_stl(body_print, str(STL_DIR / "fury_x_handle_body_print.stl"), tolerance=0.02, angular_tolerance=0.08)
 
-export_step(jaw_print, str(OUT_DIR / "fury_x_clamp_jaw_print.step"))
-export_stl(jaw_print, str(OUT_DIR / "fury_x_clamp_jaw_print.stl"), tolerance=0.02, angular_tolerance=0.08)
+export_step(jaw_print, str(STEP_DIR / "fury_x_clamp_jaw_print.step"))
+export_stl(jaw_print, str(STL_DIR / "fury_x_clamp_jaw_print.stl"), tolerance=0.02, angular_tolerance=0.08)
 
 # Export Print-Ready Reinforcing Pins (3x lying flat on Z = 0 for maximum longitudinal PLA strength!)
 pins_plate = Compound(children=pins_flat, label="fury_x_reinforcing_pins_print")
-export_step(pins_plate, str(OUT_DIR / "fury_x_reinforcing_pins_print.step"))
-export_stl(pins_plate, str(OUT_DIR / "fury_x_reinforcing_pins_print.stl"), tolerance=0.02, angular_tolerance=0.08)
+export_step(pins_plate, str(STEP_DIR / "fury_x_reinforcing_pins_print.step"))
+export_stl(pins_plate, str(STL_DIR / "fury_x_reinforcing_pins_print.stl"), tolerance=0.02, angular_tolerance=0.08)
 
-# Export Print-Ready Test-Fit Rail & Slide-Clearance Gauge (100% support-free!)
+# --- Export Test-Fit Rail & Slide-Clearance Gauge (STLs -> stl_test/, STEPs -> step/) ---
 g_body_print = orient_for_print(gauge_body, MOUNT_TOP_Z)
 g_body_print.label = "fury_x_rail_gauge_body_print"
 g_jaw_print = orient_jaw_flat_on_outer_face(gauge_jaw)
 g_jaw_print.label = "fury_x_rail_gauge_jaw_print"
 
-export_step(g_body_print, str(OUT_DIR / "fury_x_rail_gauge_body_print.step"))
-export_stl(g_body_print, str(OUT_DIR / "fury_x_rail_gauge_body_print.stl"), tolerance=0.02, angular_tolerance=0.08)
+export_step(g_body_print, str(STEP_DIR / "fury_x_rail_gauge_body_print.step"))
+export_stl(g_body_print, str(STL_TEST_DIR / "fury_x_rail_gauge_body_print.stl"), tolerance=0.02, angular_tolerance=0.08)
 
-export_step(g_jaw_print, str(OUT_DIR / "fury_x_rail_gauge_jaw_print.step"))
-export_stl(g_jaw_print, str(OUT_DIR / "fury_x_rail_gauge_jaw_print.stl"), tolerance=0.02, angular_tolerance=0.08)
+export_step(g_jaw_print, str(STEP_DIR / "fury_x_rail_gauge_jaw_print.step"))
+export_stl(g_jaw_print, str(STL_TEST_DIR / "fury_x_rail_gauge_jaw_print.stl"), tolerance=0.02, angular_tolerance=0.08)
 
 g_jaw_plate = g_jaw_print.moved(Location((24.0, 0.0, 0.0)))
 gauge_plate = Compound(children=[g_body_print, g_jaw_plate], label="fury_x_rail_gauge_plate")
-export_stl(gauge_plate, str(OUT_DIR / "fury_x_rail_gauge_plate_print.stl"), tolerance=0.02, angular_tolerance=0.08)
+export_stl(gauge_plate, str(STL_TEST_DIR / "fury_x_rail_gauge_plate_print.stl"), tolerance=0.02, angular_tolerance=0.08)
 
 # --- Return Full Assembly (with reinforcing pins + reference slide/rail + #8-32 hardware) ---
 assembly = Compound(
