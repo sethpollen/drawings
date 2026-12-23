@@ -110,7 +110,8 @@ JAW_INNER_LIP_Z = -5.90       # Matches body bottom for sturdy jaw hook tip wall
 LUG_POSITIONS_Y = (-15.0, -5.0, 5.0, 15.0)  # 4x integral solid recoil lugs in inner grooves 2..5
 LUG_WIDTH_Y = 4.90            # +0.30 mm wider than Rev 3 (4.60 -> 4.90 mm) for snug recoil-slot fit
 LUG_DEPTH_Z = 2.30            # Clears 3.00 mm slot floor by 0.70 mm
-LUG_WIDTH_X = 15.20           # Width across rail top flat
+LUG_LEFT_X = -13.00           # Extends deep into solid left body wall (continuous XY-fused ribs!)
+LUG_RIGHT_X = 8.00            # Stops 1.0 mm clear of BODY_RIGHT_STEP_X (9.0) & movable clamping jaw
 
 # --- Perpendicular Octagonal Prism Charging Handle (-X Left Side, 0° Sweep) ---
 HANDLE_AF = 26.00             # Octagon width across flats (26.0 mm flats / 28.14 mm across corners)
@@ -345,12 +346,14 @@ def build_main_handle_body():
     rail_cutter = _make_rail_and_jaw_pocket_cutter(MOUNT_LENGTH_Y)
     body = base_solid - rail_cutter
 
-    # --- 3.4 Add Integral Solid Recoil Lugs (in inner two Picatinny slots) ---
+    # --- 3.4 Add Integral Solid Recoil Lugs (merged laterally into left body wall!) ---
+    lug_w_x = LUG_RIGHT_X - LUG_LEFT_X
+    lug_cx = (LUG_LEFT_X + LUG_RIGHT_X) / 2.0
     for y_lug in LUG_POSITIONS_Y:
         with BuildPart() as bp_lug:
             lug_h = 1.0 + LUG_DEPTH_Z
-            with Locations((0.0, y_lug, 1.0 - lug_h / 2.0)):
-                Box(LUG_WIDTH_X, LUG_WIDTH_Y, lug_h)
+            with Locations((lug_cx, y_lug, 1.0 - lug_h / 2.0)):
+                Box(lug_w_x, LUG_WIDTH_Y, lug_h)
             bot_e = bp_lug.edges().filter_by(
                 lambda e: abs(e.center().Z - (-LUG_DEPTH_Z)) < 0.05
             )
@@ -681,10 +684,12 @@ def build_rail_test_gauge():
 
     g_body = g_base - _make_rail_and_jaw_pocket_cutter(gauge_len_y)
 
+    lug_w_x = LUG_RIGHT_X - LUG_LEFT_X
+    lug_cx = (LUG_LEFT_X + LUG_RIGHT_X) / 2.0
     with BuildPart() as bp_lug:
         lug_h = 1.0 + LUG_DEPTH_Z
-        with Locations((0.0, gauge_lug_y, 1.0 - lug_h / 2.0)):
-            Box(LUG_WIDTH_X, LUG_WIDTH_Y, lug_h)
+        with Locations((lug_cx, gauge_lug_y, 1.0 - lug_h / 2.0)):
+            Box(lug_w_x, LUG_WIDTH_Y, lug_h)
         bot_e = bp_lug.edges().filter_by(lambda e: abs(e.center().Z - (-LUG_DEPTH_Z)) < 0.05)
         chamfer(bot_e, length=0.6)
     g_body = g_body + bp_lug.part
