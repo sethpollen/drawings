@@ -1,12 +1,12 @@
-// Baseless Light GEV (LGEV: 1/2 D1 M4-3, 0.5 AU) — Sleek Single-Seat Hover-Dart Edition
-// Compact, narrow, high-speed scout hovercraft (~16.0 x 23.5 x 9.6 mm post-scale)
-// immediately distinguishable from the twin-sponson Gatling GEV (22.4 x 31.2 mm):
+// Baseless Light GEV (LGEV: 1/2 D1 M4-3, 0.5 AU) — Cheek-Pod Hover-Dart Edition
+// Compact, narrow, high-speed scout hovercraft (~16.4 x 25.7 x 10.7 mm post-scale)
+// immediately distinguishable from the twin-sponson Gatling GEV (21.3 x 30.4 mm):
 // pointed dart-nose fuselage, swept lateral hover-skirts, single central dorsal tail-fin,
-// recessed rear lift-fan, low central bubble canopy, and a crisp centerline nose autocannon.
+// recessed rear lift-fan, centered bubble canopy, and a starboard cheek-pod autocannon.
 //
 // Two-color split mode (-D 'PART="..."'):
 //   - "full"           : Original one-piece model (default)
-//   - "split_body"     : Gold dart fuselage + canopy + nose gun + lift-fan & dorsal fin (z=0)
+//   - "split_body"     : Gold dart fuselage + canopy + cheek-pod gun + lift-fan & dorsal fin (z=0)
 //   - "split_sponsons" : Gray swept side hover-skirts joined by flat under-hull bridge (z=0)
 //   - "assembled"      : Two-color assembled preview (gold body + gray sponsons)
 //   - "exploded"       : Two-color exploded assembly preview
@@ -18,13 +18,20 @@ $fn = 36;
 
 PART = "full"; // "full" | "split_body" | "split_sponsons" | "assembled" | "exploded" | "print_plate"
 
-// Split-assembly tolerances (pre-scale so post-scale is exact)
-LGEV_FIT_CLEAR    = 0.20 / ARMOR_SCALE;
-LGEV_Z_CLEAR      = 0.30 / ARMOR_SCALE;
+// Model scale factors: +3% uniform enlargement, plus +10% vertical stretch on chassis/sponsons/fan/fin
+// (nose autocannon stays uniformly scaled at 1.03x so its octagonal barrel & bore keep true 1:1 aspect ratio)
+LGEV_SCALE        = 1.03;
+LGEV_Z_STRETCH    = 1.10;
+LGEV_XY_SCALE     = ARMOR_SCALE * LGEV_SCALE;                  // 0.9785
+LGEV_Z_SCALE      = ARMOR_SCALE * LGEV_SCALE * LGEV_Z_STRETCH; // 1.07635
+
+// Split-assembly tolerances (pre-scale so post-scale clearances are exact)
+LGEV_FIT_CLEAR    = 0.20 / LGEV_XY_SCALE;
+LGEV_Z_CLEAR      = 0.30 / LGEV_Z_SCALE;
 LGEV_BRIDGE_Y1    = -2.2;
-LGEV_BRIDGE_Y2    =  3.4;               // 5.6 mm wide flat joining bridge
-LGEV_BRIDGE_H     =  2.6;               // Sturdy bridge height on z=0 (~2.47 mm post-scale)
-LGEV_SPONSON_IN_X =  4.52;              // Inner clearance plane (fuselage max |x|=4.30 -> 0.21 mm gap)
+LGEV_BRIDGE_Y2    =  3.4;               // 5.6 mm pre-scale flat joining bridge
+LGEV_BRIDGE_H     =  2.6;               // Sturdy bridge height on z=0 (~2.80 mm post-scale)
+LGEV_SPONSON_IN_X =  4.30 + 0.20 / LGEV_XY_SCALE; // Inner clearance plane (fuselage max |x|=4.30 -> 0.20 mm gap)
 
 module lgev_side_skirt(side = 1, include_junction = true) {
     // Sleek swept-back bed-seated hover-skirt nacelle (flat on z=0)
@@ -44,7 +51,8 @@ module lgev_side_skirt(side = 1, include_junction = true) {
     }
 }
 
-module lgev_core_body_raw() {
+// Chassis + lift-fan + dorsal fin + canopy (pre-scale; receives both 3% enlargement and 10% Z stretch)
+module lgev_chassis_raw() {
     union() {
         // 1. Sleek Pointed Dart-Nose Torpedo Fuselage (max |x| = 4.30 mm, flat on z=0)
         hull() {
@@ -92,38 +100,55 @@ module lgev_core_body_raw() {
                 translate([0,  1.8, 1.6]) cube([2.2, 2.0, 0.9], center = true);
             }
         }
+    }
+}
 
-        // 5. Centerline Nose Autocannon (chunky Ø >= 2.2 mm post-scale, zero fragility!)
-        translate([0, 6.2, 4.4]) {
-            // Compact dorsal receiver fairing smoothly into nose
-            hull() {
-                translate([0, -1.0, 0.2]) cube([3.2, 3.4, 2.2], center = true);
-                translate([0,  3.0, -0.4]) cube([2.2, 3.4, 1.8], center = true);
-            }
-            // Crisp octagonal autocannon barrel projecting cleanly past nose prow
-            translate([0, 2.0, 0.1])
-                rotate([-90, 0, 0])
-                    rotate([0, 0, 22.5]) {
-                        difference() {
-                            union() {
-                                cylinder(h = 4.6, r1 = 1.38, r2 = 1.25, $fn = 8);
-                                translate([0, 0, 4.0])
-                                    cylinder(h = 1.6, r1 = 1.55, r2 = 1.45, $fn = 8);
-                            }
-                            translate([0, 0, 4.7])
-                                cylinder(h = 1.1, r = 0.65, $fn = 16);
-                        }
+// 5. Starboard Cheek-Pod Autocannon (local origin at cheek mount; uniformly scaled 1:1!)
+module lgev_cheek_gun_raw() {
+    // Sleek armored cheek fairing blending into starboard forward hull (stays |x| <= 4.20,
+    // clearing gray sponson inner plane at 4.50 and sitting well above the underside bridge slot!)
+    hull() {
+        translate([-0.9, -2.6,  0.0]) cube([2.4, 4.2, 2.0], center = true);
+        translate([ 0.0,  0.4,  0.0]) cube([2.6, 4.6, 2.3], center = true);
+        translate([ 0.0,  3.2, -0.2]) cube([2.3, 2.4, 2.0], center = true);
+    }
+    // Crisp octagonal autocannon barrel projecting cleanly alongside the dart nose (Ø >= 2.3 mm post-scale)
+    translate([0.1, 2.8, 0.0])
+        rotate([-90, 0, 0])
+            rotate([0, 0, 22.5]) {
+                difference() {
+                    union() {
+                        cylinder(h = 5.4, r1 = 1.32, r2 = 1.18, $fn = 8);
+                        translate([0, 0, 4.4])
+                            cylinder(h = 1.6, r1 = 1.48, r2 = 1.40, $fn = 8);
                     }
-        }
+                    translate([0, 0, 5.05])
+                        cylinder(h = 1.1, r = 0.64, $fn = 16);
+                }
+            }
+}
+
+module lgev_core_body_scaled() {
+    union() {
+        // Chassis, lift-fan, dorsal fin & canopy: +3% uniform, then +10% vertical stretch
+        scale([LGEV_XY_SCALE, LGEV_XY_SCALE, LGEV_Z_SCALE])
+            lgev_chassis_raw();
+
+        // Starboard cheek-pod autocannon: +3% uniform scale only (preserves 1:1 barrel cross-section),
+        // welded cleanly to the starboard forward flank at stretched hull height
+        translate([2.90 * LGEV_XY_SCALE, 5.2 * LGEV_XY_SCALE, 4.15 * LGEV_Z_SCALE])
+            scale(LGEV_XY_SCALE)
+                lgev_cheek_gun_raw();
     }
 }
 
 module light_gev() {
-    scale(ARMOR_SCALE)
     union() {
-        lgev_core_body_raw();
-        lgev_side_skirt(1, include_junction = true);
-        lgev_side_skirt(-1, include_junction = true);
+        lgev_core_body_scaled();
+        scale([LGEV_XY_SCALE, LGEV_XY_SCALE, LGEV_Z_SCALE]) {
+            lgev_side_skirt(1, include_junction = true);
+            lgev_side_skirt(-1, include_junction = true);
+        }
     }
 }
 
@@ -133,10 +158,10 @@ module lgev_split_body() {
     slot_h   = LGEV_BRIDGE_H + LGEV_Z_CLEAR;
     entry_c  = 0.30;
 
-    scale(ARMOR_SCALE)
     difference() {
-        lgev_core_body_raw();
+        lgev_core_body_scaled();
 
+        scale([LGEV_XY_SCALE, LGEV_XY_SCALE, LGEV_Z_SCALE])
         union() {
             translate([0, slot_yc, slot_h / 2 - 0.05])
                 cube([14, slot_len, slot_h + 0.1], center = true);
@@ -155,7 +180,7 @@ module lgev_split_sponsons() {
     bridge_len = LGEV_BRIDGE_Y2 - LGEV_BRIDGE_Y1;
     chamfer    = 0.30;
 
-    scale(ARMOR_SCALE)
+    scale([LGEV_XY_SCALE, LGEV_XY_SCALE, LGEV_Z_SCALE])
     union() {
         difference() {
             union() {

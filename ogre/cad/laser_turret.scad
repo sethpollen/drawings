@@ -9,8 +9,7 @@
 //   - "split_base"    : Gray octagonal armored bunker emplacement with chamfered D-keyed
 //                       center alignment peg (100% support-free on z=0)
 //   - "split_emitter" : Gold faceted laser emitter dome + capacitor pods + horizontal focusing
-//                       cannon with self-supporting D-keyed underside socket (flat on z=0;
-//                       interchangeable with laser_tower.scad!)
+//                       cannon with self-supporting D-keyed underside socket (flat on z=0)
 //   - "assembled"     : Two-color assembled preview (gold emitter + gray base)
 //   - "exploded"      : Two-color exploded assembly preview
 //   - "print_plate"   : Both split parts in print orientation on z=0
@@ -21,7 +20,7 @@ $fn = 48;
 
 PART = "full"; // "full" | "split_base" | "split_emitter" | "assembled" | "exploded" | "print_plate"
 
-// Shared Laser Turret / Tower interface constants (pre-scale)
+// Laser Turret dimensions & interface constants (pre-scale)
 LSR_PAD_R        = 14.2;  // 28.4 mm point-to-point pre-scale (~24.9 mm flat-to-flat post-scale)
 LSR_BASE_H       = 6.4;   // Emplacement plinth top height (pre-scale)
 LSR_FIT_CLEAR    = 0.20 / ARMOR_SCALE;
