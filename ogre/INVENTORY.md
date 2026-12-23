@@ -3,7 +3,7 @@
 | Unit | Gold Qty | Blue Qty | Notes |
 | :--- | :---: | :---: | :--- |
 | **OGRE** | | | **1× Gray, 1× Black.** Can be used for any OGRE type. |
-| **Infantry** | **45** | | Counts as an individual squad. |
+| **Infantry** | **60** | | Counts as an individual squad. |
 | **Howitzer** | **4** | | |
 | **Mobile Howitzer** | **2** | | |
 | **Heavy Tank** | **8** | | |
