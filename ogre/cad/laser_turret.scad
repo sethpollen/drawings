@@ -1,15 +1,15 @@
-// Baseless Laser Turret (Section 12 — 15 SP, Range 30, intercepts Ogre missiles on 10+)
-// Low fortified octagonal armored emplacement (~24.9 x 29.0 x 15.6 mm post-scale) topped by
-// a faceted armored hemispherical energy emitter dome, twin ribbed capacitor pods, and a
-// HORIZONTAL straight-ahead hexagonal laser focusing cannon with stepped radiator rings,
-// self-supporting underside cooling fin strut, and concave emitter dish + focusing cone.
+// Baseless Laser Turret — "The All-Seeing Lens" (Section 12 — 15-40 SP, Range 30)
+// Imposing fortified octagonal armored emplacement (~32.9 x 33.0 x 24.7 mm post-scale) topped by
+// a giant gimbaled spherical focusing orb ("eyeball" lens with stepped concentric iris & pupil),
+// faceted octagonal rear armor cradle, and 3 thickened articulated mechanical claw-baffles
+// holding a chunky beveled focusing monocle ring out in front (+Y) over a sloped underside keel.
 //
 // Two-color split mode (-D 'PART="..."'):
 //   - "full"          : Original one-piece model (default)
 //   - "split_base"    : Gray octagonal armored bunker emplacement with chamfered D-keyed
 //                       center alignment peg (100% support-free on z=0)
-//   - "split_emitter" : Gold faceted laser emitter dome + capacitor pods + horizontal focusing
-//                       cannon with self-supporting D-keyed underside socket (flat on z=0)
+//   - "split_emitter" : Gold All-Seeing Lens emitter orb + faceted cradle + thickened 3-claw
+//                       monocle assembly with self-supporting D-keyed underside socket (flat on z=0)
 //   - "assembled"     : Two-color assembled preview (gold emitter + gray base)
 //   - "exploded"      : Two-color exploded assembly preview
 //   - "print_plate"   : Both split parts in print orientation on z=0
@@ -21,13 +21,13 @@ $fn = 48;
 PART = "full"; // "full" | "split_base" | "split_emitter" | "assembled" | "exploded" | "print_plate"
 
 // Laser Turret dimensions & interface constants (pre-scale)
-LSR_PAD_R        = 14.2;  // 28.4 mm point-to-point pre-scale (~24.9 mm flat-to-flat post-scale)
-LSR_BASE_H       = 6.4;   // Emplacement plinth top height (pre-scale)
-LSR_FIT_CLEAR    = 0.20 / ARMOR_SCALE;
+LSR_SCALE        = 1.254; // Heroic emplacement scale (-5% from 1.32; 32.9 mm FTF / 35.6 mm diag inside 38.65 mm plateau)
+LSR_PAD_R        = 14.2;  // 28.4 mm point-to-point pre-scale (~32.9 mm flat-to-flat / 35.6 mm diag post-scale)
+LSR_BASE_H       = 7.2;   // Fortified bunker plinth top height (pre-scale -> ~9.0 mm post-scale)
+LSR_FIT_CLEAR    = 0.20 / LSR_SCALE;
 LSR_PEG_R        = 3.8;   // D-keyed center alignment peg radius
 LSR_PEG_H        = 2.2;   // D-keyed peg height above base top
 LSR_PEG_FLAT_Y   = 2.9;   // Front (+Y) flat on D-key peg for unambiguous forward facing
-LSR_ELEV_DEG     = 0;     // Straight-ahead horizontal laser cannon!
 
 // 2D D-keyed peg cross-section (flat front +Y face locks emitter facing forward)
 module laser_peg_profile_2d(r = LSR_PEG_R, flat_y = LSR_PEG_FLAT_Y) {
@@ -46,20 +46,20 @@ module laser_turret_base_raw() {
     union() {
         difference() {
             rotate([0, 0, 22.5])
-                cylinder(h = pad_h, r1 = pad_r, r2 = pad_r - 2.0, $fn = 8);
+                cylinder(h = pad_h, r1 = pad_r, r2 = pad_r - 2.2, $fn = 8);
 
             // Recessed cooling vent louver niches on all 4 cardinal flanks
             for (a = [0 : 90 : 270]) {
                 rotate([0, 0, a])
                     translate([0, pad_r - 1.3, pad_h * 0.48])
-                        cube([6.6, 2.4, 2.4], center = true);
+                        cube([6.6, 2.4, 2.8], center = true);
             }
 
             // Crisp concentric deck recess ring around emitter turntable
             translate([0, 0, pad_h - 0.7])
                 difference() {
-                    cylinder(h = 0.9, r = 10.6, $fn = 36);
-                    cylinder(h = 0.9, r = 9.4, $fn = 36);
+                    cylinder(h = 0.9, r = 10.4, $fn = 36);
+                    cylinder(h = 0.9, r = 9.2, $fn = 36);
                 }
         }
 
@@ -69,95 +69,114 @@ module laser_turret_base_raw() {
                 hull() {
                     translate([0, pad_r - 1.2, 1.0])
                         cube([3.6, 3.0, 2.0], center = true);
-                    translate([0, pad_r - 2.6, pad_h - 0.8])
+                    translate([0, pad_r - 2.8, pad_h - 0.8])
                         cube([2.8, 2.4, 1.6], center = true);
                 }
         }
     }
 }
 
-// Reusable armored laser emitter dome + twin capacitor pods + HORIZONTAL focusing laser cannon
-// Seated with flat bottom plane at local z = 0!
+// Stepped concentric iris collar & protruding pupil lens dome (at orb local origin)
+module laser_lens_pupil_raw(r_orb = 6.2) {
+    translate([0, r_orb - 1.8, 0])
+        rotate([-90, 0, 0]) {
+            // Outer stepped iris bezel ring
+            difference() {
+                cylinder(h = 1.6, r1 = 3.6, r2 = 3.2);
+                translate([0, 0, 0.5])
+                    cylinder(h = 1.4, r1 = 2.4, r2 = 2.75);
+            }
+            // Inner protruding pupil collar + domed optical lens
+            cylinder(h = 2.2, r1 = 2.2, r2 = 1.6);
+            translate([0, 0, 2.0])
+                scale([1, 1, 0.68])
+                    sphere(r = 1.75);
+        }
+}
+
+// "The All-Seeing Lens" emitter assembly: giant gimbaled spherical focusing orb,
+// faceted rear armor cradle, and 3 thickened FDM-durable mechanical claw-baffles
+// gripping a beveled forward monocle focusing ring. Flat bottom at local z = 0!
 module laser_emitter_turret_raw() {
-    union() {
-        // 1. Low Turntable Collar & Armored Emitter Base Ring
-        cylinder(h = 1.6, r1 = 8.4, r2 = 8.0, $fn = 36);
+    orb_y = 0.8;
+    orb_z = 6.5;
+    orb_r = 6.2;
 
-        // 2. Faceted Armored Hemispherical Energy Dome
-        translate([0, -0.4, 1.4]) {
-            rotate([0, 0, 22.5])
-                cylinder(h = 4.4, r1 = 7.6, r2 = 6.8, $fn = 8);
-            translate([0, 0, 4.3])
-                rotate([0, 0, 22.5])
-                    cylinder(h = 3.2, r1 = 6.8, r2 = 3.8, $fn = 8);
-            translate([0, -1.0, 7.3])
-                cylinder(h = 1.3, r1 = 2.6, r2 = 1.8, $fn = 16);
-        }
+    intersection() {
+        union() {
+            // 1. Low Turntable Collar & Armored Emitter Base Ring
+            cylinder(h = 1.8, r1 = 8.4, r2 = 8.0, $fn = 36);
 
-        // 3. Twin Side Capacitor / Heat-Sink Pods flanking the dome
-        for (sx = [-7.2, 7.2]) {
+            // 2. Faceted Octagonal Rear Armor Cradle hugging the giant focusing orb
             hull() {
-                translate([sx * 0.86, -0.8, 1.2]) cube([2.8, 8.2, 2.4], center = true);
-                translate([sx, -1.0, 3.8])        cube([3.2, 8.8, 3.8], center = true);
-                translate([sx * 0.90, -1.2, 6.2]) cube([2.4, 7.0, 1.4], center = true);
+                translate([0, -1.8, 1.8])
+                    rotate([0, 0, 22.5])
+                        cylinder(h = 2.4, r = 7.7, $fn = 8);
+                translate([0, -4.8, 6.2])
+                    cube([10.8, 5.4, 5.4], center = true);
+                translate([0, -4.2, 9.4])
+                    cube([7.8, 4.0, 1.6], center = true);
             }
-            for (iy = [-3.6, -1.2, 1.2]) {
-                translate([sx + (sx > 0 ? 1.4 : -1.4), iy, 3.8])
-                    cube([0.9, 1.2, 3.4], center = true);
-            }
-        }
 
-        // Rear armored power-capacitor bustle counterbalancing the horizontal cannon
-        hull() {
-            translate([0, -5.8, 1.2]) cube([7.6, 3.6, 2.4], center = true);
-            translate([0, -7.8, 4.0]) cube([7.2, 4.0, 4.2], center = true);
-            translate([0, -6.6, 6.4]) cube([5.8, 3.2, 1.6], center = true);
-        }
+            // 3. Giant Spherical Focusing Orb + Stepped Iris/Pupil + Thickened 3-Claw Monocle
+            translate([0, orb_y, orb_z]) {
+                // Main spherical orb with recessed forward iris socket
+                difference() {
+                    sphere(r = orb_r);
+                    translate([0, orb_r - 1.3, 0])
+                        rotate([-90, 0, 0])
+                            cylinder(h = 2.6, r1 = 3.4, r2 = 4.0);
+                }
+                laser_lens_pupil_raw(orb_r);
 
-        // 4. Self-Supporting Angled Underside Emitter Cradle Strut (for clean horizontal FDM print!)
-        hull() {
-            translate([0,  6.2, 0.9]) cube([4.4, 3.2, 1.8], center = true);
-            translate([0,  9.2, 3.4]) cube([3.4, 6.4, 2.2], center = true);
-            translate([0, 12.8, 4.0]) cube([2.4, 4.6, 1.4], center = true);
-        }
-
-        // 5. Straight-Ahead Horizontal Hexagonal Focusing Laser Emitter Cannon + Concave Dish
-        translate([0, 2.6, 4.5]) {
-            rotate([LSR_ELEV_DEG, 0, 0]) {
-                rotate([-90, 0, 0]) {
-                    // Heavy armored horizontal emitter collar
-                    rotate([0, 0, 30])
-                        cylinder(h = 5.4, r1 = 3.5, r2 = 3.1, $fn = 6);
-
-                    // Stepped heat-radiator cooling rings along focusing tube
-                    for (rz = [5.2, 7.6, 10.0]) {
-                        translate([0, 0, rz])
-                            rotate([0, 0, 30])
-                                cylinder(h = 1.3, r = 3.1, $fn = 6);
-                    }
-                    // Inner focusing barrel tube
-                    translate([0, 0, 5.0])
-                        cylinder(h = 7.2, r = 2.4, $fn = 24);
-
-                    // Flared Hexagonal Emitter Lens Shroud with Concave Dish & Focusing Crystal Cone
-                    translate([0, 0, 11.2]) {
+                // Thickened beveled forward focusing monocle ring (2.2 mm radial wall, 2.9 mm depth pre-scale)
+                translate([0, 9.5, 0])
+                    rotate([-90, 0, 0])
                         difference() {
-                            rotate([0, 0, 30])
-                                cylinder(h = 3.2, r1 = 2.8, r2 = 3.55, $fn = 6);
-                            translate([0, 0, 1.3])
-                                cylinder(h = 2.2, r1 = 1.4, r2 = 2.7, $fn = 24);
+                            union() {
+                                cylinder(h = 0.75, r1 = 4.6, r2 = 5.2);
+                                translate([0, 0, 0.75])
+                                    cylinder(h = 1.4, r = 5.2);
+                                translate([0, 0, 2.15])
+                                    cylinder(h = 0.75, r1 = 5.2, r2 = 4.65);
+                            }
+                            translate([0, 0, -0.4])
+                                cylinder(h = 3.7, r = 3.0);
                         }
-                        translate([0, 0, 1.1])
-                            cylinder(h = 2.2, r1 = 1.15, r2 = 0.55, $fn = 12);
+
+                // 3 thickened articulated mechanical claw-baffles (two upper shoulders + bottom brace)
+                // Minimum cross-section >= 2.6 mm pre-scale (~2.5 mm post-scale -> rock-solid in PLA!)
+                for (a = [90, 210, 330]) {
+                    rotate([0, a, 0]) {
+                        // Heavy rear shoulder housing anchored into orb & rear armor cradle
+                        hull() {
+                            translate([5.6, -1.8, 0]) cube([3.2, 5.8, 3.2], center = true);
+                            translate([6.4,  4.2, 0]) cube([2.9, 5.0, 2.9], center = true);
+                        }
+                        // Thickened forward forearm gripping deep into the monocle ring bezel
+                        hull() {
+                            translate([6.4,  4.2, 0]) cube([2.9, 3.8, 2.9], center = true);
+                            translate([4.4, 10.9, 0]) cube([2.6, 3.0, 2.6], center = true);
+                        }
                     }
                 }
             }
+
+            // 4. Reinforced Sloped Underside Keel Strut (flat on z=0, bridges solidly into monocle underside!)
+            hull() {
+                translate([0,  4.8, 0.9]) cube([5.6, 4.8, 1.8], center = true);
+                translate([0, 10.8, 2.4]) cube([4.2, 4.4, 2.4], center = true);
+            }
         }
+
+        // Guarantee strictly flat bottom contact plane at z = 0 (clips bottom claw cleanly flush!)
+        translate([0, 0, 25])
+            cube([60, 60, 50], center = true);
     }
 }
 
 module laser_turret() {
-    scale(ARMOR_SCALE)
+    scale(LSR_SCALE)
     union() {
         laser_turret_base_raw();
         translate([0, 0, LSR_BASE_H - 0.2])
@@ -169,7 +188,7 @@ module laser_turret_split_base() {
     pad_h   = LSR_BASE_H;
     chamfer = 0.5;
 
-    scale(ARMOR_SCALE)
+    scale(LSR_SCALE)
     union() {
         laser_turret_base_raw();
 
@@ -193,7 +212,7 @@ module laser_split_emitter_print() {
     hole_h  = LSR_PEG_H + 0.35;
     entry_c = 0.35;
 
-    scale(ARMOR_SCALE)
+    scale(LSR_SCALE)
     difference() {
         laser_emitter_turret_raw();
 
@@ -228,15 +247,15 @@ if (PART == "full") {
     laser_split_emitter_print();
 } else if (PART == "assembled") {
     color(PREVIEW_GRAY) laser_turret_split_base();
-    translate([0, 0, LSR_BASE_H * ARMOR_SCALE + 0.02])
+    translate([0, 0, LSR_BASE_H * LSR_SCALE + 0.02])
         color(PREVIEW_GOLD) laser_split_emitter_print();
 } else if (PART == "exploded") {
     color(PREVIEW_GRAY) laser_turret_split_base();
-    translate([0, 0, LSR_BASE_H * ARMOR_SCALE + 9])
+    translate([0, 0, LSR_BASE_H * LSR_SCALE + 10])
         color(PREVIEW_GOLD) laser_split_emitter_print();
 } else if (PART == "print_plate") {
-    translate([-16, 0, 0])
+    translate([-21, 0, 0])
         color(PREVIEW_GRAY) laser_turret_split_base();
-    translate([16, 0, 0])
+    translate([21, 0, 0])
         color(PREVIEW_GOLD) laser_split_emitter_print();
 }

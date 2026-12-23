@@ -75,51 +75,62 @@ SIDE_CLEARANCE_X = 2.00       # Close-hugging side clearance gap to drop leg inn
 DROP_INNER_X = -(SLIDE_WIDTH_X / 2.0 + SIDE_CLEARANCE_X)  # -22.50 mm (4.0 mm inward from Rev 3)
 DROP_LEG_THICK_X = 12.00      # Sturdy 90° drop leg thickness in X (mm)
 DROP_OUTER_X = DROP_INNER_X - DROP_LEG_THICK_X            # -34.50 mm
-DROP_LEG_LOWER_Y = 36.00      # Lower drop leg width in Y (tapers smoothly from 44.0 mm rail mount)
+DROP_LEG_LOWER_Y = 44.00      # Lower drop leg width in Y (tapers smoothly from 64.0 mm rail mount)
 HANDLE_DROP_Z = -30.00        # Handle centerline Z: 30.0 mm below Picatinny rail top (Z = 0)
 
 # --- FDM Fit & Clamping Clearances (PLA, 0.4 mm nozzle) ---
 RAIL_FIT_CLR_X = 0.20         # Horizontal fit clearance on left fixed dovetail (mm)
 JAW_FIT_CLR_X = 0.15          # Nominal horizontal clearance on right movable dovetail (mm)
-JAW_CLAMP_GAP_X = 0.70        # Reduced 0.70 mm from 1.40 mm (closes 0.8 mm gap to ~0.1 mm anti-cant stop)
+JAW_CLAMP_GAP_X = 0.60        # Tightened another 0.10 mm (0.70 -> 0.60 mm) to eliminate remaining clamp gap
 JAW_TOP_CLR_Z = 0.20          # Vertical clearance between jaw top and body pocket ceiling (mm)
 
 # --- #8-32 SAE Machine Screw & Hex Nut Hardware ---
 # ASME B18.6.3 / B18.2.2: #8 major dia = 4.166 mm (0.164"), pan head max = 8.18 mm (0.322")
 # #8-32 hex nut WAF = 8.731 mm (11/32"), corner dia = 10.08 mm, thick = 3.175 mm (1/8")
-BOLT_POSITIONS_Y = (-15.0, 15.0)  # 30.0 mm spacing (engages Picatinny slots 1 & 4)
+BOLT_POSITIONS_Y = (-25.0, 25.0)  # 50.0 mm spacing (engages outermost Picatinny grooves 1 & 6)
 BOLT_Z = -0.60                # Clears 3.00 mm slot floor (screw bottom at -2.68 mm)
 BOLT_HOLE_DIA = 4.55          # FDM clearance hole for #8 screw (mm)
 NUT_WAF = 9.00                # Snug hex nut trap width across flats (mm)
 NUT_SLOT_THICK = 3.70         # Axial slot width for 3.175 mm thick #8-32 hex nut (mm)
 NUT_SEAT_X = -14.50           # Load-bearing seating face (3.70 mm wall outside left rail peak)
 SCREW_TIP_BORE_DIA = 4.80     # Through-clearance bore behind nut (exits left outer face)
-SCREW_TIP_BORE_END_X = DROP_OUTER_X - 2.0  # Passes all the way through (-38.5 mm) for any screw length!
+SCREW_TIP_BORE_END_X = DROP_OUTER_X - 2.0  # Passes all the way through (-34.5 mm) for any screw length!
 
-# --- Top Mount Block & Integral Recoil Lugs ---
-MOUNT_LENGTH_Y = 44.0         # Spans 4 Picatinny slots (-15, -5, +5, +15)
+# --- Top Mount Block & Integral Recoil Lugs (Full 6-Groove / 7-Tooth Engagement) ---
+MOUNT_LENGTH_Y = 64.0         # Covers all 6 grooves (-25..-5,+5..+25) and all 7 teeth (-30..+30)
 MOUNT_TOP_Z = 12.10           # Flat top face (bed face when printed upside down)
 MOUNT_BOTTOM_Z = -5.90        # Underside of top bridge & left rail hook (recesses #8 hex nut)
-MOUNT_RIGHT_OUTER_X = 14.00   # Flat outer washer seating face (3.25 mm solid wall outside rail peak)
-BODY_RIGHT_STEP_X = 8.90      # Shifted +0.70 mm rightward to close clamp gap (~0.1 mm stop on Fury X rail)
+MOUNT_RIGHT_OUTER_X = 16.00   # +2.0 mm thicker jaw (5.25 mm solid wall outside rail peak; 7.4 mm total)
+BODY_RIGHT_STEP_X = 9.00      # Shifted +0.10 mm rightward (8.90 -> 9.00 mm) for zero-cant flush clamp stop
 JAW_POCKET_CEIL_Z = 5.80      # Ceiling of right jaw pocket (clears up to 11.1 mm #8 flat washer)
 JAW_TOP_Z = JAW_POCKET_CEIL_Z - JAW_TOP_CLR_Z  # +5.60 mm
 JAW_BOTTOM_Z = -7.00          # Flat landing down to -6.20 mm for up to 11.1 mm (7/16") flat washers
 JAW_INNER_LIP_Z = -5.90       # Matches body bottom for sturdy jaw hook tip wall
 
-LUG_POSITIONS_Y = (-5.0, 5.0) # Two integral solid recoil lugs in inner Picatinny slots
+LUG_POSITIONS_Y = (-15.0, -5.0, 5.0, 15.0)  # 4x integral solid recoil lugs in inner grooves 2..5
 LUG_WIDTH_Y = 4.90            # +0.30 mm wider than Rev 3 (4.60 -> 4.90 mm) for snug recoil-slot fit
 LUG_DEPTH_Z = 2.30            # Clears 3.00 mm slot floor by 0.70 mm
 LUG_WIDTH_X = 15.20           # Width across rail top flat
 
 # --- Perpendicular Octagonal Prism Charging Handle (-X Left Side, 0° Sweep) ---
-HANDLE_AF = 18.00             # Octagon width across flats in both Y and Z (mm)
-HANDLE_TOP_Z = HANDLE_DROP_Z + HANDLE_AF / 2.0  # -21.00 mm
-HANDLE_BOT_Z = HANDLE_DROP_Z - HANDLE_AF / 2.0  # -39.00 mm
-HANDLE_STICKOUT_X = 55.00     # Clear perpendicular stick-out past drop leg outer face (-38.5 -> -93.5)
-HANDLE_ROOT_FLARE_Y = 28.00   # Reinforced root width at drop leg (tapers smoothly to 18.0 mm)
-HANDLE_ROOT_FLARE_LEN = 8.00  # Axial length of faceted root flare along -X
-HANDLE_END_CHAMFER = 1.50     # 45° perimeter chamfer on outer octagonal tip
+HANDLE_AF = 26.00             # Octagon width across flats (26.0 mm flats / 28.14 mm across corners)
+HANDLE_TOP_Z = HANDLE_DROP_Z + HANDLE_AF / 2.0  # -17.00 mm
+HANDLE_BOT_Z = HANDLE_DROP_Z - HANDLE_AF / 2.0  # -43.00 mm
+HANDLE_STICKOUT_X = 65.00     # Clear perpendicular stick-out past drop leg outer face (-34.5 -> -99.5)
+HANDLE_ROOT_FLARE_Y = 30.00   # Compact root stress-relief flare (2.0 mm/side -> keeps hand tight to gun)
+HANDLE_ROOT_FLARE_LEN = 3.50  # Short 3.5 mm axial flare (61.5 mm straight 26 mm octagonal grip)
+HANDLE_END_CHAMFER = 2.00     # 45° perimeter chamfer on outer octagonal tip
+
+# --- Vertical PLA Reinforcing Pins ("Rebar" against Z-layer delamination in drop leg) ---
+# Printed lying flat on the bed so continuous longitudinal PLA extrusions stitch the lower
+# handle root directly into the solid top Picatinny bridge.
+PIN_X = (DROP_INNER_X + DROP_OUTER_X) / 2.0  # -28.50 mm (dead center of 12.0 mm drop leg)
+PIN_POSITIONS_Y = (-13.00, 0.00, 13.00)      # 3x wide-spaced pins between #8-32 bolts (>=5.8 mm walls)
+PIN_SIZE = 6.00                              # 6.0 x 6.0 mm thick chamfered square pin
+PIN_CHAMFER = 1.20                           # 45° corner chamfers (also act as glue/air relief channels)
+PIN_SOCKET_CLR = 0.20                        # Per-side slip/glue clearance (socket = 6.40 x 6.40 mm)
+PIN_SOCKET_TOP_Z = 8.10                      # Anchors 14 mm into top bridge (leaves 4.0 mm unbroken roof)
+PIN_LENGTH = (PIN_SOCKET_TOP_Z - HANDLE_BOT_Z) - 0.60  # 46.50 mm pin in 47.10 mm deep blind socket
 
 OUT_DIR = Path("/home/pollen/drawings/xshot")
 
@@ -267,8 +278,8 @@ def build_main_handle_body():
         (DROP_INNER_X, HANDLE_BOT_Z + 2.0),
         (DROP_INNER_X - 2.0, HANDLE_BOT_Z),
         (DROP_OUTER_X, HANDLE_BOT_Z),
-        (DROP_OUTER_X, MOUNT_TOP_Z - 5.0),
-        (DROP_OUTER_X + 5.0, MOUNT_TOP_Z),
+        (DROP_OUTER_X, MOUNT_TOP_Z - 3.5),
+        (DROP_OUTER_X + 3.5, MOUNT_TOP_Z),
     ]
     with BuildSketch(Plane.XZ) as sk_arm:
         Polygon(*arm_pts, align=None)
@@ -373,7 +384,34 @@ def build_main_handle_body():
         )
         body = body - bolt_hole - nut_pocket - tip_bore
 
-    # --- 3.6 Subtle 42° Longitudinal Sight Alignment Groove on Top Bridge ---
+    # --- 3.6 Cut 2x Vertical Reinforcing Pin Sockets (opening from bottom Z = -39.0 up to +8.1) ---
+    # When printed upside down, these open straight UP (zero overhangs / zero supports).
+    socket_size = PIN_SIZE + 2.0 * PIN_SOCKET_CLR  # 6.40 mm
+    socket_depth = PIN_SOCKET_TOP_Z - HANDLE_BOT_Z # 47.10 mm
+    for y_pin in PIN_POSITIONS_Y:
+        with BuildSketch(Plane.XY) as sk_sock:
+            with Locations((PIN_X, y_pin)):
+                Rectangle(socket_size, socket_size)
+            chamfer(sk_sock.vertices(), length=0.60)
+        sock_cut = extrude(
+            sk_sock.sketch.moved(Location((0.0, 0.0, HANDLE_BOT_Z - 1.0))),
+            amount=socket_depth + 1.0,
+        )
+        # Subtle 0.8 mm entry lead-in bevel at Z = HANDLE_BOT_Z for easy glue-in insertion
+        with BuildSketch(Plane.XY) as sk_lead:
+            with Locations((PIN_X, y_pin)):
+                Rectangle(socket_size + 1.4, socket_size + 1.4)
+            chamfer(sk_lead.vertices(), length=0.90)
+        lead_cut = loft(
+            [
+                sk_lead.sketch.moved(Location((0.0, 0.0, HANDLE_BOT_Z - 0.1))),
+                sk_sock.sketch.moved(Location((0.0, 0.0, HANDLE_BOT_Z + 0.7))),
+            ],
+            ruled=True,
+        )
+        body = body - sock_cut - lead_cut
+
+    # --- 3.7 Subtle 42° Longitudinal Sight Alignment Groove on Top Bridge ---
     with BuildSketch(Plane.XZ) as sk_sight:
         Polygon(
             (-2.0, MOUNT_TOP_Z + 0.5),
@@ -445,15 +483,12 @@ def build_right_clamp_jaw(length_y: float = MOUNT_LENGTH_Y, bolt_ys=BOLT_POSITIO
     if outer_bot:
         jaw = chamfer(outer_bot, length=0.8)
 
-    # Straight through-holes only (no counterbore) so washers / lock washers seat flat
+    # Straight circular through-holes (no counterbore, no teardrop needed since jaw prints flat on outer face!)
     for y_bolt in bolt_ys:
-        hole = _make_bolt_teardrop_cutter(
-            radius=BOLT_HOLE_DIA / 2.0,
-            x_start=x_inner_lip - 2.0,
-            x_end=MOUNT_RIGHT_OUTER_X + 2.0,
-            y_pos=y_bolt,
-            z_pos=BOLT_Z,
-            apex_extra=0.50,
+        hole_len = (MOUNT_RIGHT_OUTER_X + 2.0) - (x_inner_lip - 2.0)
+        hole_cx = ((MOUNT_RIGHT_OUTER_X + 2.0) + (x_inner_lip - 2.0)) / 2.0
+        hole = Cylinder(radius=BOLT_HOLE_DIA / 2.0, height=hole_len).moved(
+            Location((hole_cx, y_bolt, BOLT_Z), (0, 90, 0))
         )
         jaw = jaw - hole
 
@@ -463,11 +498,54 @@ def build_right_clamp_jaw(length_y: float = MOUNT_LENGTH_Y, bolt_ys=BOLT_POSITIO
 
 
 # =============================================================================
+# 4B. BUILD VERTICAL PLA REINFORCING PINS (Printed Flat for Max Longitudinal Strength)
+# =============================================================================
+
+def build_reinforcing_pins():
+    """
+    Build 2x thick 6.0 x 6.0 mm chamfered PLA reinforcing pins (46.5 mm long).
+    - Returned in assembled vertical position inside the drop leg for assembly verification.
+    - Exported lying flat on Z = 0 (fury_x_reinforcing_pins_print.stl) so continuous XY
+      filament extrusions run along the full 46.5 mm pin length!
+    """
+    pins_assembled = []
+    pins_flat = []
+
+    for idx, y_pin in enumerate(PIN_POSITIONS_Y, start=1):
+        with BuildSketch(Plane.XY) as sk_pin:
+            Rectangle(PIN_SIZE, PIN_SIZE)
+            chamfer(sk_pin.vertices(), length=PIN_CHAMFER)
+        pin_raw = extrude(sk_pin.sketch, amount=PIN_LENGTH)
+        # 0.8 mm end chamfers on top & bottom for effortless glue-in insertion
+        end_e = pin_raw.edges().filter_by(
+            lambda e: abs(e.center().Z) < 0.05 or abs(e.center().Z - PIN_LENGTH) < 0.05
+        )
+        if end_e:
+            pin_raw = chamfer(end_e, length=0.80)
+
+        # Assembled position inside drop leg (flush with bottom Z = -39.0, 0.6 mm glue clearance at top)
+        pin_asm = pin_raw.moved(Location((PIN_X, y_pin, HANDLE_BOT_Z + 0.10)))
+        pin_asm.label = f"reinforcing_pin_{idx}"
+        pin_asm.color = Color(0.20, 0.56, 0.85)  # Accent blue to distinguish reinforcing pins
+        pins_assembled.append(pin_asm)
+
+        # Print orientation: rotate 90° around Y so pin lies flat along +X on Z = 0
+        pin_p = pin_raw.moved(Rot(0, 90, 0))
+        bb = pin_p.bounding_box()
+        y_offset = (idx - 1) * (PIN_SIZE + 6.0)
+        pin_p = pin_p.moved(Location((-bb.min.X, y_offset, -bb.min.Z)))
+        pin_p.label = f"reinforcing_pin_{idx}_print"
+        pins_flat.append(pin_p)
+
+    return pins_assembled, pins_flat
+
+
+# =============================================================================
 # 5. REFERENCE VISUALIZATION HARDWARE (45 mm Slide + Picatinny Rail + #8-32)
 # =============================================================================
 
-def build_reference_rail_and_slide(length_y: float = 64.0):
-    """Reference MIL-STD-1913 Picatinny rail + 45.0 mm wide schematic Fury X slide envelope."""
+def build_reference_rail_and_slide(length_y: float = 65.0):
+    """Reference MIL-STD-1913 Picatinny rail (6 grooves / 7 teeth) + schematic Fury X slide."""
     half_top = RAIL_WIDTH_TOP / 2.0
     half_peak = RAIL_WIDTH_PEAK / 2.0
     z_peak = -RAIL_BEVEL_H
@@ -487,6 +565,7 @@ def build_reference_rail_and_slide(length_y: float = 64.0):
         Polygon(*pts, align=None)
     rail = extrude(sk.sketch.moved(Location((0.0, length_y / 2.0, 0.0))), amount=length_y)
 
+    # Cut all 6 standard recoil grooves (-25, -15, -5, +5, +15, +25) leaving 7 full teeth (-30..+30)
     for y_slot in (-25.0, -15.0, -5.0, 5.0, 15.0, 25.0):
         if abs(y_slot) < length_y / 2.0:
             slot_box = Box(RAIL_WIDTH_PEAK + 4.0, RAIL_SLOT_WIDTH, RAIL_SLOT_DEPTH + 1.0).moved(
@@ -494,8 +573,9 @@ def build_reference_rail_and_slide(length_y: float = 64.0):
             )
             rail = rail - slot_box
 
-    # Schematic 45.0 mm wide upper slide body below rail base
-    sw = SLIDE_WIDTH_X / 2.0  # 22.50 mm
+    # Schematic upper slide body below rail base (slightly longer than rail for visual context)
+    slide_len = length_y + 16.0
+    sw = SLIDE_WIDTH_X / 2.0
     with BuildSketch(Plane.XZ) as sk_s:
         Polygon(
             (-sw + 4.0, RAIL_BASE_Z),
@@ -506,7 +586,7 @@ def build_reference_rail_and_slide(length_y: float = 64.0):
             (-sw, RAIL_BASE_Z - 4.0),
             align=None,
         )
-    slide = extrude(sk_s.sketch.moved(Location((0.0, length_y / 2.0, 0.0))), amount=length_y)
+    slide = extrude(sk_s.sketch.moved(Location((0.0, slide_len / 2.0, 0.0))), amount=slide_len)
 
     blaster_ref = rail + slide
     blaster_ref.label = "ref_fury_x_45mm_slide_and_rail"
@@ -647,6 +727,17 @@ def orient_for_print(part, flat_top_z: float):
     return flipped.moved(Location((0.0, 0.0, -bb.min.Z)))
 
 
+def orient_jaw_flat_on_outer_face(jaw_part):
+    """
+    Rotate clamping jaw +90° around Y so its broad flat outer washer face (+X)
+    sits flush on Z = 0 (Picatinny dovetail groove facing straight UP: 0% overhangs,
+    vertical round screw holes, continuous XY strands along clamping bend!).
+    """
+    rotated = jaw_part.moved(Rot(0, 90, 0))
+    bb = rotated.bounding_box()
+    return rotated.moved(Location((-bb.min.X, 0.0, -bb.min.Z)))
+
+
 # =============================================================================
 # 7. GENERATE, ASSERT & EXPORT ALL DELIVERABLES
 # =============================================================================
@@ -655,6 +746,7 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 main_body = build_main_handle_body()
 clamp_jaw = build_right_clamp_jaw()
+pins_assembled, pins_flat = build_reinforcing_pins()
 ref_blaster = build_reference_rail_and_slide()
 ref_hw = build_reference_no8_hardware()
 
@@ -672,7 +764,7 @@ assert bb_jaw.max.Z < JAW_POCKET_CEIL_Z - 0.15, "Jaw vertical clearance violated
 # --- Export Print-Ready Parts (oriented flat on Z = 0) ---
 body_print = orient_for_print(main_body, MOUNT_TOP_Z)
 body_print.label = "fury_x_handle_body_print"
-jaw_print = orient_for_print(clamp_jaw, JAW_TOP_Z)
+jaw_print = orient_jaw_flat_on_outer_face(clamp_jaw)
 jaw_print.label = "fury_x_clamp_jaw_print"
 
 export_step(body_print, str(OUT_DIR / "fury_x_handle_body_print.step"))
@@ -681,10 +773,15 @@ export_stl(body_print, str(OUT_DIR / "fury_x_handle_body_print.stl"), tolerance=
 export_step(jaw_print, str(OUT_DIR / "fury_x_clamp_jaw_print.step"))
 export_stl(jaw_print, str(OUT_DIR / "fury_x_clamp_jaw_print.stl"), tolerance=0.02, angular_tolerance=0.08)
 
+# Export Print-Ready Reinforcing Pins (3x lying flat on Z = 0 for maximum longitudinal PLA strength!)
+pins_plate = Compound(children=pins_flat, label="fury_x_reinforcing_pins_print")
+export_step(pins_plate, str(OUT_DIR / "fury_x_reinforcing_pins_print.step"))
+export_stl(pins_plate, str(OUT_DIR / "fury_x_reinforcing_pins_print.stl"), tolerance=0.02, angular_tolerance=0.08)
+
 # Export Print-Ready Test-Fit Rail & Slide-Clearance Gauge (100% support-free!)
 g_body_print = orient_for_print(gauge_body, MOUNT_TOP_Z)
 g_body_print.label = "fury_x_rail_gauge_body_print"
-g_jaw_print = orient_for_print(gauge_jaw, JAW_TOP_Z)
+g_jaw_print = orient_jaw_flat_on_outer_face(gauge_jaw)
 g_jaw_print.label = "fury_x_rail_gauge_jaw_print"
 
 export_step(g_body_print, str(OUT_DIR / "fury_x_rail_gauge_body_print.step"))
@@ -697,9 +794,9 @@ g_jaw_plate = g_jaw_print.moved(Location((24.0, 0.0, 0.0)))
 gauge_plate = Compound(children=[g_body_print, g_jaw_plate], label="fury_x_rail_gauge_plate")
 export_stl(gauge_plate, str(OUT_DIR / "fury_x_rail_gauge_plate_print.stl"), tolerance=0.02, angular_tolerance=0.08)
 
-# --- Return Full Assembly (with 45 mm reference slide + rail + #8-32 hardware) ---
+# --- Return Full Assembly (with reinforcing pins + reference slide/rail + #8-32 hardware) ---
 assembly = Compound(
-    children=[main_body, clamp_jaw, ref_blaster, *ref_hw],
+    children=[main_body, clamp_jaw, *pins_assembled, ref_blaster, *ref_hw],
     label="fury_x_charging_handle_assembly",
 )
 result = assembly
