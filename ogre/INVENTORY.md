@@ -6,9 +6,12 @@
 | **Infantry** | **60** | | Counts as an individual squad. |
 | **Howitzer** | **4** | | |
 | **Mobile Howitzer** | **2** | | |
+| **Light Tank** | **8** | | |
 | **Heavy Tank** | **8** | | |
 | **Superheavy Tank** | **2** | | |
 | **Missile Tank** | **8** | | |
+| **Light GEV** | **8** | | |
 | **GEV** | **10** | **12** | |
 | **GEV-PC** | **6** | | |
-| **Command Post** | **1** | **1** | Can be used for any type of CP (mobile or hardened). |
+| **Laser Turret** | **2** | | |
+| **Command Post** | **1** | **1** | Can be used as a regular or hardened CP. |
