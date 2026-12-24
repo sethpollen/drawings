@@ -1,12 +1,12 @@
 // Baseless Mobile Command Post (MCP: 0/0 D0-D3 M1) — Tracked Command Crawler Edition
-// Heavy tracked crawler chassis (~21.9 x 29.5 x 21.8 mm post-scale) carrying a sloped armored
+// Heavy tracked crawler chassis (~21.9 x 29.5 x 19.8 mm post-scale) carrying a sloped armored
 // mobile command bunker with recessed forward observation bridge visor, ribbed rear blast door,
-// twin armored comm/sensor domes, and a roof-seated forward-facing parabolic radar dish
-// (sharing the unmistakable Command Post visual family of command_post.scad, with zero gun barrels!).
+// low front armored roof hatch protrusion, twin armored comm/sensor domes, and a roof-seated
+// forward-facing parabolic radar dish (bottom rim touching the roof, matching command_post.scad).
 //
 // Two-color split mode (-D 'PART="..."'):
 //   - "full"         : Original one-piece model (default)
-//   - "split_body"   : Gold command crawler hull + fenders + bridge + domes + radar dish (z=0)
+//   - "split_body"   : Gold command crawler hull + fenders + roof hatch + domes + radar dish (z=0)
 //   - "split_treads" : Gray heavy crawler track sponsons joined by flat under-hull bridge (z=0)
 //   - "assembled"    : Two-color assembled preview (gold body + gray treads)
 //   - "exploded"     : Two-color exploded assembly preview
@@ -129,52 +129,51 @@ module mcp_core_raw(max_lower_x = 13.0) {
                     cube([0.8, 0.8, 4.0], center = true);
         }
 
-        // 3. Stepped Upper Command Bridge Deck (front-center)
-        translate([0, 3.8, sponson_h + 7.2]) {
+        // 3. Slight Low-Profile Square Armored Protrusion on Front Roof Deck (above bridge visor)
+        translate([0, 6.4, sponson_h + 7.25]) {
             hull() {
-                cube([10.6, 8.6, 1.2], center = true);
-                translate([0, -0.2, 2.8]) cube([8.6, 7.0, 1.0], center = true);
+                translate([0, 0, -0.1])
+                    cube([6.6, 6.6, 0.2], center = true);
+                translate([0, 0, 1.25])
+                    cube([5.8, 5.8, 0.2], center = true);
             }
-            // Overhanging bridge cap
-            translate([0, -0.2, 3.6])
-                cube([9.6, 7.8, 1.0], center = true);
         }
 
-        // 4. Twin Armored Comm / Sensor Domes on Rear-Right Roof Deck (family match to CP!)
-        translate([4.4, -5.2, sponson_h + 7.1]) {
-            cylinder(h = 2.2, r1 = 2.7, r2 = 2.4, $fn = 28);
-            translate([0, 0, 2.2])
+        // 4. Twin Armored Comm / Sensor Domes on Right Roof Deck (family match to CP!)
+        translate([4.6, -0.2, sponson_h + 7.1]) {
+            cylinder(h = 2.0, r1 = 2.45, r2 = 2.15, $fn = 28);
+            translate([0, 0, 2.0])
                 scale([1, 1, 0.75])
-                    sphere(r = 2.4, $fn = 28);
+                    sphere(r = 2.15, $fn = 28);
         }
-        translate([4.6, -9.2, sponson_h + 7.1]) {
-            cylinder(h = 1.6, r1 = 1.9, r2 = 1.65, $fn = 24);
-            translate([0, 0, 1.6])
+        translate([5.0, -5.4, sponson_h + 7.1]) {
+            cylinder(h = 1.5, r1 = 1.85, r2 = 1.60, $fn = 24);
+            translate([0, 0, 1.5])
                 scale([1, 1, 0.75])
-                    sphere(r = 1.65, $fn = 24);
+                    sphere(r = 1.60, $fn = 24);
         }
 
-        // 5. Roof-Seated Gimbal Parabolic Radar Dish (rear-left, facing +Y, seated cleanly!)
-        translate([-2.4, -5.6, sponson_h + 7.1]) {
-            // Sturdy octagonal radar pedestal & gimbal axle
-            cylinder(h = 2.6, r1 = 2.8, r2 = 2.2, $fn = 8);
-            translate([0, 0, 2.5])
+        // 5. Low-Mounted Gimbal Parabolic Radar Dish (bottom rim seats directly on roof, matching command_post.scad!)
+        translate([-2.2, -5.8, sponson_h + 6.6]) {
+            // Compact sturdy octagonal armored pedestal & gimbal axle
+            cylinder(h = 1.8, r1 = 2.5, r2 = 1.9, $fn = 8);
+            translate([0, 0, 1.55])
                 rotate([0, 90, 0])
-                    cylinder(h = 4.6, r = 1.35, center = true, $fn = 16);
-            // Tilted parabolic radar dish (bottom lip sits close to roof for clean printability!)
-            translate([0, 0.4, 2.9])
+                    cylinder(h = 4.2, r = 1.2, center = true, $fn = 16);
+            // Tilted parabolic radar dish lowered so its bottom lip rests squarely on the roof (z = sponson_h + 7.25)
+            translate([0, 0.4, 1.68])
                 rotate([-38, 0, 0]) {
                     difference() {
-                        cylinder(h = 2.5, r1 = 2.7, r2 = 5.4, $fn = 32);
+                        cylinder(h = 2.5, r1 = 2.6, r2 = 5.2, $fn = 36);
                         translate([0, 0, 1.1])
-                            cylinder(h = 1.8, r1 = 1.9, r2 = 4.3, $fn = 32);
+                            cylinder(h = 1.8, r1 = 1.8, r2 = 4.1, $fn = 36);
                     }
                     // Rear armored receiver housing
                     translate([0, 0, -0.5])
                         cube([3.2, 3.2, 1.4], center = true);
                     // Chunky central receiver feed horn
                     translate([0, 0, 1.0])
-                        cylinder(h = 2.9, r1 = 1.3, r2 = 0.8, $fn = 12);
+                        cylinder(h = 2.8, r1 = 1.25, r2 = 0.75, $fn = 12);
                 }
         }
     }
