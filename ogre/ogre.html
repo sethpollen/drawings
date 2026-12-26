@@ -1,0 +1,3632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OGRE: Mark III Attack</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ui-bg: #12151b;
+    --ui-panel: #1a1f28;
+    --ui-panel-2: #222936;
+    --ui-border: #313b4d;
+    --ui-text: #f1f5f9;
+    --ui-muted: #94a3b8;
+    --ui-accent: #f59e0b;
+    --ui-accent-hi: #fbbf24;
+    --ui-danger: #ef4444;
+    --ui-success: #22c55e;
+    --ui-cyan: #38bdf8;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  /* Classic Orange Map Theme (Default) */
+  body.theme-orange {
+    --map-bg: #19120d;
+    --hex-fill: #c98648;
+    --hex-fill-alt: #c17e41;
+    --hex-stroke: #693c18;
+    --hex-coord: rgba(54, 27, 9, 0.65);
+    --crater-rim: #3a2315;
+    --crater-mid: #742814;
+    --crater-core: #e35f1a;
+    --ridge-shadow: #241309;
+    --ridge-crest: #f4c68e;
+    --watermark: rgba(94, 48, 16, 0.34);
+    --zone-north: rgba(56, 189, 248, 0.17);
+    --zone-central: rgba(250, 204, 21, 0.14);
+    --zone-south: rgba(239, 68, 68, 0.18);
+  }
+
+  /* Optional High-Contrast Dark Slate Theme */
+  body.theme-slate {
+    --map-bg: #0c1017;
+    --hex-fill: #1b2431;
+    --hex-fill-alt: #18202c;
+    --hex-stroke: #364559;
+    --hex-coord: rgba(160, 180, 204, 0.45);
+    --crater-rim: #10151d;
+    --crater-mid: #532218;
+    --crater-core: #cc4c1c;
+    --ridge-shadow: #070a0f;
+    --ridge-crest: #8fa6c2;
+    --watermark: rgba(148, 163, 184, 0.12);
+    --zone-north: rgba(56, 189, 248, 0.15);
+    --zone-central: rgba(250, 204, 21, 0.11);
+    --zone-south: rgba(239, 68, 68, 0.15);
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    font-family: var(--font-sans);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .app-shell {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  /* ==================== TOP HUD ==================== */
+  .top-hud {
+    flex: 0 0 auto;
+    background: var(--ui-panel);
+    border-bottom: 1px solid var(--ui-border);
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 20;
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-phase {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .title-tag {
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    font-size: 15px;
+    color: var(--ui-accent-hi);
+    white-space: nowrap;
+  }
+
+  .phase-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--ui-panel-2);
+    border: 1px solid var(--ui-border);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .phase-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    box-shadow: 0 0 8px currentColor;
+  }
+  .phase-dot.ogre { background: var(--ui-danger); color: var(--ui-danger); }
+  .phase-dot.def { background: var(--ui-cyan); color: var(--ui-cyan); }
+  .phase-dot.fire { background: var(--ui-accent); color: var(--ui-accent); }
+  .phase-dot.setup { background: var(--ui-success); color: var(--ui-success); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel-2);
+    color: var(--ui-text);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 120ms, border-color 120ms, transform 80ms;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: #2d3748; border-color: #4b5a73; }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { background: #d97706; border-color: #f59e0b; color: #0f172a; }
+  .btn.primary:hover:not(:disabled) { background: #f59e0b; }
+  .btn.danger { background: #dc2626; border-color: #ef4444; color: #fff; }
+  .btn.danger:hover:not(:disabled) { background: #ef4444; }
+  .btn.success { background: #16a34a; border-color: #22c55e; color: #fff; }
+  .btn.success:hover:not(:disabled) { background: #22c55e; }
+  .btn.active-toggle { background: #1e3a5f; border-color: var(--ui-cyan); color: #e0f2fe; }
+
+  /* OGRE Live Telemetry Strip */
+  .ogre-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #10141b;
+    border: 1px solid #2b3546;
+    border-radius: 7px;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: border-color 120ms;
+    flex-wrap: wrap;
+  }
+  .ogre-strip:hover { border-color: #ef4444; }
+
+  .ogre-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ogre-badge {
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: #f87171;
+  }
+  .mv-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #1e293b;
+    color: var(--ui-cyan);
+    border: 1px solid #334155;
+  }
+  .tread-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .tread-bar {
+    width: 110px;
+    height: 10px;
+    background: #1e2530;
+    border: 1px solid #3a4659;
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+  }
+  .tread-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #dc2626 0%, #f59e0b 45%, #22c55e 100%);
+    transition: width 260ms ease;
+  }
+  .tread-tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  .ogre-weapons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .wep-chip {
+    background: #1c222e;
+    border: 1px solid #2e384a;
+    border-radius: 5px;
+    padding: 2px 7px;
+    color: #cbd5e1;
+  }
+  .wep-chip b { color: #fff; }
+  .wep-chip.dead { opacity: 0.42; text-decoration: line-through; }
+  .wep-chip.msl b { color: var(--ui-accent-hi); }
+
+  /* ==================== MAP VIEWPORT ==================== */
+  .map-viewport {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    background: var(--map-bg);
+    overflow: hidden;
+  }
+
+  #boardSvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  .legend-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11px;
+    color: #cbd5e1;
+    padding-top: 2px;
+  }
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .legend-row { display: inline-flex; align-items: center; gap: 5px; color: #cbd5e1; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .zoom-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .zoom-mini-btn {
+    width: 24px;
+    height: 22px;
+    border-radius: 5px;
+    border: 1px solid #3a465a;
+    background: #222936;
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .zoom-mini-btn:hover { background: #2d3748; border-color: var(--ui-accent); }
+
+  /* Helpless OGRE Banner */
+  .helpless-banner {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(22, 101, 52, 0.94);
+    border: 1px solid #4ade80;
+    color: #f0fdf4;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    z-index: 15;
+  }
+  .helpless-banner.show { display: flex; }
+
+  /* Step-mode OGRE prompt */
+  .step-banner {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(127, 29, 29, 0.94);
+    border: 1px solid #f87171;
+    color: #fef2f2;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    z-index: 16;
+  }
+  .step-banner.show { display: flex; }
+
+  /* ==================== COMBINED FIRE POPOVER ==================== */
+  .fire-popover {
+    position: absolute;
+    width: 318px;
+    max-width: calc(100% - 20px);
+    background: rgba(18, 22, 30, 0.96);
+    border: 1.5px solid #64748b;
+    border-radius: 11px;
+    padding: 11px;
+    box-shadow: 0 16px 46px rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(6px);
+    z-index: 18;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .fire-popover.show { display: flex; }
+
+  .fp-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #2e384b;
+    padding-bottom: 6px;
+  }
+  .fp-title { font-weight: 900; color: var(--ui-accent-hi); letter-spacing: 0.04em; text-transform: uppercase; font-size: 12.5px; }
+  .fp-close {
+    background: transparent; border: none; color: #94a3b8; font-size: 16px; font-weight: 800; cursor: pointer; padding: 0 4px;
+  }
+  .fp-close:hover { color: #fff; }
+
+  .fp-section-lbl {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .fp-targets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .fp-tgt-btn {
+    border: 1px solid #334155;
+    background: #1d2533;
+    color: #cbd5e1;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fp-tgt-btn:hover:not(:disabled) { border-color: #64748b; background: #263143; }
+  .fp-tgt-btn.active { border-color: var(--ui-accent); background: rgba(245, 158, 11, 0.18); color: #fef08a; }
+  .fp-tgt-btn:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
+  .fp-tgt-btn.full-span { grid-column: span 2; }
+
+  .fp-attackers {
+    max-height: 155px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 2px;
+  }
+  .fp-atk-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #1c2431;
+    border: 1px solid #2b3648;
+    border-radius: 6px;
+    padding: 5px 8px;
+    cursor: pointer;
+  }
+  .fp-atk-row:hover { border-color: #475569; }
+  .fp-atk-row.selected { border-color: var(--ui-accent); background: rgba(245, 158, 11, 0.12); }
+  .fp-atk-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .fp-atk-meta { font-family: var(--font-mono); font-size: 11px; color: #94a3b8; }
+  .fp-squad-picker {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .sq-pill {
+    padding: 1px 6px;
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    border-radius: 4px;
+    border: 1px solid #475569;
+    background: #111722;
+    color: #cbd5e1;
+    cursor: pointer;
+  }
+  .sq-pill.active { background: var(--ui-accent); color: #0f172a; border-color: var(--ui-accent-hi); }
+
+  .fp-odds-box {
+    background: #0d1118;
+    border: 1px solid #2d3748;
+    border-radius: 7px;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fp-odds-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .odds-pill {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 900;
+    background: #dc2626;
+    color: #fff;
+  }
+  .odds-pill.ne { background: #334155; color: #cbd5e1; }
+  .odds-pill.auto { background: #16a34a; color: #fff; }
+  .crt-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+  .crt-cell {
+    border-radius: 4px;
+    padding: 3px 0;
+    background: #1a2230;
+    color: #64748b;
+  }
+  .crt-cell.hit { background: rgba(220, 38, 38, 0.85); color: #fff; font-weight: 900; }
+
+  /* ==================== BOTTOM COMMAND CONSOLE ==================== */
+  .bottom-console {
+    flex: 0 0 auto;
+    background: var(--ui-panel);
+    border-top: 1px solid var(--ui-border);
+    padding: 9px 14px 10px;
+    z-index: 20;
+  }
+
+  /* Play Console */
+  .play-console {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .play-top-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .cycler-card {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: #11151d;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cyc-btn {
+    width: 44px;
+    height: 48px;
+    border-radius: 7px;
+    border: 1px solid #3c495f;
+    background: #222b3a;
+    color: #f8fafc;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cyc-btn:hover:not(:disabled) { background: #313e54; border-color: var(--ui-cyan); }
+  .cyc-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .cyc-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .cyc-title-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+  }
+  .cyc-name {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--ui-accent-hi);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cyc-count {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: #1e2d40;
+    color: var(--ui-cyan);
+    white-space: nowrap;
+  }
+  .cyc-stats {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+  .inf-split-bar {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .inf-split-bar.show { display: flex; }
+
+  .action-col {
+    flex: 0 0 185px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .action-mini-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .end-phase-btn {
+    flex: 1;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    padding: 8px 10px;
+  }
+
+  .log-strip {
+    background: #0e1219;
+    border: 1px solid #283244;
+    border-radius: 7px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .log-lines {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: #94a3b8;
+  }
+  .log-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log-line.hi { color: #e2e8f0; }
+
+  /* Setup Console */
+  .setup-console {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .setup-console.show { display: flex; }
+  .play-console.hide { display: none; }
+
+  .setup-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .budget-pills {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .bpill {
+    background: #10141c;
+    border: 1px solid #334155;
+    border-radius: 5px;
+    padding: 3px 8px;
+    color: #cbd5e1;
+  }
+  .bpill b { color: #fff; }
+  .bpill.ok { border-color: #22c55e; }
+  .bpill.ok b { color: #4ade80; }
+  .bpill.warn { border-color: #ef4444; background: rgba(127, 29, 29, 0.35); }
+  .bpill.warn b { color: #f87171; }
+
+  .preset-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  .pal-btn {
+    background: #11161f;
+    border: 1.5px solid #334155;
+    border-radius: 7px;
+    padding: 5px 4px;
+    color: #e2e8f0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: border-color 120ms, background 120ms;
+  }
+  .pal-btn:hover { border-color: #64748b; background: #1c2432; }
+  .pal-btn.active { border-color: var(--ui-accent-hi); background: rgba(245, 158, 11, 0.16); }
+  .pal-name { font-size: 11px; font-weight: 800; }
+  .pal-sub { font-size: 10px; font-family: var(--font-mono); color: #94a3b8; }
+  .pal-cnt { font-size: 11px; font-family: var(--font-mono); font-weight: 900; color: var(--ui-cyan); }
+
+  .setup-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .setup-hint {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ==================== MODALS ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 50;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-card {
+    background: var(--ui-panel);
+    border: 1.5px solid #475569;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--ui-border);
+    padding-bottom: 8px;
+  }
+  .modal-title { font-size: 16px; font-weight: 900; color: var(--ui-accent-hi); }
+
+  /* Record sheet checkboxes */
+  .rec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #121720;
+    border: 1px solid #2c3749;
+    border-radius: 7px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .rec-boxes { display: flex; flex-wrap: wrap; gap: 4px; }
+  .rec-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    border: 1.5px solid #64748b;
+    background: #1e293b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .rec-box.used { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
+
+  .tread-grid {
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    gap: 3px;
+  }
+  .tread-cell {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    border: 1px solid #475569;
+    background: #1e293b;
+  }
+  .tread-cell.lost { background: #dc2626; border-color: #f87171; }
+
+  /* CRT Table */
+  table.ref-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--font-mono);
+  }
+  table.ref-tbl th, table.ref-tbl td {
+    border: 1px solid #334155;
+    padding: 5px 6px;
+    text-align: center;
+  }
+  table.ref-tbl th { background: #11161f; color: #cbd5e1; }
+  .c-ne { background: rgba(22, 101, 52, 0.25); color: #86efac; }
+  .c-d  { background: rgba(180, 83, 9, 0.30); color: #fde047; font-weight: 800; }
+  .c-x  { background: rgba(185, 28, 28, 0.35); color: #fca5a5; font-weight: 900; }
+
+  /* Victory Modal */
+  .vic-banner {
+    text-align: center;
+    padding: 12px;
+    border-radius: 9px;
+    background: #10151e;
+    border: 1px solid #334155;
+  }
+  .vic-tier { font-size: 22px; font-weight: 900; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .vic-tier.def { color: #4ade80; }
+  .vic-tier.ogre { color: #f87171; }
+  .vic-summary { font-size: 13px; color: #cbd5e1; }
+
+  /* SVG animations */
+  @keyframes pulseSel {
+    0%, 100% { stroke-opacity: 0.95; stroke-width: 3; }
+    50% { stroke-opacity: 0.4; stroke-width: 1.8; }
+  }
+  .sel-ring { animation: pulseSel 1.5s ease-in-out infinite; }
+  .hex-clickable { cursor: pointer; }
+  .hex-clickable:hover { filter: brightness(1.16); }
+  .unit-clickable { cursor: pointer; }
+  .unit-clickable:hover { filter: brightness(1.14); }
+</style>
+</head>
+<body class="theme-orange">
+<div class="app-shell">
+
+  <!-- ==================== TOP HUD ==================== -->
+  <header class="top-hud">
+    <div class="hud-row">
+      <div class="brand-phase">
+        <span class="title-tag">OGRE • MK III ATTACK</span>
+        <span class="phase-pill">
+          <span id="phaseDot" class="phase-dot setup"></span>
+          <span id="phaseText">PRE-GAME SETUP</span>
+        </span>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="speedBtn" onclick="cycleSpeed()" title="OGRE turn playback speed">Speed: 1×</button>
+        <button class="btn" id="coordsBtn" onclick="toggleHexCoords()" title="Toggle hex coordinate numbers on the map">Hex #s: Off</button>
+        <button class="btn" onclick="openModal('recordModal')">MK III Sheet</button>
+        <button class="btn" onclick="openModal('rulesModal')">CRT &amp; Rules</button>
+        <button class="btn" id="themeBtn" onclick="toggleTheme()">Theme: Orange</button>
+        <button class="btn" onclick="confirmNewGame()">New Game</button>
+      </div>
+    </div>
+
+    <div class="ogre-strip" onclick="openModal('recordModal')" title="Click to open full Mark III Record Sheet">
+      <div class="ogre-left">
+        <span class="ogre-badge">OGRE MK III</span>
+        <span class="mv-badge" id="hudOgreMove">M3</span>
+        <div class="tread-bar-wrap">
+          <div class="tread-bar">
+            <div class="tread-bar-fill" id="hudTreadFill" style="width: 100%;"></div>
+            <div class="tread-tick" style="left: 33.33%;"></div>
+            <div class="tread-tick" style="left: 66.66%;"></div>
+          </div>
+          <span id="hudTreadText">45/45</span>
+        </div>
+      </div>
+      <div class="ogre-weapons">
+        <span class="wep-chip" id="hudMB">MB <b>1</b></span>
+        <span class="wep-chip" id="hudSB">SB <b>4/4</b></span>
+        <span class="wep-chip msl" id="hudMSL">MSL <b>2/2</b></span>
+        <span class="wep-chip" id="hudAP">AP <b>8/8</b></span>
+      </div>
+    </div>
+
+    <div class="legend-bar">
+      <div class="legend-items" id="mapLegend"></div>
+      <div class="zoom-inline">
+        <span style="font-size:10.5px;color:#94a3b8;margin-right:2px;">Map:</span>
+        <button class="zoom-mini-btn" onclick="zoomBoard(1.2)" title="Zoom in">+</button>
+        <button class="zoom-mini-btn" onclick="zoomBoard(0.83)" title="Zoom out">−</button>
+        <button class="zoom-mini-btn" onclick="resetZoom()" title="Fit full map">⤢</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAP VIEWPORT ==================== -->
+  <main class="map-viewport" id="mapViewport">
+    <svg id="boardSvg" preserveAspectRatio="xMidYMid meet"></svg>
+
+    <!-- Helpless OGRE notification -->
+    <div class="helpless-banner" id="helplessBanner">
+      <span>OGRE is immobilized &amp; helpless (0 treads, no threat).</span>
+      <button class="btn success" onclick="claimHelplessVictory()">Claim Victory</button>
+    </div>
+
+    <!-- Step-mode OGRE prompt -->
+    <div class="step-banner" id="stepBanner">
+      <span id="stepBannerText">OGRE ready for next action…</span>
+      <button class="btn primary" onclick="advanceOgreStep()">Next Step ▶</button>
+    </div>
+
+    <!-- Floating Combined Fire Popover -->
+    <div class="fire-popover" id="firePopover">
+      <div class="fp-hdr">
+        <span class="fp-title">Fire At OGRE MK III (<span id="fpOgreHex">0812</span>)</span>
+        <button class="fp-close" onclick="closeFirePopover()" title="Close">✕</button>
+      </div>
+      <div class="fp-section-lbl">1. Select Target System</div>
+      <div class="fp-targets" id="fpTargets"></div>
+
+      <div class="fp-section-lbl" id="fpAtkLabel">2. Select Attackers in Range (Combine Fire)</div>
+      <div class="fp-attackers" id="fpAttackers"></div>
+
+      <div class="fp-odds-box">
+        <div class="fp-odds-top">
+          <span id="fpRatioLabel">0 vs D4</span>
+          <span id="fpOddsBadge" class="odds-pill ne">SELECT UNITS</span>
+        </div>
+        <div class="crt-strip" id="fpCrtStrip"></div>
+      </div>
+
+      <button class="btn danger" id="fpFireBtn" onclick="executeDefenderFire()" disabled>
+        FIRE VOLLEY (1D6)
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== BOTTOM COMMAND CONSOLE ==================== -->
+  <footer class="bottom-console">
+    <!-- SETUP CONSOLE -->
+    <div class="setup-console show" id="setupConsole">
+      <div class="setup-hdr">
+        <div class="budget-pills">
+          <span class="bpill" id="bpCP">CP: <b>0/1</b></span>
+          <span class="bpill" id="bpAU">Armor: <b>0/12</b> AU</span>
+          <span class="bpill" id="bpINF">Infantry: <b>0/20</b></span>
+          <span class="bpill" id="bpFWD">Central ATK: <b>0/20</b></span>
+        </div>
+        <div class="preset-row">
+          <button class="btn" onclick="loadPreset('sjg')" title="Steve Jackson's official Quick Start setup">SJG Classic</button>
+          <button class="btn" onclick="loadPreset('howitzer')">HWZ Bastion</button>
+          <button class="btn" onclick="loadPreset('gev')">GEV Swarm</button>
+          <button class="btn" onclick="loadPreset('heavy')">Heavy Line</button>
+          <button class="btn" onclick="clearSetup()">Clear</button>
+        </div>
+      </div>
+
+      <div class="palette-grid" id="setupPalette"></div>
+
+      <div class="setup-footer">
+        <span class="setup-hint" id="setupHint">Select a unit above and click North (blue) or Central (gold) hexes. Right-click a unit to remove it.</span>
+        <button class="btn success" id="startBattleBtn" onclick="startBattle()" disabled>START BATTLE ▶</button>
+      </div>
+    </div>
+
+    <!-- PLAY CONSOLE -->
+    <div class="play-console hide" id="playConsole">
+      <div class="play-top-row">
+        <div class="cycler-card">
+          <button class="cyc-btn" id="cycPrevBtn" onclick="cycleUnit(-1)" title="Previous ready unit">◀</button>
+          <div class="cyc-info">
+            <div class="cyc-title-line">
+              <span class="cyc-name" id="cycName">No Unit Selected</span>
+              <span class="cyc-count" id="cycCount">0/0 ready</span>
+            </div>
+            <div class="cyc-stats" id="cycStats">Select a unit on the board or click ◀ / ▶</div>
+            <div class="inf-split-bar" id="infSplitBar">
+              <span style="font-size:10.5px; color:#94a3b8; font-weight:700;">Move Squads:</span>
+              <button class="sq-pill" id="sqMove1" onclick="setInfMoveCount(1)">1</button>
+              <button class="sq-pill" id="sqMove2" onclick="setInfMoveCount(2)">2</button>
+              <button class="sq-pill active" id="sqMove3" onclick="setInfMoveCount(3)">All (3)</button>
+            </div>
+          </div>
+          <button class="cyc-btn" id="cycNextBtn" onclick="cycleUnit(1)" title="Next ready unit">▶</button>
+        </div>
+
+        <div class="action-col">
+          <div class="action-mini-row">
+            <button class="btn" id="undoBtn" onclick="undoMove()" disabled title="Undo last move in this phase">Undo</button>
+            <button class="btn" id="holdBtn" onclick="holdSelectedUnit()" disabled title="Keep unit here and advance to next">Hold</button>
+          </div>
+          <button class="btn primary end-phase-btn" id="endPhaseBtn" onclick="endCurrentPhase()">END MOVE →</button>
+        </div>
+      </div>
+
+      <div class="log-strip">
+        <div class="log-lines">
+          <div class="log-line hi" id="logLine0">▸ Place your forces to begin Mark III Attack.</div>
+          <div class="log-line" id="logLine1">• Left-click to select/move/fire • Right-click empty map to cycle next ready unit.</div>
+        </div>
+        <button class="btn" onclick="openModal('logModal')">Full Log</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Mark III Record Sheet Modal -->
+<div class="modal-backdrop" id="recordModal" onclick="if(event.target===this)closeModal('recordModal')">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <span class="modal-title">OGRE MARK III — LIVE RECORD SHEET</span>
+      <button class="btn" onclick="closeModal('recordModal')">Close</button>
+    </div>
+    <div id="recordSheetBody" style="display:flex; flex-direction:column; gap:8px;"></div>
+  </div>
+</div>
+
+<!-- CRT & Rules Modal -->
+<div class="modal-backdrop" id="rulesModal" onclick="if(event.target===this)closeModal('rulesModal')">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <span class="modal-title">COMBAT RESULTS TABLE &amp; MARK III RULES</span>
+      <button class="btn" onclick="closeModal('rulesModal')">Close</button>
+    </div>
+    <table class="ref-tbl">
+      <thead>
+        <tr><th>Die</th><th>1:2</th><th>1:1</th><th>2:1</th><th>3:1</th><th>4:1</th><th>Ram</th><th>Treads</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>1</th><td class="c-ne">NE</td><td class="c-ne">NE</td><td class="c-ne">NE</td><td class="c-d">D</td><td class="c-d">D</td><td class="c-d">D</td><td class="c-ne">NE</td></tr>
+        <tr><th>2</th><td class="c-ne">NE</td><td class="c-ne">NE</td><td class="c-d">D</td><td class="c-d">D</td><td class="c-x">X</td><td class="c-d">D</td><td class="c-ne">NE</td></tr>
+        <tr><th>3</th><td class="c-ne">NE</td><td class="c-d">D</td><td class="c-d">D</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-d">D</td><td class="c-ne">NE</td></tr>
+        <tr><th>4</th><td class="c-ne">NE</td><td class="c-d">D</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-ne">NE</td></tr>
+        <tr><th>5</th><td class="c-d">D</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-x">X</td></tr>
+        <tr><th>6</th><td class="c-x">X</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-x">X</td><td class="c-x">X</td></tr>
+      </tbody>
+    </table>
+    <div style="font-size:12px; color:#cbd5e1; line-height:1.5; display:flex; flex-direction:column; gap:6px;">
+      <div><b>Odds Rounding (7.10):</b> Always round in defender's favor. &lt;1:2 is automatic NE; ≥5:1 is automatic X.</div>
+      <div><b>OGRE Damage (7.13):</b> OGREs ignore <b>D</b> results (need <b>X</b>). Weapons may be attacked with combined fire. <b>Treads (7.13.2)</b> are attacked by one individual unit (or up to 3 infantry squads in one hex) at <b>1:1</b>: on a 5 or 6, OGRE loses treads equal to the attacker's strength.</div>
+      <div><b>Disabled Disks (4.02, 7.11):</b> Armor disabled on OGRE's turn gets a <b>2-turn</b> hazard disk (<code>2 → 1 → recovered</code> after one full enemy turn). A second D while disabled destroys it.</div>
+      <div><b>Terrain (2.01–2.02):</b> Craters are impassable to all units. Ridges block HVY, MSL, and GEV movement; Infantry &amp; OGRE cross ridges freely. All units fire over craters and ridges.</div>
+      <div><b>Ramming (6.00):</b> OGRE may ram up to 2×/turn (2 treads vs HVY, 1 vs MSL/GEV, 0 vs HWZ/CP; 1–3 = D, 4–6 = X; auto-X vs HWZ/CP/disabled). OGRE with AP auto-reduces infantry by 1 squad on entry. Mobile defender armor may suicide-ram the OGRE (destroys armor, removes 2 treads for HVY or 1 for MSL/GEV; GEVs that fired cannot ram on 2nd move).</div>
+      <div><b>Setup (1.00):</b> 1 CP + 12 Armor Units (HWZ costs 2 AU) + 20 Infantry squads. No setup in South Area (rows 17+). Max 20 attack strength in Central Area (rows 08–16); remainder in North Area (rows 01–07).</div>
+    </div>
+  </div>
+</div>
+
+<!-- Full Battle Log Modal -->
+<div class="modal-backdrop" id="logModal" onclick="if(event.target===this)closeModal('logModal')">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <span class="modal-title">BATTLE LOG</span>
+      <button class="btn" onclick="closeModal('logModal')">Close</button>
+    </div>
+    <div id="fullLogBody" style="font-family:var(--font-mono); font-size:12px; line-height:1.5; color:#cbd5e1; max-height:60vh; overflow-y:auto; display:flex; flex-direction:column; gap:4px;"></div>
+  </div>
+</div>
+
+<!-- Victory Modal -->
+<div class="modal-backdrop" id="victoryModal">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <span class="modal-title">SCENARIO COMPLETE</span>
+    </div>
+    <div class="vic-banner">
+      <div class="vic-tier" id="vicTier">DEFENSE VICTORY</div>
+      <div class="vic-summary" id="vicSummary"></div>
+    </div>
+    <div id="vicStats" style="font-family:var(--font-mono); font-size:12.5px; color:#cbd5e1; line-height:1.6;"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="closeModal('victoryModal')">Inspect Board</button>
+      <button class="btn primary" onclick="closeModal('victoryModal'); resetToSetup();">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ============================================================================
+// 1. OFFICIAL OGRE ORANGE MAP DATA (15 cols x 21/22 rows, verified 100%)
+// ============================================================================
+const MAP_COLS = 15; // 1..15 (odd cols: rows 1..21, even cols: rows 1..22)
+
+function maxRowForCol(c) { return (c % 2 === 1) ? 21 : 22; }
+function isValidHex(c, r) { return c >= 1 && c <= MAP_COLS && r >= 1 && r <= maxRowForCol(c); }
+function hexId(c, r) { return String(c).padStart(2, '0') + String(r).padStart(2, '0'); }
+function parseHex(id) { return { c: parseInt(id.slice(0, 2), 10), r: parseInt(id.slice(2, 4), 10) }; }
+function edgeKey(a, b) { return a < b ? `${a}|${b}` : `${b}|${a}`; }
+
+const CRATERS = new Set([
+  '0303', '1303', '1403', '1004', '0505', '1406',
+  '0107', '0907', '1507', '0608', '0209', '1309',
+  '0611', '0711', '0312', '0913', '1413'
+]);
+
+const RIDGE_PAIRS = [
+  // Upper band (rows 1-5)
+  ['0102','0203'], ['0103','0203'],
+  ['0502','0602'], ['0602','0603'], ['0603','0702'],
+  ['0801','0901'],
+  ['0304','0405'], ['0404','0405'], ['0404','0504'],
+  ['0903','0904'], ['0903','1003'], ['0904','0905'], ['0904','1005'],
+  ['1204','1205'], ['1205','1304'],
+  // Mid-upper band (rows 6-9)
+  ['0207','0307'], ['0306','0307'],
+  ['0607','0706'], ['0607','0707'], ['0707','0708'],
+  ['0906','1007'], ['0808','0908'],
+  ['1206','1207'], ['1106','1207'], ['1107','1207'],
+  ['1008','1107'], ['1107','1108'], ['1107','1208'],
+  ['1408','1409'],
+  // Mid band (rows 8-12)
+  ['0308','0409'], ['0408','0508'],
+  ['0210','0310'], ['0309','0410'],
+  ['0211','0311'], ['0212','0311'], ['0310','0311'], ['0311','0411'],
+  ['0910','1010'],
+  ['0812','0911'], ['0812','0912'],
+  ['1012','1013'], ['1012','1111'], ['1012','1112'], ['1111','1112'], ['1111','1212'],
+  // Lower-mid band (rows 13-16)
+  ['0513','0614'], ['0514','0614'], ['0613','0614'],
+  ['0713','0813'], ['0713','0814'],
+  ['1015','1115'],
+  ['0315','0316'], ['0315','0416'],
+  ['0715','0816'], ['0815','0816'], ['0816','0915'], ['0915','0916'],
+  ['1315','1316'], ['1315','1416'], ['1415','1416']
+];
+const RIDGES = new Set(RIDGE_PAIRS.map(([a, b]) => edgeKey(a, b)));
+
+// Setup area classification per official Mark III Attack rules (Quick Start p.3)
+function hexZone(id) {
+  const { r } = parseHex(id);
+  if (r <= 7) return 'north';
+  if (r <= 16) return 'central';
+  return 'south';
+}
+
+function isSouthEdgeHex(id) {
+  const { c, r } = parseHex(id);
+  return r === maxRowForCol(c);
+}
+
+const SOUTH_ENTRY_HEXES = Array.from({ length: MAP_COLS }, (_, i) => hexId(i + 1, maxRowForCol(i + 1)));
+
+// Flat-top hex geometry (odd columns shifted down by +dy/2)
+const HEX_R = 25;
+const HEX_DX = HEX_R * 1.5;              // 37.5
+const HEX_DY = HEX_R * Math.sqrt(3);     // 43.301
+const BOARD_PAD_X = 46;
+const BOARD_PAD_Y = 38;
+const BASE_VB_W = BOARD_PAD_X * 2 + (MAP_COLS - 1) * HEX_DX; // ~617
+const BASE_VB_H = BOARD_PAD_Y * 2 + 21.5 * HEX_DY;           // ~1007
+
+function hexCenter(id) {
+  const { c, r } = parseHex(id);
+  const x = BOARD_PAD_X + (c - 1) * HEX_DX;
+  const y = BOARD_PAD_Y + (r - 1) * HEX_DY + (c % 2 === 1 ? HEX_DY * 0.5 : 0);
+  return { x, y };
+}
+
+function hexPolygonPoints(cx, cy, radius = HEX_R) {
+  const pts = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 180) * (60 * i);
+    pts.push(`${(cx + radius * Math.cos(a)).toFixed(1)},${(cy + radius * Math.sin(a)).toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+
+// Odd-q vertical offset <-> cube coordinates for exact hex distance
+function idToCube(id) {
+  const { c, r } = parseHex(id);
+  const q = c;
+  const z = r - ((c - (c & 1)) / 2);
+  return { x: q, y: -q - z, z };
+}
+
+function hexDist(idA, idB) {
+  const a = idToCube(idA);
+  const b = idToCube(idB);
+  return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.z - b.z));
+}
+
+function hexNeighbors(id) {
+  const { c, r } = parseHex(id);
+  const odd = (c % 2 === 1);
+  const deltas = odd
+    ? [[0, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]]
+    : [[0, -1], [1, -1], [1, 0], [0, 1], [-1, 0], [-1, -1]];
+  const out = [];
+  for (const [dc, dr] of deltas) {
+    const nc = c + dc, nr = r + dr;
+    if (isValidHex(nc, nr)) out.push(hexId(nc, nr));
+  }
+  return out;
+}
+
+function angleBetweenHexes(fromId, toId) {
+  const a = hexCenter(fromId);
+  const b = hexCenter(toId);
+  return (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI) + 90;
+}
+
+// ============================================================================
+// 2. UNIT SPECS & OFFICIAL COMBAT RESULTS TABLE
+// ============================================================================
+const UNIT_SPECS = {
+  cp:  { code: 'CP',  name: 'Command Post', costAU: 0, atk: 0, rng: 0, def: 0, mov: 0, mov2: 0, ramTreads: 0 },
+  hvy: { code: 'HVY', name: 'Heavy Tank',   costAU: 1, atk: 4, rng: 2, def: 3, mov: 3, mov2: 0, ramTreads: 2 },
+  msl: { code: 'MSL', name: 'Missile Tank', costAU: 1, atk: 3, rng: 4, def: 2, mov: 2, mov2: 0, ramTreads: 1 },
+  gev: { code: 'GEV', name: 'GEV',          costAU: 1, atk: 2, rng: 2, def: 2, mov: 4, mov2: 3, ramTreads: 1 },
+  hwz: { code: 'HWZ', name: 'Howitzer',     costAU: 2, atk: 6, rng: 8, def: 1, mov: 0, mov2: 0, ramTreads: 0 },
+  inf: { code: 'INF', name: 'Infantry',     costAU: 0, atk: 1, rng: 1, def: 1, mov: 2, mov2: 0, ramTreads: 0 },
+};
+
+const CRT_TABLE = {
+  'NE':  ['NE','NE','NE','NE','NE','NE'],
+  '1:2': ['NE','NE','NE','NE','D', 'X'],
+  '1:1': ['NE','NE','D', 'D', 'X', 'X'],
+  '2:1': ['NE','D', 'D', 'X', 'X', 'X'],
+  '3:1': ['D', 'D', 'X', 'X', 'X', 'X'],
+  '4:1': ['D', 'X', 'X', 'X', 'X', 'X'],
+  '5:1': ['X', 'X', 'X', 'X', 'X', 'X'],
+};
+
+function computeOddsKey(atk, def) {
+  if (def <= 0) return atk > 0 ? '5:1' : 'NE';
+  if (atk * 2 < def) return 'NE';
+  if (atk < def) return '1:2';
+  const r = Math.floor(atk / def);
+  return r >= 5 ? '5:1' : `${r}:1`;
+}
+
+function rollDie() { return Math.floor(Math.random() * 6) + 1; }
+
+function resolveCRT(atk, def, isOgreTarget = false) {
+  const odds = computeOddsKey(atk, def);
+  if (odds === '5:1') return { odds, roll: null, result: 'X', raw: 'X' };
+  if (odds === 'NE') return { odds, roll: null, result: 'NE', raw: 'NE' };
+  const roll = rollDie();
+  const raw = CRT_TABLE[odds][roll - 1];
+  const result = (isOgreTarget && raw === 'D') ? 'NE' : raw;
+  return { odds, roll, result, raw };
+}
+
+// ============================================================================
+// 3. STL-INSPIRED 2D SVG SPRITES
+// ============================================================================
+function spriteOgre(scale = 1) {
+  return `<g transform="scale(${scale})">
+    <rect x="-15" y="-17" width="9" height="10" rx="1.5" fill="#232a34" stroke="#0f131a" stroke-width="1.2"/>
+    <rect x="6" y="7" width="9" height="10" rx="1.5" fill="#232a34" stroke="#0f131a" stroke-width="1.2"/>
+    <g fill="#475569" stroke="#0f131a" stroke-width="1.1">
+      <rect x="-21" y="-17" width="5.5" height="20" rx="1"/>
+      <rect x="15.5" y="-17" width="5.5" height="20" rx="1"/>
+      <rect x="-22" y="-19.5" width="7.5" height="4" rx="0.8" fill="#dc2626"/>
+      <rect x="14.5" y="-19.5" width="7.5" height="4" rx="0.8" fill="#dc2626"/>
+    </g>
+    <polygon points="-16,-8 -12,-13 12,-13 16,-8 16,10 11,14 -11,14 -16,10" fill="#374151" stroke="#0b0f17" stroke-width="1.5"/>
+    <rect x="-11" y="-9" width="22" height="18" rx="2" fill="#4b5563" stroke="#111827" stroke-width="1"/>
+    <circle cx="-7.5" cy="-7" r="1.7" fill="#111827"/>
+    <circle cx="-7.5" cy="-3" r="1.7" fill="#111827"/>
+    <circle cx="7.5" cy="-7" r="1.7" fill="#111827"/>
+    <circle cx="7.5" cy="-3" r="1.7" fill="#111827"/>
+    <rect x="-5.5" y="-13" width="11" height="7" rx="1.2" fill="#28313e" stroke="#0f131a" stroke-width="1"/>
+    <rect x="-3.8" y="-11.5" width="7.6" height="2.6" rx="0.6" fill="#f97316"/>
+    <g fill="#1f2937" stroke="#0f131a" stroke-width="1">
+      <rect x="-14.5" y="-3" width="6.5" height="12" rx="1"/>
+      <rect x="8" y="-3" width="6.5" height="12" rx="1"/>
+    </g>
+    <g fill="#fbbf24">
+      <polygon points="-13.5,-2 -12.5,-5 -11.5,-2"/>
+      <polygon points="-11.3,-2 -10.3,-5 -9.3,-2"/>
+      <polygon points="9,-2 10,-5 11,-2"/>
+      <polygon points="11.2,-2 12.2,-5 13.2,-2"/>
+    </g>
+  </g>`;
+}
+
+function spriteHeavyTank(scale = 1) {
+  // Emerald green main battle tank
+  return `<g transform="scale(${scale})">
+    <rect x="-13" y="-13" width="5.5" height="26" rx="1.4" fill="#334155" stroke="#0b1118" stroke-width="1.3"/>
+    <rect x="7.5" y="-13" width="5.5" height="26" rx="1.4" fill="#334155" stroke="#0b1118" stroke-width="1.3"/>
+    <rect x="-9.5" y="-11.5" width="19" height="23" rx="1.8" fill="#15803d" stroke="#082012" stroke-width="1.35"/>
+    <line x1="-9" y1="-5" x2="9" y2="-5" stroke="#0f5128" stroke-width="0.9"/>
+    <line x1="-9" y1="6" x2="9" y2="6" stroke="#0f5128" stroke-width="0.9"/>
+    <polygon points="-6,-4 -4,-7 4,-7 6,-4 6,5 3.5,8 -3.5,8 -6,5" fill="#22c55e" stroke="#082012" stroke-width="1.2"/>
+    <rect x="-2.1" y="-17.5" width="4.2" height="11" fill="#4ade80" stroke="#082012" stroke-width="1.1"/>
+    <rect x="-3.1" y="-19.5" width="6.2" height="3.2" rx="0.6" fill="#16a34a" stroke="#082012" stroke-width="1.1"/>
+    <circle cx="0" cy="1.5" r="2.2" fill="#14532d" stroke="#082012" stroke-width="0.8"/>
+  </g>`;
+}
+
+function spriteMissileTank(scale = 1) {
+  // Royal purple missile tank with bright silver-amber warheads
+  return `<g transform="scale(${scale})">
+    <rect x="-12.5" y="-11.5" width="5" height="23" rx="1.2" fill="#334155" stroke="#0b1118" stroke-width="1.3"/>
+    <rect x="7.5" y="-11.5" width="5" height="23" rx="1.2" fill="#334155" stroke="#0b1118" stroke-width="1.3"/>
+    <rect x="-9" y="-10" width="18" height="20" rx="1.6" fill="#7e22ce" stroke="#22093a" stroke-width="1.35"/>
+    <rect x="-7.5" y="-4" width="15" height="11.5" rx="1.4" fill="#a855f7" stroke="#22093a" stroke-width="1.2"/>
+    <rect x="-6.5" y="-9.5" width="13" height="6" rx="0.8" fill="#1e1b2e" stroke="#0f0b1a" stroke-width="0.9"/>
+    <polygon points="-4.5,-4 -3.2,-13.5 -1.9,-4" fill="#e9d5ff" stroke="#22093a" stroke-width="0.85"/>
+    <polygon points="-1.3,-4 0,-14.5 1.3,-4" fill="#f8fafc" stroke="#22093a" stroke-width="0.85"/>
+    <polygon points="1.9,-4 3.2,-13.5 4.5,-4" fill="#e9d5ff" stroke="#22093a" stroke-width="0.85"/>
+  </g>`;
+}
+
+function spriteGev(scale = 1) {
+  // Bright cyan/teal hovercraft GEV
+  return `<g transform="scale(${scale})">
+    <polygon points="-14,-6 -9,-10 -8,5 -13,8" fill="#334155" stroke="#0b1118" stroke-width="1.3"/>
+    <polygon points="14,-6 9,-10 8,5 13,8" fill="#334155" stroke="#0b1118" stroke-width="1.3"/>
+    <path d="M -8,11 L -8,-6 Q 0,-16 8,-6 L 8,11 Z" fill="#0891b2" stroke="#062c38" stroke-width="1.35"/>
+    <rect x="-9.5" y="4" width="3" height="9.5" rx="0.8" fill="#22d3ee" stroke="#062c38" stroke-width="1"/>
+    <rect x="6.5" y="4" width="3" height="9.5" rx="0.8" fill="#22d3ee" stroke="#062c38" stroke-width="1"/>
+    <circle cx="0" cy="4.5" r="4.2" fill="#1e293b" stroke="#062c38" stroke-width="1"/>
+    <line x1="-3.5" y1="4.5" x2="3.5" y2="4.5" stroke="#67e8f9" stroke-width="0.9"/>
+    <line x1="0" y1="1" x2="0" y2="8" stroke="#67e8f9" stroke-width="0.9"/>
+    <rect x="-2.4" y="-17.5" width="4.8" height="12" rx="1.2" fill="#67e8f9" stroke="#062c38" stroke-width="1.1"/>
+    <line x1="0" y1="-17.5" x2="0" y2="-6" stroke="#0e7490" stroke-width="0.9"/>
+  </g>`;
+}
+
+function spriteHowitzer(scale = 1) {
+  // Crimson heavy artillery turret on dark concrete emplacement pad
+  return `<g transform="scale(${scale})">
+    <circle cx="0" cy="0" r="14.5" fill="#3f4a59" stroke="#0b1118" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="10.8" fill="#2b3440" stroke="#94a3b8" stroke-width="0.9"/>
+    <g stroke="#290808" stroke-width="0.9" fill="#b91c1c">
+      <rect x="-11" y="-2" width="22" height="4" transform="rotate(45)"/>
+      <rect x="-11" y="-2" width="22" height="4" transform="rotate(-45)"/>
+    </g>
+    <rect x="-6" y="-5" width="12" height="11.5" rx="1.5" fill="#ef4444" stroke="#290808" stroke-width="1.2"/>
+    <rect x="-2.2" y="-19.5" width="4.4" height="15.5" fill="#f87171" stroke="#290808" stroke-width="1.1"/>
+    <rect x="-3.4" y="-21" width="6.8" height="3.2" rx="0.7" fill="#dc2626" stroke="#290808" stroke-width="1.1"/>
+  </g>`;
+}
+
+function singleBot(cx, cy, s = 1) {
+  return `<g transform="translate(${cx},${cy}) scale(${s})">
+    <rect x="-6.5" y="-5.5" width="3.5" height="4" rx="0.7" fill="#1e3a5f" stroke="#0f172a" stroke-width="0.8"/>
+    <rect x="3" y="-5.5" width="3.5" height="4" rx="0.7" fill="#1e3a5f" stroke="#0f172a" stroke-width="0.8"/>
+    <rect x="-6.5" y="1.5" width="3.5" height="4" rx="0.7" fill="#1e3a5f" stroke="#0f172a" stroke-width="0.8"/>
+    <rect x="3" y="1.5" width="3.5" height="4" rx="0.7" fill="#1e3a5f" stroke="#0f172a" stroke-width="0.8"/>
+    <rect x="-6" y="-8.5" width="2" height="5" fill="#93c5fd" stroke="#0f172a" stroke-width="0.7"/>
+    <rect x="4" y="-8.5" width="2" height="5" fill="#93c5fd" stroke="#0f172a" stroke-width="0.7"/>
+    <rect x="-4.5" y="-4" width="9" height="8" rx="1.4" fill="#2563eb" stroke="#0f172a" stroke-width="1"/>
+    <rect x="-2.5" y="-3.2" width="5" height="1.8" rx="0.4" fill="#fbbf24"/>
+  </g>`;
+}
+
+function spriteInfantry(squads = 3, scale = 1) {
+  const pts = squads === 3
+    ? [[0, -6.5], [-7.5, 5.5], [7.5, 5.5]]
+    : squads === 2
+    ? [[-6.5, 0], [6.5, 0]]
+    : [[0, 0]];
+  return `<g transform="scale(${scale})">${pts.map(([x, y]) => singleBot(x, y, 0.88)).join('')}</g>`;
+}
+
+function spriteCommandPost(scale = 1) {
+  return `<g transform="scale(${scale})">
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#d99b26" stroke="#1e1b18" stroke-width="1.5"/>
+    <polygon points="0,-10.5 9,-5.2 9,5.2 0,10.5 -9,5.2 -9,-5.2" fill="#f3be48" stroke="#784c0c" stroke-width="1"/>
+    <circle cx="-5.5" cy="4.5" r="3" fill="#b7791f" stroke="#1e1b18" stroke-width="0.9"/>
+    <circle cx="-7.5" cy="0.5" r="2" fill="#b7791f" stroke="#1e1b18" stroke-width="0.8"/>
+    <ellipse cx="2.5" cy="-2.5" rx="6.5" ry="5" transform="rotate(-25 2.5 -2.5)" fill="#475569" stroke="#111827" stroke-width="1.2"/>
+    <ellipse cx="2.5" cy="-2.5" rx="4.2" ry="3.1" transform="rotate(-25 2.5 -2.5)" fill="#f97316"/>
+    <circle cx="2.5" cy="-2.5" r="1.4" fill="#1e293b"/>
+  </g>`;
+}
+
+function unitSpriteSvg(type, squads = 1, scale = 1) {
+  if (type === 'hvy') return spriteHeavyTank(scale);
+  if (type === 'msl') return spriteMissileTank(scale);
+  if (type === 'gev') return spriteGev(scale);
+  if (type === 'hwz') return spriteHowitzer(scale);
+  if (type === 'inf') return spriteInfantry(squads, scale);
+  if (type === 'cp')  return spriteCommandPost(scale);
+  return '';
+}
+
+function disabledHazardRing(turns) {
+  return `<g pointer-events="none">
+    <circle cx="0" cy="0" r="18.2" fill="#18181b" stroke="#facc15" stroke-width="2.8" stroke-dasharray="5 3.6"/>
+    <circle cx="13.5" cy="-13.5" r="6" fill="#facc15" stroke="#18181b" stroke-width="1.3"/>
+    <text x="13.5" y="-10.3" text-anchor="middle" font-size="9.5" font-weight="900" fill="#18181b" font-family="monospace">${turns}</text>
+  </g>`;
+}
+
+// ============================================================================
+// 4. GAME STATE
+// ============================================================================
+let state = null;
+let viewBox = { x: 0, y: 0, w: BASE_VB_W, h: BASE_VB_H };
+let panState = null;
+let ogrePlaybackSpeed = 1; // 1 = normal (460ms), 2 = fast (140ms), 0 = step-by-step
+let stepResolver = null;
+let fxElements = [];
+let hoverHex = null;
+let showHexCoords = false;
+
+function createFreshState() {
+  return {
+    phase: 'SETUP', // SETUP, OGRE_TURN, DEF_MOVE, DEF_FIRE, DEF_GEV_MOVE, GAME_OVER
+    turn: 0,
+    nextUid: 1,
+    units: [], // { id, type, label, hex, squads, rot, disabledTurns, moved, fired, firedSquads, gevMoved, held }
+    ogre: {
+      onMap: false,
+      escaped: false,
+      hex: null,
+      rot: 0,
+      treads: 45,
+      maxTreads: 45,
+      mb: 1, maxMb: 1,
+      sb: 4, maxSb: 4,
+      msl: 2, maxMsl: 2,
+      ap: 8, maxAp: 8,
+      ramsThisTurn: 0,
+    },
+    setupBrush: 'cp', // cp, hvy, msl, gev, hwz, inf
+    selectedUnitId: null,
+    infMoveCount: 3, // how many squads to move when moving an infantry stack
+    undoStack: [],
+    fireTarget: 'mb', // mb, sb, msl, ap, treads
+    fireSelected: {}, // unitId -> squads/true
+    firePopoverOpen: false,
+    log: [],
+    helplessDismissed: false,
+    victory: null,
+  };
+}
+
+function ogreMovePoints() {
+  const t = state.ogre.treads;
+  if (t > 30) return 3;
+  if (t > 15) return 2;
+  if (t > 0)  return 1;
+  return 0;
+}
+
+function ogreTotalWeapons() {
+  const o = state.ogre;
+  return o.mb + o.sb + o.msl + o.ap;
+}
+
+function isOgreDestroyed() {
+  return state.ogre.treads <= 0 && ogreTotalWeapons() <= 0;
+}
+
+function getCP() {
+  return state.units.find(u => u.type === 'cp') || null;
+}
+
+function unitsAtHex(hex) {
+  return state.units.filter(u => u.hex === hex);
+}
+
+function unitAtHex(hex) {
+  return state.units.find(u => u.hex === hex) || null;
+}
+
+function unitAttackStrength(u) {
+  if (u.type === 'inf') return u.squads;
+  return UNIT_SPECS[u.type].atk;
+}
+
+function unitDefenseStrength(u) {
+  if (u.type === 'inf') return u.squads;
+  return UNIT_SPECS[u.type].def;
+}
+
+function unitRange(u) {
+  return UNIT_SPECS[u.type].rng;
+}
+
+function addLog(msg, isHighlight = false) {
+  state.log.unshift({ text: msg, hi: isHighlight });
+  if (state.log.length > 200) state.log.pop();
+  updateLogDisplay();
+}
+
+function updateLogDisplay() {
+  const l0 = document.getElementById('logLine0');
+  const l1 = document.getElementById('logLine1');
+  if (state.log.length === 0) {
+    l0.textContent = '▸ Ready.';
+    l1.textContent = '• Left-click to act • Right-click empty map to cycle next unit.';
+  } else {
+    l0.textContent = '▸ ' + state.log[0].text;
+    l1.textContent = state.log[1] ? '• ' + state.log[1].text : '';
+  }
+  const full = document.getElementById('fullLogBody');
+  if (full) {
+    full.innerHTML = state.log.map(e => `<div style="color:${e.hi ? '#fde68a' : '#cbd5e1'}">${escapeHtml(e.text)}</div>`).join('');
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ============================================================================
+// 5. SETUP PHASE: FORCE MIX, PLACEMENT & OFFICIAL CONSTRAINTS
+// ============================================================================
+function computeSetupTotals() {
+  let cp = 0, au = 0, inf = 0, centralAtk = 0;
+  const counts = { cp: 0, hvy: 0, msl: 0, gev: 0, hwz: 0, inf: 0 };
+  for (const u of state.units) {
+    if (u.type === 'cp') { cp++; counts.cp++; }
+    else if (u.type === 'inf') { inf += u.squads; counts.inf += u.squads; }
+    else { au += UNIT_SPECS[u.type].costAU; counts[u.type]++; }
+    if (hexZone(u.hex) === 'central') {
+      centralAtk += unitAttackStrength(u);
+    }
+  }
+  return { cp, au, inf, centralAtk, counts };
+}
+
+function makeUnitLabel(type) {
+  const existing = state.units.filter(u => u.type === type).length + 1;
+  if (type === 'cp') return 'CP';
+  return `${UNIT_SPECS[type].code}-${existing}`;
+}
+
+function renumberUnits() {
+  const counters = { hvy: 0, msl: 0, gev: 0, hwz: 0, inf: 0 };
+  for (const u of state.units) {
+    if (u.type === 'cp') { u.label = 'CP'; continue; }
+    counters[u.type]++;
+    u.label = `${UNIT_SPECS[u.type].code}-${counters[u.type]}`;
+  }
+}
+
+function placeSetupUnit(hex, type) {
+  if (CRATERS.has(hex)) return;
+  const zone = hexZone(hex);
+  if (zone === 'south') {
+    setSetupHint('Cannot deploy defenders in the South Area (rows 17–22).');
+    return;
+  }
+
+  const tot = computeSetupTotals();
+  const occ = unitAtHex(hex);
+
+  if (type === 'cp') {
+    if (occ && occ.type !== 'cp') {
+      setSetupHint('Hex is already occupied. Right-click to clear it first.');
+      return;
+    }
+    // Move existing CP or place new one
+    const existingCp = getCP();
+    if (existingCp) {
+      existingCp.hex = hex;
+    } else {
+      state.units.push({
+        id: state.nextUid++, type: 'cp', label: 'CP', hex, squads: 1,
+        rot: 0, disabledTurns: 0, moved: false, fired: false, firedSquads: 0, gevMoved: false, held: false
+      });
+    }
+    setSetupHint(`Command Post deployed at ${hex}.`);
+    renderAll();
+    return;
+  }
+
+  if (type === 'inf') {
+    if (occ && occ.type !== 'inf') {
+      setSetupHint('Cannot stack Infantry with an armor unit or Command Post.');
+      return;
+    }
+    if (tot.inf >= 20) {
+      setSetupHint('All 20 Infantry squads are already placed. Right-click an infantry hex to remove a squad.');
+      return;
+    }
+    if (zone === 'central' && tot.centralAtk + 1 > 20) {
+      setSetupHint('Central Area limit reached (max 20 attack strength in rows 08–16). Place in North Area (rows 01–07).');
+      return;
+    }
+    if (occ && occ.type === 'inf') {
+      if (occ.squads >= 3) {
+        setSetupHint('Max 3 Infantry squads per hex.');
+        return;
+      }
+      occ.squads++;
+    } else {
+      state.units.push({
+        id: state.nextUid++, type: 'inf', label: makeUnitLabel('inf'), hex, squads: 1,
+        rot: 180, disabledTurns: 0, moved: false, fired: false, firedSquads: 0, gevMoved: false, held: false
+      });
+    }
+    renumberUnits();
+    setSetupHint(`Placed Infantry at ${hex} (${unitAtHex(hex).squads} squad${unitAtHex(hex).squads > 1 ? 's' : ''}).`);
+    renderAll();
+    return;
+  }
+
+  // Armor unit
+  if (occ) {
+    setSetupHint('Hex is occupied. Right-click a unit to remove it.');
+    return;
+  }
+  const spec = UNIT_SPECS[type];
+  if (tot.au + spec.costAU > 12) {
+    setSetupHint(`Exceeds 12 AU budget (${spec.name} costs ${spec.costAU} AU; ${12 - tot.au} AU remaining).`);
+    return;
+  }
+  if (zone === 'central' && tot.centralAtk + spec.atk > 20) {
+    setSetupHint(`Would exceed Central Area 20 ATK limit (${tot.centralAtk} + ${spec.atk} > 20). Deploy in North Area.`);
+    return;
+  }
+  state.units.push({
+    id: state.nextUid++, type, label: makeUnitLabel(type), hex, squads: 1,
+    rot: 180, disabledTurns: 0, moved: false, fired: false, firedSquads: 0, gevMoved: false, held: false
+  });
+  renumberUnits();
+  setSetupHint(`Deployed ${spec.name} at ${hex}.`);
+  renderAll();
+}
+
+function removeSetupUnitAt(hex) {
+  const occ = unitAtHex(hex);
+  if (!occ) return;
+  if (occ.type === 'inf' && occ.squads > 1) {
+    occ.squads--;
+    setSetupHint(`Removed 1 Infantry squad from ${hex} (${occ.squads} left).`);
+  } else {
+    state.units = state.units.filter(u => u.id !== occ.id);
+    renumberUnits();
+    setSetupHint(`Removed ${occ.label} from ${hex}.`);
+  }
+  renderAll();
+}
+
+function setSetupHint(msg) {
+  const el = document.getElementById('setupHint');
+  if (el) el.textContent = msg;
+}
+
+function selectSetupBrush(type) {
+  state.setupBrush = type;
+  renderSetupUI();
+}
+
+function clearSetup() {
+  state.units = [];
+  state.nextUid = 1;
+  setSetupHint('Board cleared. Pick units below or choose a preset.');
+  renderAll();
+}
+
+// Verified legal presets (all 1 CP + 12 AU + 20 INF + Central ATK <= 20 + zero craters!)
+const PRESETS = {
+  // Exact Steve Jackson Games Quick Start page 3 defensive setup!
+  sjg: [
+    ['cp',  '0201', 1],
+    ['hwz', '0803', 1],
+    ['hvy', '0309', 1], ['hvy', '0909', 1], ['hvy', '1209', 1],
+    ['msl', '0508', 1], ['msl', '0809', 1], ['msl', '1007', 1],
+    ['gev', '0307', 1], ['gev', '0507', 1], ['gev', '0807', 1], ['gev', '1307', 1],
+    ['inf', '0204', 3], ['inf', '0604', 3], ['inf', '0605', 3],
+    ['inf', '0904', 3], ['inf', '0707', 3], ['inf', '1107', 3], ['inf', '0409', 2],
+  ],
+  howitzer: [
+    ['cp',  '0801', 1],
+    ['hwz', '0602', 1], ['hwz', '1002', 1], ['hwz', '0703', 1], ['hwz', '0903', 1],
+    ['hvy', '0708', 1], ['hvy', '0908', 1],
+    ['gev', '0507', 1], ['gev', '1107', 1],
+    ['inf', '0706', 3], ['inf', '0806', 3], ['inf', '0906', 3],
+    ['inf', '0607', 3], ['inf', '1007', 3], ['inf', '0808', 3], ['inf', '0805', 2],
+  ],
+  gev: [
+    ['cp',  '0801', 1],
+    ['hwz', '0803', 1],
+    ['hvy', '0708', 1], ['hvy', '0908', 1],
+    ['msl', '0606', 1], ['msl', '1006', 1],
+    ['gev', '0407', 1], ['gev', '0507', 1], ['gev', '0707', 1],
+    ['gev', '0807', 1], ['gev', '1007', 1], ['gev', '1207', 1],
+    ['inf', '0604', 3], ['inf', '0805', 3], ['inf', '1005', 3],
+    ['inf', '0706', 3], ['inf', '0906', 3], ['inf', '0808', 3], ['inf', '0804', 2],
+  ],
+  heavy: [
+    ['cp',  '0802', 1],
+    ['hwz', '0703', 1], ['hwz', '0903', 1],
+    ['hvy', '0507', 1], ['hvy', '0707', 1], ['hvy', '0807', 1], ['hvy', '1007', 1],
+    ['hvy', '0709', 1], ['hvy', '0909', 1],
+    ['msl', '0606', 1], ['msl', '1006', 1],
+    ['inf', '0607', 3], ['inf', '0906', 3], ['inf', '0808', 3],
+    ['inf', '0508', 3], ['inf', '1108', 3], ['inf', '0805', 3], ['inf', '0804', 2],
+  ]
+};
+
+function loadPreset(key) {
+  const list = PRESETS[key];
+  if (!list) return;
+  state.units = [];
+  state.nextUid = 1;
+  for (const [type, hex, squads] of list) {
+    if (CRATERS.has(hex)) continue;
+    state.units.push({
+      id: state.nextUid++, type, label: '', hex, squads,
+      rot: type === 'cp' ? 0 : 180,
+      disabledTurns: 0, moved: false, fired: false, firedSquads: 0, gevMoved: false, held: false
+    });
+  }
+  renumberUnits();
+  const names = { sjg: 'SJG Quick Start Classic', howitzer: 'Howitzer Bastion', gev: 'GEV Swarm', heavy: 'Heavy Line' };
+  setSetupHint(`Loaded "${names[key]}" preset. Click any hex to customize, or press START BATTLE.`);
+  renderAll();
+}
+
+function startBattle() {
+  const tot = computeSetupTotals();
+  if (tot.cp !== 1 || tot.au !== 12 || tot.inf !== 20 || tot.centralAtk > 20) return;
+
+  state.turn = 1;
+  state.phase = 'OGRE_TURN';
+  state.log = [];
+  addLog('Battle started! Mark III Attack — OGRE moves first.', true);
+  renderAll();
+  runOgreTurn();
+}
+
+// ============================================================================
+// 6. PATHFINDING, MOVEMENT & CONCENTRIC RANGE CALCULATION
+// ============================================================================
+function shortestPath(startHex, goalPredicate, canCrossRidges, avoidUnitsFn = null) {
+  // BFS returning array of hexes [startHex, ..., goalHex], preferring straight column alignment
+  const queue = [{ hex: startHex, path: [startHex] }];
+  const visited = new Set([startHex]);
+  let foundLen = null;
+  const candidates = [];
+
+  while (queue.length > 0) {
+    const cur = queue.shift();
+    if (foundLen !== null && cur.path.length > foundLen) break;
+    if (goalPredicate(cur.hex)) {
+      foundLen = cur.path.length;
+      candidates.push(cur.path);
+      continue;
+    }
+    for (const nb of hexNeighbors(cur.hex)) {
+      if (visited.has(nb)) continue;
+      if (CRATERS.has(nb)) continue;
+      if (!canCrossRidges && RIDGES.has(edgeKey(cur.hex, nb))) continue;
+      if (avoidUnitsFn && avoidUnitsFn(nb)) continue;
+      visited.add(nb);
+      queue.push({ hex: nb, path: cur.path.concat(nb) });
+    }
+  }
+  if (candidates.length === 0) return null;
+  return candidates[0];
+}
+
+// Compute exact shortest distance from every south entry hex to CP so OGRE enters closest one
+function chooseOgreEntryHex() {
+  const cp = getCP();
+  if (!cp) return '0822';
+  const cpPos = parseHex(cp.hex);
+  let bestHex = '0822';
+  let bestLen = Infinity;
+  let bestColDiff = Infinity;
+
+  for (const entry of SOUTH_ENTRY_HEXES) {
+    if (CRATERS.has(entry)) continue;
+    const p = shortestPath(entry, h => h === cp.hex, true);
+    if (!p) continue;
+    const colDiff = Math.abs(parseHex(entry).c - cpPos.c);
+    if (p.length < bestLen || (p.length === bestLen && colDiff < bestColDiff)) {
+      bestLen = p.length;
+      bestColDiff = colDiff;
+      bestHex = entry;
+    }
+  }
+  return bestHex;
+}
+
+// Compute OGRE shortest path toward target hex (CP or nearest south exit), tie-breaking smoothly
+function computeOgrePath(fromHex) {
+  const cp = getCP();
+  const isGoal = cp ? (h => h === cp.hex) : (h => isSouthEdgeHex(h));
+  const goalCenter = cp ? hexCenter(cp.hex) : { x: hexCenter(fromHex).x, y: BASE_VB_H + 100 };
+
+  // Dijkstra with tiny tie-breaker penalty so OGRE walks cleanly straight toward CP
+  // and slightly avoids unnecessary HVY rams if an equal-length clear detour exists
+  const dist = new Map();
+  const prev = new Map();
+  const open = [{ hex: fromHex, cost: 0, steps: 0 }];
+  dist.set(fromHex, 0);
+
+  let bestGoal = null;
+  let bestCost = Infinity;
+
+  while (open.length > 0) {
+    open.sort((a, b) => a.cost - b.cost);
+    const cur = open.shift();
+    if (cur.cost > (dist.get(cur.hex) ?? Infinity)) continue;
+    if (cur.cost > bestCost) break;
+
+    if (isGoal(cur.hex)) {
+      if (cur.cost < bestCost) {
+        bestCost = cur.cost;
+        bestGoal = cur.hex;
+      }
+      continue;
+    }
+
+    for (const nb of hexNeighbors(cur.hex)) {
+      if (CRATERS.has(nb)) continue;
+      // Each hex step costs 1.0; tiny tie-breakers (<< 0.5) never lengthen the shortest path!
+      let stepCost = 1.0;
+      const nc = hexCenter(nb);
+      const horizDrift = Math.abs(nc.x - goalCenter.x) * 0.00015;
+      stepCost += horizDrift;
+      const occ = unitAtHex(nb);
+      if (occ && occ.type === 'hvy') stepCost += 0.02; // equal-length clear path preferred over losing 2 treads
+      const newCost = cur.cost + stepCost;
+      if (newCost < (dist.get(nb) ?? Infinity)) {
+        dist.set(nb, newCost);
+        prev.set(nb, cur.hex);
+        open.push({ hex: nb, cost: newCost, steps: cur.steps + 1 });
+      }
+    }
+  }
+
+  if (!bestGoal) return [fromHex];
+  const path = [];
+  let k = bestGoal;
+  while (k) {
+    path.unshift(k);
+    k = prev.get(k);
+  }
+  return path;
+}
+
+// Defender reachable hexes (BFS respecting craters, ridges, stacking, and OGRE ram rules)
+function computeDefenderReachable(unit, isSecondGevMove = false) {
+  const mp = isSecondGevMove ? UNIT_SPECS[unit.type].mov2 : UNIT_SPECS[unit.type].mov;
+  const result = new Map(); // hex -> { dist, isRam, canEnd }
+  if (mp <= 0 || unit.disabledTurns > 0) return result;
+
+  const canCrossRidges = (unit.type === 'inf');
+  const canRamOgre = (unit.type !== 'inf' && unit.type !== 'hwz' && unit.type !== 'cp') &&
+                     !(isSecondGevMove && unit.fired);
+
+  const moveSquads = unit.type === 'inf' ? Math.min(state.infMoveCount, unit.squads) : 1;
+
+  const dist = new Map();
+  dist.set(unit.hex, 0);
+  const queue = [{ hex: unit.hex, d: 0 }];
+
+  while (queue.length > 0) {
+    const cur = queue.shift();
+    if (cur.d >= mp) continue;
+
+    for (const nb of hexNeighbors(cur.hex)) {
+      if (CRATERS.has(nb)) continue;
+      if (!canCrossRidges && RIDGES.has(edgeKey(cur.hex, nb))) continue;
+
+      // Enemy OGRE hex
+      if (state.ogre.onMap && nb === state.ogre.hex) {
+        if (canRamOgre) {
+          const prevEntry = result.get(nb);
+          if (!prevEntry || cur.d + 1 < prevEntry.dist) {
+            result.set(nb, { dist: cur.d + 1, isRam: true, canEnd: true });
+          }
+        }
+        // Cannot move THROUGH OGRE hex
+        continue;
+      }
+
+      if (!dist.has(nb) || cur.d + 1 < dist.get(nb)) {
+        dist.set(nb, cur.d + 1);
+        // Can pass through friendly units (5.03), check whether unit can END here
+        const occ = unitAtHex(nb);
+        let canEnd = !occ;
+        if (occ && unit.type === 'inf' && occ.type === 'inf' && occ.id !== unit.id) {
+          if (occ.squads + moveSquads <= 3) canEnd = true;
+        }
+        if (canEnd) {
+          result.set(nb, { dist: cur.d + 1, isRam: false, canEnd: true });
+        }
+        queue.push({ hex: nb, d: cur.d + 1 });
+      }
+    }
+  }
+  return result;
+}
+
+// Compute subsequent attack range envelope (either from all reachable hexes + start hex, or a single hovered hex)
+function computeAttackEnvelope(unit, reachMap, specificHex = null) {
+  const rng = unitRange(unit);
+  const atkSet = new Set();
+  if (rng <= 0) return atkSet;
+
+  const sources = [];
+  if (specificHex) {
+    sources.push(specificHex);
+  } else {
+    sources.push(unit.hex);
+    for (const [h, info] of reachMap.entries()) {
+      if (!info.isRam) sources.push(h);
+    }
+  }
+
+  for (let c = 1; c <= MAP_COLS; c++) {
+    const mr = maxRowForCol(c);
+    for (let r = 1; r <= mr; r++) {
+      const id = hexId(c, r);
+      if (specificHex && id === specificHex) continue;
+      if (!specificHex && (id === unit.hex || reachMap.has(id))) continue;
+      for (const s of sources) {
+        if (hexDist(s, id) <= rng) {
+          atkSet.add(id);
+          break;
+        }
+      }
+    }
+  }
+  return atkSet;
+}
+
+// ============================================================================
+// 7. PREPROGRAMMED OGRE MARK III TURN ENGINE
+// ============================================================================
+function sleepOrStep(label) {
+  if (ogrePlaybackSpeed === 0) {
+    return new Promise(resolve => {
+      const b = document.getElementById('stepBanner');
+      document.getElementById('stepBannerText').textContent = label;
+      b.classList.add('show');
+      stepResolver = () => {
+        b.classList.remove('show');
+        stepResolver = null;
+        resolve();
+      };
+    });
+  }
+  const ms = ogrePlaybackSpeed === 2 ? 150 : 480;
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function advanceOgreStep() {
+  if (stepResolver) stepResolver();
+}
+
+function pushFx(svgStr, durationMs = 750) {
+  const id = Math.random().toString(36).slice(2);
+  fxElements.push({ id, svgStr });
+  renderFxLayer();
+  setTimeout(() => {
+    fxElements = fxElements.filter(f => f.id !== id);
+    renderFxLayer();
+  }, durationMs);
+}
+
+function showBeamFx(fromHex, toHex, color = '#ef4444', label = '') {
+  const a = hexCenter(fromHex);
+  const b = hexCenter(toHex);
+  const mx = b.x;
+  const my = b.y - 24;
+  const badge = label
+    ? `<g transform="translate(${mx.toFixed(1)},${my.toFixed(1)})">
+         <rect x="-38" y="-12" width="76" height="20" rx="5" fill="#0f172a" stroke="${color}" stroke-width="1.6"/>
+         <text x="0" y="2" text-anchor="middle" font-size="11" font-weight="900" font-family="monospace" fill="#fff">${escapeHtml(label)}</text>
+       </g>`
+    : '';
+  const svgStr = `
+    <line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"
+          stroke="${color}" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+    <line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"
+          stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.95"/>
+    <circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="16" fill="${color}" opacity="0.35"/>
+    ${badge}`;
+  pushFx(svgStr, ogrePlaybackSpeed === 2 ? 420 : 900);
+}
+
+function showHexToastFx(hex, text, color = '#fbbf24') {
+  const p = hexCenter(hex);
+  const svgStr = `
+    <g transform="translate(${p.x.toFixed(1)},${(p.y - 24).toFixed(1)})">
+      <rect x="-44" y="-12" width="88" height="21" rx="5" fill="#0f172a" stroke="${color}" stroke-width="1.8"/>
+      <text x="0" y="2.5" text-anchor="middle" font-size="11" font-weight="900" font-family="monospace" fill="${color}">${escapeHtml(text)}</text>
+    </g>`;
+  pushFx(svgStr, ogrePlaybackSpeed === 2 ? 450 : 950);
+}
+
+async function runOgreTurn() {
+  state.phase = 'OGRE_TURN';
+  state.selectedUnitId = null;
+  state.firePopoverOpen = false;
+  state.ogre.ramsThisTurn = 0;
+  renderAll();
+
+  // Check if OGRE is already destroyed or escaped
+  if (checkVictoryConditions()) return;
+
+  // --- A. OGRE MOVEMENT PHASE ---
+  let mpSpent = 0;
+
+  // Turn 1 entry onto map (spends 1 MP to enter starting south hex)
+  if (!state.ogre.onMap && ogreMovePoints() > 0) {
+    const entryHex = chooseOgreEntryHex();
+    await sleepOrStep(`Turn 1: OGRE Mark III enters at ${entryHex}`);
+    state.ogre.onMap = true;
+    state.ogre.hex = entryHex;
+    state.ogre.rot = 0;
+    mpSpent += 1;
+    addLog(`T${state.turn} OGRE: Enters south edge at ${entryHex} (closest to CP).`, true);
+    await handleOgreEntryCollision(entryHex);
+    renderAll();
+    if (checkVictoryConditions()) return;
+  }
+
+  // Subsequent movement steps up to current ogreMovePoints() (Rule 6.04 dynamic MP reduction!)
+  while (state.ogre.onMap && mpSpent < ogreMovePoints()) {
+    const cp = getCP();
+
+    // If CP destroyed and already on south edge, spend 1 MP to escape! (Rule 5.12)
+    if (!cp && isSouthEdgeHex(state.ogre.hex)) {
+      await sleepOrStep(`OGRE escapes off south edge from ${state.ogre.hex}!`);
+      state.ogre.onMap = false;
+      state.ogre.escaped = true;
+      mpSpent++;
+      addLog(`T${state.turn} OGRE: Escaped off the south edge from ${state.ogre.hex}!`, true);
+      renderAll();
+      checkVictoryConditions();
+      return;
+    }
+
+    const path = computeOgrePath(state.ogre.hex);
+    if (!path || path.length < 2) break;
+    const nextHex = path[1];
+
+    // Check if entering nextHex would exceed 2 rams/turn limit against armor
+    const occ = unitAtHex(nextHex);
+    const isArmorRam = occ && (occ.type === 'hvy' || occ.type === 'msl' || occ.type === 'gev' || occ.type === 'hwz');
+    if (isArmorRam && state.ogre.ramsThisTurn >= 2) {
+      addLog(`T${state.turn} OGRE: Halts at ${state.ogre.hex} (max 2 rams/turn reached).`);
+      break;
+    }
+
+    await sleepOrStep(`OGRE moves ${state.ogre.hex} → ${nextHex}`);
+    state.ogre.rot = angleBetweenHexes(state.ogre.hex, nextHex);
+    state.ogre.hex = nextHex;
+    mpSpent++;
+    addLog(`T${state.turn} OGRE: Advances to ${nextHex}.`);
+    await handleOgreEntryCollision(nextHex);
+    renderAll();
+    if (checkVictoryConditions()) return;
+  }
+
+  // --- B. OGRE FIRE PHASE ---
+  if (state.ogre.onMap && ogreTotalWeapons() > 0) {
+    await runOgreFirePhase();
+    renderAll();
+    if (checkVictoryConditions()) return;
+  }
+
+  // Begin Defender Turn!
+  beginDefenderTurn();
+}
+
+async function handleOgreEntryCollision(hex) {
+  const occ = unitAtHex(hex);
+  if (!occ) return;
+
+  // Command Post (Rule 6.03)
+  if (occ.type === 'cp') {
+    state.units = state.units.filter(u => u.id !== occ.id);
+    showHexToastFx(hex, 'CP RAMMED — X!', '#ef4444');
+    addLog(`T${state.turn} OGRE: RAMS & DESTROYS Command Post at ${hex}! Retreating south!`, true);
+    return;
+  }
+
+  // Infantry (Rule 6.06: auto-reduce 1 squad if OGRE has >= 1 AP left)
+  if (occ.type === 'inf') {
+    if (state.ogre.ap > 0) {
+      occ.squads--;
+      if (occ.squads <= 0) {
+        state.units = state.units.filter(u => u.id !== occ.id);
+        showHexToastFx(hex, 'AP OVERRUN — X!', '#ef4444');
+        addLog(`T${state.turn} OGRE: AP overruns & eliminates ${occ.label} at ${hex}!`, true);
+      } else {
+        showHexToastFx(hex, `AP OVERRUN (-1 SQ)`, '#fbbf24');
+        addLog(`T${state.turn} OGRE: AP reduces ${occ.label} at ${hex} to ${occ.squads} squad(s).`, true);
+      }
+    }
+    return;
+  }
+
+  // Armor / Howitzer Ram (Rule 6.02)
+  state.ogre.ramsThisTurn++;
+  const treadCost = UNIT_SPECS[occ.type].ramTreads; // 2 for HVY, 1 for MSL/GEV, 0 for HWZ
+  state.ogre.treads = Math.max(0, state.ogre.treads - treadCost);
+
+  if (occ.type === 'hwz' || occ.disabledTurns > 0) {
+    state.units = state.units.filter(u => u.id !== occ.id);
+    showHexToastFx(hex, `RAM → X! (-${treadCost}T)`, '#ef4444');
+    addLog(`T${state.turn} OGRE: Rams ${occ.label} at ${hex} → Auto-X! (OGRE -${treadCost} treads).`, true);
+  } else {
+    const roll = rollDie();
+    if (roll >= 4) {
+      state.units = state.units.filter(u => u.id !== occ.id);
+      showHexToastFx(hex, `RAM 🎲${roll} → X!`, '#ef4444');
+      addLog(`T${state.turn} OGRE: Rams ${occ.label} at ${hex} (rolled ${roll} → X! OGRE -${treadCost} treads).`, true);
+    } else {
+      occ.disabledTurns = 2; // Disabled on enemy turn -> 2 recovery ticks
+      showHexToastFx(hex, `RAM 🎲${roll} → D`, '#fbbf24');
+      addLog(`T${state.turn} OGRE: Rams ${occ.label} at ${hex} (rolled ${roll} → Disabled! OGRE -${treadCost} treads).`, true);
+    }
+  }
+}
+
+function applyOgreShotResult(target, res, weaponDesc, beamColor) {
+  const lbl = res.roll ? `🎲${res.roll}→${res.result}` : `AUTO-${res.result}`;
+  showBeamFx(state.ogre.hex, target.hex, beamColor, lbl);
+
+  if (res.result === 'NE') {
+    addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, rolled ${res.roll}) → NE.`);
+    return;
+  }
+
+  if (target.type === 'cp') {
+    state.units = state.units.filter(u => u.id !== target.id);
+    addLog(`T${state.turn} OGRE: ${weaponDesc} DESTROYS Command Post at ${target.hex}!`, true);
+    return;
+  }
+
+  if (target.type === 'inf') {
+    if (res.result === 'X') {
+      state.units = state.units.filter(u => u.id !== target.id);
+      addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, ${res.roll ? 'rolled ' + res.roll : 'auto'}) → X! Eliminated!`, true);
+    } else {
+      target.squads--;
+      if (target.squads <= 0) {
+        state.units = state.units.filter(u => u.id !== target.id);
+        addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, rolled ${res.roll}) → D (eliminated!).`, true);
+      } else {
+        addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, rolled ${res.roll}) → D (${target.squads} sq left).`, true);
+      }
+    }
+    return;
+  }
+
+  // Armor unit
+  if (res.result === 'X' || target.disabledTurns > 0) {
+    state.units = state.units.filter(u => u.id !== target.id);
+    addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, ${res.roll ? 'rolled ' + res.roll : 'auto'}) → ${res.result} (DESTROYED!).`, true);
+  } else {
+    target.disabledTurns = 2; // Enemy-turn disable -> 2 ticks
+    addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, rolled ${res.roll}) → Disabled!`, true);
+  }
+}
+
+async function runOgreFirePhase() {
+  const o = state.ogre;
+  let availMB = o.mb;
+  let availSB = o.sb;
+  let availAP = o.ap;
+  const apAttackedHexes = new Set(); // Rule 7.05.1: max 1 AP attack per infantry hex per turn
+
+  // 1. MISSILES (6/5, 1-shot): Saved strictly for Howitzers & Command Post!
+  // Fallback to Heavy Tanks ONLY if CP and all Howitzers are already destroyed.
+  while (o.msl > 0) {
+    const inRng = state.units.filter(u => hexDist(o.hex, u.hex) <= 5);
+    const cpAndHwzAliveAnywhere = state.units.some(u => u.type === 'cp' || u.type === 'hwz');
+
+    let target = inRng.find(u => u.type === 'cp') || inRng.find(u => u.type === 'hwz');
+    if (!target && !cpAndHwzAliveAnywhere) {
+      // All CP & Howitzers are gone — may expend missile on active HVY
+      target = inRng.find(u => u.type === 'hvy' && u.disabledTurns === 0);
+    }
+    if (!target) break;
+
+    await sleepOrStep(`OGRE fires Missile (6/5) at ${target.label} (${target.hex})`);
+    o.msl--; // Expended!
+    const res = resolveCRT(6, unitDefenseStrength(target), false);
+    applyOgreShotResult(target, res, 'Missile (6)', '#f97316');
+    renderAll();
+    if (checkVictoryConditions()) return;
+  }
+
+  // 2. MAIN BATTERY (4/3) & SECONDARY BATTERIES (3/2)
+  // Priority: CP -> HWZ -> Active HVY -> Active MSL -> Active GEV -> Disabled Armor -> Infantry
+  function pickGunTarget(maxRange) {
+    const inRng = state.units.filter(u => hexDist(o.hex, u.hex) <= maxRange);
+    if (inRng.length === 0) return null;
+    const score = u => {
+      if (u.type === 'cp') return 1000;
+      if (u.type === 'hwz') return 800;
+      const active = u.disabledTurns === 0 ? 100 : 0;
+      if (u.type === 'hvy') return 400 + active;
+      if (u.type === 'msl') return 300 + active;
+      if (u.type === 'gev') return 200 + active;
+      if (u.type === 'inf') return 50 + u.squads * 10;
+      return 10;
+    };
+    inRng.sort((a, b) => score(b) - score(a) || hexDist(o.hex, a.hex) - hexDist(o.hex, b.hex));
+    return inRng[0];
+  }
+
+  while (availMB > 0 || availSB > 0) {
+    const maxR = availMB > 0 ? 3 : 2;
+    const target = pickGunTarget(maxR);
+    if (!target) break;
+
+    const d = hexDist(o.hex, target.hex);
+    const def = unitDefenseStrength(target);
+    let useMB = 0, useSB = 0;
+
+    if (d === 3) {
+      // Only Main Battery reaches range 3
+      if (availMB <= 0) break;
+      useMB = 1;
+    } else {
+      // Both MB (4) and SB (3) reach range <= 2
+      if (target.type === 'cp') {
+        if (availSB > 0) useSB = 1; else useMB = 1;
+      } else if (target.type === 'hwz') {
+        // D1: 2 SB = 6:1 auto-X, or 1 MB = 4:1, or 1 SB = 3:1
+        if (availMB > 0) useMB = 1;
+        else if (availSB >= 2) useSB = 2;
+        else useSB = 1;
+      } else if (def === 3) {
+        // D3 (HVY or 3-sq INF): aim for 2:1 (6+ ATK) when possible
+        if (availMB > 0 && availSB >= 1) { useMB = 1; useSB = 1; } // 7 vs 3 = 2:1
+        else if (availSB >= 2) { useSB = 2; }                      // 6 vs 3 = 2:1
+        else if (availMB > 0) { useMB = 1; }                       // 4 vs 3 = 1:1
+        else { useSB = 1; }                                        // 3 vs 3 = 1:1
+      } else if (def === 2) {
+        // D2 (MSL, GEV, 2-sq INF): aim for 2:1 (4 ATK) or 3:1 (6 ATK)
+        if (availMB > 0) { useMB = 1; }                            // 4 vs 2 = 2:1
+        else if (availSB >= 2) { useSB = 2; }                      // 6 vs 2 = 3:1
+        else { useSB = 1; }                                        // 3 vs 2 = 1:1
+      } else {
+        // D1 (1-sq INF)
+        if (availSB > 0) useSB = 1; else useMB = 1;
+      }
+    }
+
+    const totalAtk = useMB * 4 + useSB * 3;
+    if (totalAtk <= 0) break;
+    availMB -= useMB;
+    availSB -= useSB;
+
+    const descParts = [];
+    if (useMB) descParts.push('MB');
+    if (useSB) descParts.push(`${useSB}×SB`);
+    const desc = `${descParts.join('+')} (${totalAtk})`;
+
+    await sleepOrStep(`OGRE fires ${desc} at ${target.label} (${target.hex})`);
+    const res = resolveCRT(totalAtk, def, false);
+    applyOgreShotResult(target, res, desc, '#ef4444');
+    renderAll();
+    if (checkVictoryConditions()) return;
+  }
+
+  // 3. ANTIPERSONNEL (1/1): Adjacent CP (D0) or Infantry (max 1 AP attack per hex per turn)
+  while (availAP > 0) {
+    const adjCp = state.units.find(u => u.type === 'cp' && hexDist(o.hex, u.hex) <= 1);
+    if (adjCp) {
+      await sleepOrStep(`OGRE fires AP (1/1) at adjacent Command Post!`);
+      availAP -= 1;
+      const res = resolveCRT(1, 0, false);
+      applyOgreShotResult(adjCp, res, 'AP (1)', '#fbbf24');
+      renderAll();
+      if (checkVictoryConditions()) return;
+      continue;
+    }
+
+    const adjInf = state.units
+      .filter(u => u.type === 'inf' && hexDist(o.hex, u.hex) <= 1 && !apAttackedHexes.has(u.hex))
+      .sort((a, b) => b.squads - a.squads);
+    if (adjInf.length === 0) break;
+
+    const target = adjInf[0];
+    apAttackedHexes.add(target.hex);
+    // Allocate enough AP to get strong odds (up to 4:1 or share across multiple adjacent hexes)
+    const remainingTargets = adjInf.length;
+    const ideal = Math.min(availAP, target.squads * 4);
+    const useAP = remainingTargets === 1 ? availAP : Math.max(target.squads, Math.min(ideal, Math.ceil(availAP / remainingTargets)));
+    availAP -= useAP;
+
+    await sleepOrStep(`OGRE fires ${useAP}×AP at ${target.label} (${target.hex})`);
+    const res = resolveCRT(useAP, target.squads, false);
+    applyOgreShotResult(target, res, `${useAP}×AP (${useAP})`, '#fbbf24');
+    renderAll();
+    if (checkVictoryConditions()) return;
+  }
+}
+
+// ============================================================================
+// 8. DEFENDER TURN PHASES (RECOVERY -> MOVE -> FIRE -> GEV 2ND MOVE)
+// ============================================================================
+function beginDefenderTurn() {
+  // 1. Recovery Phase (Rule 4.02.1: 2 -> 1 -> recovered!)
+  const recoveredNames = [];
+  for (const u of state.units) {
+    if (u.disabledTurns > 0) {
+      u.disabledTurns--;
+      if (u.disabledTurns === 0) recoveredNames.push(u.label);
+    }
+    u.moved = false;
+    u.fired = false;
+    u.firedSquads = 0;
+    u.gevMoved = false;
+    u.held = false;
+  }
+  if (recoveredNames.length > 0) {
+    addLog(`T${state.turn} Recovery: ${recoveredNames.join(', ')} recovered!`, true);
+  }
+
+  state.phase = 'DEF_MOVE';
+  state.undoStack = [];
+  state.selectedUnitId = null;
+  hoverHex = null;
+
+  // Auto-select first ready unit
+  const ready = getReadyUnitsForCurrentPhase();
+  if (ready.length > 0) {
+    selectUnit(ready[0].id);
+  } else {
+    renderAll();
+  }
+  checkHelplessOgreBanner();
+}
+
+function getReadyUnitsForCurrentPhase() {
+  if (state.phase === 'DEF_MOVE') {
+    return state.units.filter(u =>
+      u.disabledTurns === 0 && !u.moved && !u.held && UNIT_SPECS[u.type].mov > 0
+    );
+  }
+  if (state.phase === 'DEF_FIRE') {
+    if (!state.ogre.onMap) return [];
+    return state.units.filter(u => {
+      if (u.disabledTurns > 0 || u.type === 'cp') return false;
+      const hasShots = u.type === 'inf' ? (u.firedSquads < u.squads) : !u.fired;
+      if (!hasShots || u.held) return false;
+      return hexDist(u.hex, state.ogre.hex) <= unitRange(u);
+    });
+  }
+  if (state.phase === 'DEF_GEV_MOVE') {
+    return state.units.filter(u =>
+      u.type === 'gev' && u.disabledTurns === 0 && !u.gevMoved && !u.held
+    );
+  }
+  return [];
+}
+
+function selectUnit(uid) {
+  const u = state.units.find(x => x.id === uid) || null;
+  state.selectedUnitId = u ? u.id : null;
+  if (u && u.type === 'inf') {
+    state.infMoveCount = u.squads;
+  }
+  hoverHex = null;
+  renderAll();
+}
+
+function cycleUnit(delta) {
+  const ready = getReadyUnitsForCurrentPhase();
+  if (ready.length === 0) {
+    state.selectedUnitId = null;
+    renderAll();
+    return;
+  }
+  const idx = ready.findIndex(u => u.id === state.selectedUnitId);
+  const nextIdx = idx === -1 ? 0 : (idx + delta + ready.length) % ready.length;
+  selectUnit(ready[nextIdx].id);
+}
+
+function holdSelectedUnit() {
+  const u = state.units.find(x => x.id === state.selectedUnitId);
+  if (!u) return;
+  if (state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE') {
+    pushUndoSnapshot();
+  }
+  u.held = true;
+  const ready = getReadyUnitsForCurrentPhase();
+  state.selectedUnitId = ready.length > 0 ? ready[0].id : null;
+  if (state.selectedUnitId) {
+    const nxt = state.units.find(x => x.id === state.selectedUnitId);
+    if (nxt && nxt.type === 'inf') state.infMoveCount = nxt.squads;
+  }
+  renderAll();
+}
+
+function setInfMoveCount(n) {
+  const u = state.units.find(x => x.id === state.selectedUnitId);
+  if (!u || u.type !== 'inf') return;
+  state.infMoveCount = Math.max(1, Math.min(u.squads, n));
+  renderAll();
+}
+
+function pushUndoSnapshot() {
+  state.undoStack.push({
+    units: JSON.parse(JSON.stringify(state.units)),
+    ogre: JSON.parse(JSON.stringify(state.ogre)),
+    selectedUnitId: state.selectedUnitId,
+  });
+}
+
+function undoMove() {
+  if (state.undoStack.length === 0) return;
+  const snap = state.undoStack.pop();
+  state.units = snap.units;
+  state.ogre = snap.ogre;
+  state.selectedUnitId = snap.selectedUnitId;
+  addLog(`Undid last movement action.`);
+  renderAll();
+}
+
+function moveSelectedUnitTo(destHex) {
+  const u = state.units.find(x => x.id === state.selectedUnitId);
+  if (!u) return;
+  const isGev2 = (state.phase === 'DEF_GEV_MOVE');
+  const reach = computeDefenderReachable(u, isGev2);
+  const info = reach.get(destHex);
+  if (!info || !info.canEnd) return;
+
+  pushUndoSnapshot();
+
+  // Case 1: Suicide Ram onto OGRE! (Rule 6.07.2)
+  if (info.isRam) {
+    const treadDmg = UNIT_SPECS[u.type].ramTreads;
+    state.ogre.treads = Math.max(0, state.ogre.treads - treadDmg);
+    state.units = state.units.filter(x => x.id !== u.id);
+    showHexToastFx(destHex, `RAM! OGRE -${treadDmg}T`, '#f97316');
+    addLog(`T${state.turn} Defender: ${u.label} RAMS OGRE at ${destHex}! (${u.label} destroyed, OGRE -${treadDmg} treads).`, true);
+    state.selectedUnitId = null;
+    if (checkVictoryConditions()) return;
+    const ready = getReadyUnitsForCurrentPhase();
+    if (ready.length > 0) selectUnit(ready[0].id);
+    else renderAll();
+    checkHelplessOgreBanner();
+    return;
+  }
+
+  // Case 2: Infantry split / merge movement (Rule 5.02.3)
+  if (u.type === 'inf') {
+    const moveSq = Math.min(state.infMoveCount, u.squads);
+    const occ = unitAtHex(destHex);
+    const rot = angleBetweenHexes(u.hex, destHex);
+
+    if (moveSq < u.squads) {
+      // Split off moving squads; remaining stay behind (still unmoved!)
+      u.squads -= moveSq;
+      if (occ && occ.type === 'inf') {
+        occ.squads += moveSq;
+        occ.moved = true; // merged squads cannot exceed movement allowance
+        addLog(`T${state.turn} Move: Split ${moveSq} sq from ${u.label} → merged into ${occ.label} at ${destHex} (${occ.squads} sq).`);
+      } else {
+        const newInf = {
+          id: state.nextUid++, type: 'inf', label: makeUnitLabel('inf'), hex: destHex,
+          squads: moveSq, rot, disabledTurns: 0, moved: true, fired: false, firedSquads: 0, gevMoved: false, held: false
+        };
+        state.units.push(newInf);
+        renumberUnits();
+        addLog(`T${state.turn} Move: Split ${moveSq} sq from ${u.label} → ${destHex}.`);
+      }
+      state.infMoveCount = u.squads;
+      renderAll();
+      return;
+    } else {
+      // Moving entire stack
+      const fromHex = u.hex;
+      if (occ && occ.type === 'inf' && occ.id !== u.id) {
+        occ.squads += u.squads;
+        occ.moved = true;
+        state.units = state.units.filter(x => x.id !== u.id);
+        renumberUnits();
+        addLog(`T${state.turn} Move: ${u.label} (${fromHex}) merged into ${occ.label} at ${destHex} (${occ.squads} sq).`);
+      } else {
+        u.rot = rot;
+        u.hex = destHex;
+        u.moved = true;
+        addLog(`T${state.turn} Move: ${u.label} ${fromHex} → ${destHex}.`);
+      }
+    }
+  } else {
+    // Standard armor / GEV move
+    const fromHex = u.hex;
+    u.rot = angleBetweenHexes(fromHex, destHex);
+    u.hex = destHex;
+    if (isGev2) u.gevMoved = true;
+    else u.moved = true;
+    addLog(`T${state.turn} ${isGev2 ? 'GEV 2nd Move' : 'Move'}: ${u.label} ${fromHex} → ${destHex}.`);
+  }
+
+  // Advance automatically to next ready unit
+  hoverHex = null;
+  const ready = getReadyUnitsForCurrentPhase();
+  if (ready.length > 0) selectUnit(ready[0].id);
+  else {
+    state.selectedUnitId = null;
+    renderAll();
+  }
+}
+
+function endCurrentPhase() {
+  if (state.phase === 'DEF_MOVE') {
+    state.phase = 'DEF_FIRE';
+    state.undoStack = [];
+    for (const u of state.units) u.held = false;
+    state.selectedUnitId = null;
+    state.fireSelected = {};
+    const ready = getReadyUnitsForCurrentPhase();
+    if (ready.length > 0) {
+      selectUnit(ready[0].id);
+      openFirePopover(ready[0].id);
+    } else {
+      addLog(`T${state.turn} Defender Fire: No units in range of OGRE.`);
+      renderAll();
+    }
+    return;
+  }
+
+  if (state.phase === 'DEF_FIRE') {
+    closeFirePopover();
+    for (const u of state.units) u.held = false;
+    // Check if any eligible GEVs exist for 2nd Move
+    state.phase = 'DEF_GEV_MOVE';
+    state.undoStack = [];
+    const gevs = getReadyUnitsForCurrentPhase();
+    if (gevs.length > 0) {
+      selectUnit(gevs[0].id);
+      return;
+    }
+    // Otherwise skip directly to next OGRE Turn!
+    finishDefenderTurn();
+    return;
+  }
+
+  if (state.phase === 'DEF_GEV_MOVE') {
+    finishDefenderTurn();
+  }
+}
+
+function finishDefenderTurn() {
+  state.undoStack = [];
+  state.selectedUnitId = null;
+  state.firePopoverOpen = false;
+  if (checkVictoryConditions()) return;
+  state.turn++;
+  runOgreTurn();
+}
+
+// ============================================================================
+// 9. DEFENDER COMBINED FIRE & TREAD ATTACKS
+// ============================================================================
+function getInRangeUnfiredUnits() {
+  if (!state.ogre.onMap) return [];
+  return state.units.filter(u => {
+    if (u.disabledTurns > 0 || u.type === 'cp') return false;
+    const rem = u.type === 'inf' ? (u.squads - u.firedSquads) : (u.fired ? 0 : 1);
+    if (rem <= 0) return false;
+    return hexDist(u.hex, state.ogre.hex) <= unitRange(u);
+  });
+}
+
+function defaultFireTarget() {
+  const o = state.ogre;
+  if (o.mb > 0) return 'mb';
+  if (o.sb > 0) return 'sb';
+  if (o.msl > 0) return 'msl';
+  if (o.treads > 0) return 'treads';
+  if (o.ap > 0) return 'ap';
+  return 'treads';
+}
+
+function openFirePopover(preselectUid = null) {
+  if (state.phase !== 'DEF_FIRE' || !state.ogre.onMap) return;
+  const elig = getInRangeUnfiredUnits();
+  if (elig.length === 0) return;
+
+  // Ensure current fireTarget is still alive
+  const o = state.ogre;
+  const alive = { mb: o.mb > 0, sb: o.sb > 0, msl: o.msl > 0, ap: o.ap > 0, treads: o.treads > 0 };
+  if (!alive[state.fireTarget]) state.fireTarget = defaultFireTarget();
+
+  if (preselectUid) {
+    const u = elig.find(x => x.id === preselectUid);
+    if (u) {
+      if (state.fireTarget === 'treads') {
+        state.fireSelected = {};
+      }
+      state.fireSelected[u.id] = u.type === 'inf' ? (u.squads - u.firedSquads) : 1;
+    }
+  } else if (Object.keys(state.fireSelected).length === 0) {
+    const first = elig[0];
+    state.fireSelected[first.id] = first.type === 'inf' ? (first.squads - first.firedSquads) : 1;
+  }
+
+  state.firePopoverOpen = true;
+  renderAll();
+  positionFirePopover();
+}
+
+function closeFirePopover() {
+  state.firePopoverOpen = false;
+  state.fireSelected = {};
+  document.getElementById('firePopover').classList.remove('show');
+  renderAll();
+}
+
+function positionFirePopover() {
+  const pop = document.getElementById('firePopover');
+  if (!state.firePopoverOpen || !state.ogre.onMap) {
+    pop.classList.remove('show');
+    return;
+  }
+  pop.classList.add('show');
+  const vp = document.getElementById('mapViewport').getBoundingClientRect();
+  const svg = document.getElementById('boardSvg');
+  const pt = svg.createSVGPoint();
+  const oc = hexCenter(state.ogre.hex);
+  pt.x = oc.x; pt.y = oc.y;
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return;
+  const screenPt = pt.matrixTransform(ctm);
+  const relX = screenPt.x - vp.left;
+  const relY = screenPt.y - vp.top;
+
+  const popW = pop.offsetWidth || 318;
+  const popH = pop.offsetHeight || 340;
+  let left = relX + 36;
+  if (left + popW > vp.width - 12) left = relX - popW - 36;
+  left = Math.max(10, Math.min(vp.width - popW - 10, left));
+
+  let top = relY - popH * 0.45;
+  top = Math.max(10, Math.min(vp.height - popH - 10, top));
+
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+
+function selectFireTarget(tgt) {
+  state.fireTarget = tgt;
+  // Rule 7.13.2: Treads must be attacked by ONE individual unit (or one infantry hex)
+  if (tgt === 'treads') {
+    const ids = Object.keys(state.fireSelected);
+    if (ids.length > 1) {
+      const keep = ids[0];
+      const val = state.fireSelected[keep];
+      state.fireSelected = { [keep]: val };
+    }
+  }
+  renderFirePopover();
+  renderBoard();
+}
+
+function toggleFireAttacker(uid) {
+  const u = state.units.find(x => x.id === uid);
+  if (!u) return;
+  if (state.fireSelected[uid]) {
+    delete state.fireSelected[uid];
+  } else {
+    if (state.fireTarget === 'treads') {
+      state.fireSelected = {}; // single unit only per Rule 7.13.2
+    }
+    state.fireSelected[uid] = u.type === 'inf' ? (u.squads - u.firedSquads) : 1;
+  }
+  renderFirePopover();
+  renderBoard();
+}
+
+function setFireInfSquads(uid, n, ev) {
+  ev.stopPropagation();
+  if (state.fireTarget === 'treads') state.fireSelected = {};
+  state.fireSelected[uid] = n;
+  renderFirePopover();
+  renderBoard();
+}
+
+function computeSelectedVolley() {
+  const attackers = [];
+  let totalAtk = 0;
+  for (const [uidStr, val] of Object.entries(state.fireSelected)) {
+    const u = state.units.find(x => x.id === Number(uidStr));
+    if (!u) continue;
+    const atk = u.type === 'inf' ? val : UNIT_SPECS[u.type].atk;
+    totalAtk += atk;
+    attackers.push({ unit: u, squadsUsed: u.type === 'inf' ? val : 1, atk });
+  }
+  const targetDefs = { mb: 4, sb: 3, msl: 3, ap: 1, treads: Math.max(1, totalAtk) };
+  const def = targetDefs[state.fireTarget];
+  const odds = state.fireTarget === 'treads'
+    ? (totalAtk > 0 ? '1:1' : 'NE')
+    : computeOddsKey(totalAtk, def);
+  return { attackers, totalAtk, def, odds };
+}
+
+function executeDefenderFire() {
+  const { attackers, totalAtk, def, odds } = computeSelectedVolley();
+  if (attackers.length === 0 || odds === 'NE') return;
+
+  // Mark attackers fired & rotate toward OGRE
+  for (const a of attackers) {
+    a.unit.rot = angleBetweenHexes(a.unit.hex, state.ogre.hex);
+    if (a.unit.type === 'inf') {
+      a.unit.firedSquads += a.squadsUsed;
+      if (a.unit.firedSquads >= a.unit.squads) a.unit.fired = true;
+    } else {
+      a.unit.fired = true;
+    }
+  }
+
+  const res = state.fireTarget === 'treads'
+    ? resolveCRT(totalAtk, totalAtk, true) // Rule 7.13.2: always 1:1 (5-6 = X)
+    : resolveCRT(totalAtk, def, true);
+
+  const names = attackers.map(a => a.unit.type === 'inf' ? `${a.unit.label}(${a.squadsUsed})` : a.unit.label).join('+');
+  const tgtNames = { mb: 'Main Battery', sb: 'Secondary Battery', msl: 'Missile', ap: 'AP Battery', treads: `${totalAtk} Treads` };
+  const tgtLabel = tgtNames[state.fireTarget];
+  const lbl = res.roll ? `🎲${res.roll}→${res.result}` : `AUTO-${res.result}`;
+
+  for (const a of attackers) {
+    showBeamFx(a.unit.hex, state.ogre.hex, res.result === 'X' ? '#22c55e' : '#38bdf8', a === attackers[0] ? lbl : '');
+  }
+
+  if (res.result === 'X') {
+    if (state.fireTarget === 'mb') state.ogre.mb = Math.max(0, state.ogre.mb - 1);
+    else if (state.fireTarget === 'sb') state.ogre.sb = Math.max(0, state.ogre.sb - 1);
+    else if (state.fireTarget === 'msl') state.ogre.msl = Math.max(0, state.ogre.msl - 1);
+    else if (state.fireTarget === 'ap') state.ogre.ap = Math.max(0, state.ogre.ap - 1);
+    else if (state.fireTarget === 'treads') state.ogre.treads = Math.max(0, state.ogre.treads - totalAtk);
+    addLog(`T${state.turn} Fire: ${names} → ${tgtLabel} (${res.odds}, ${res.roll ? 'rolled ' + res.roll : 'auto'}) → X! HIT!`, true);
+  } else {
+    addLog(`T${state.turn} Fire: ${names} → ${tgtLabel} (${res.odds}, rolled ${res.roll}) → NE.`);
+  }
+
+  state.fireSelected = {};
+  if (checkVictoryConditions()) return;
+  checkHelplessOgreBanner();
+
+  const rem = getInRangeUnfiredUnits();
+  if (rem.length === 0) {
+    closeFirePopover();
+    state.selectedUnitId = null;
+    renderAll();
+  } else {
+    selectUnit(rem[0].id);
+    openFirePopover(rem[0].id);
+  }
+}
+
+// ============================================================================
+// 10. VICTORY CONDITIONS (All 6 Official Mark III Attack Tiers)
+// ============================================================================
+function survivingDefenderAttackStrength() {
+  return state.units.reduce((sum, u) => sum + unitAttackStrength(u), 0);
+}
+
+function checkHelplessOgreBanner() {
+  const b = document.getElementById('helplessBanner');
+  if (state.phase === 'GAME_OVER' || state.phase === 'SETUP' || state.helplessDismissed) {
+    b.classList.remove('show');
+    return;
+  }
+  const o = state.ogre;
+  if (!o.onMap || o.treads > 0 || isOgreDestroyed()) {
+    b.classList.remove('show');
+    return;
+  }
+  // Immobilized: check if any weapon can still hit CP or if all weapons have range < dist to CP
+  const cp = getCP();
+  const maxWepRng = o.msl > 0 ? 5 : o.mb > 0 ? 3 : o.sb > 0 ? 2 : o.ap > 0 ? 1 : 0;
+  const canHitCP = cp && hexDist(o.hex, cp.hex) <= maxWepRng;
+  if (!canHitCP && getCP()) {
+    b.classList.add('show');
+  } else {
+    b.classList.remove('show');
+  }
+}
+
+function claimHelplessVictory() {
+  state.ogre.treads = 0;
+  state.ogre.mb = 0; state.ogre.sb = 0; state.ogre.msl = 0; state.ogre.ap = 0;
+  document.getElementById('helplessBanner').classList.remove('show');
+  addLog('Immobilized OGRE declared destroyed (Rule 7.13.3).', true);
+  checkVictoryConditions();
+}
+
+function checkVictoryConditions() {
+  if (state.phase === 'GAME_OVER') return true;
+  const cpAlive = !!getCP();
+  const ogreDead = isOgreDestroyed();
+  const ogreEscaped = state.ogre.escaped;
+  const anyDefenders = state.units.length > 0;
+
+  let tier = null, side = null, summary = null;
+
+  if (!anyDefenders) {
+    tier = 'COMPLETE OGRE VICTORY';
+    side = 'ogre';
+    summary = 'All defending forces and the Command Post have been destroyed.';
+  } else if (!cpAlive && ogreEscaped) {
+    tier = 'OGRE VICTORY';
+    side = 'ogre';
+    summary = 'The Command Post was destroyed and the Mark III escaped south.';
+  } else if (!cpAlive && ogreDead) {
+    tier = 'MARGINAL OGRE VICTORY';
+    side = 'ogre';
+    summary = 'Both the Command Post and the OGRE Mark III were destroyed.';
+  } else if (cpAlive && ogreEscaped) {
+    tier = 'MARGINAL DEFENSE VICTORY';
+    side = 'def';
+    summary = 'The Command Post survived, though the OGRE managed to escape.';
+  } else if (cpAlive && ogreDead) {
+    const survAtk = survivingDefenderAttackStrength();
+    if (survAtk >= 30) {
+      tier = 'COMPLETE DEFENSE VICTORY';
+      side = 'def';
+      summary = `The Command Post survived, the OGRE was destroyed, and ${survAtk} attack strength points survived (≥ 30)!`;
+    } else {
+      tier = 'DEFENSE VICTORY';
+      side = 'def';
+      summary = `The Command Post survived and the OGRE Mark III was destroyed (${survAtk} attack strength surviving).`;
+    }
+  }
+
+  if (!tier) return false;
+
+  state.phase = 'GAME_OVER';
+  state.victory = { tier, side, summary };
+  closeFirePopover();
+  document.getElementById('helplessBanner').classList.remove('show');
+  addLog(`GAME OVER — ${tier}: ${summary}`, true);
+  renderAll();
+
+  const vt = document.getElementById('vicTier');
+  vt.textContent = tier;
+  vt.className = `vic-tier ${side}`;
+  document.getElementById('vicSummary').textContent = summary;
+  document.getElementById('vicStats').innerHTML = `
+    <div>Turns Played: <b>${state.turn}</b></div>
+    <div>Command Post: <b>${cpAlive ? 'INTACT' : 'DESTROYED'}</b></div>
+    <div>Surviving Defender Attack Strength: <b>${survivingDefenderAttackStrength()}</b> (Complete Victory requires ≥ 30)</div>
+    <div>OGRE Remaining: <b>${state.ogre.treads}/45 treads</b>, <b>${ogreTotalWeapons()} weapons</b></div>`;
+  openModal('victoryModal');
+  return true;
+}
+
+// ============================================================================
+// 11. RENDERING (BOARD SVG, HUD, SETUP, PLAY CONSOLE, FIRE POPOVER)
+// ============================================================================
+function renderAll() {
+  renderTopHud();
+  renderBoard();
+  renderBottomConsole();
+  renderFirePopover();
+  renderRecordSheetModal();
+  updateLogDisplay();
+}
+
+function renderTopHud() {
+  const dot = document.getElementById('phaseDot');
+  const txt = document.getElementById('phaseText');
+  if (state.phase === 'SETUP') {
+    dot.className = 'phase-dot setup';
+    txt.textContent = 'PRE-GAME • DEFENDER SETUP';
+  } else if (state.phase === 'OGRE_TURN') {
+    dot.className = 'phase-dot ogre';
+    txt.textContent = `TURN ${state.turn} • OGRE MARK III TURN`;
+  } else if (state.phase === 'DEF_MOVE') {
+    dot.className = 'phase-dot def';
+    txt.textContent = `TURN ${state.turn} • DEFENDER MOVE`;
+  } else if (state.phase === 'DEF_FIRE') {
+    dot.className = 'phase-dot fire';
+    txt.textContent = `TURN ${state.turn} • DEFENDER FIRE`;
+  } else if (state.phase === 'DEF_GEV_MOVE') {
+    dot.className = 'phase-dot def';
+    txt.textContent = `TURN ${state.turn} • GEV 2ND MOVE`;
+  } else {
+    dot.className = 'phase-dot setup';
+    txt.textContent = state.victory ? state.victory.tier : 'GAME OVER';
+  }
+
+  const o = state.ogre;
+  const mv = ogreMovePoints();
+  document.getElementById('hudOgreMove').textContent = `M${mv}`;
+  document.getElementById('hudTreadFill').style.width = `${(o.treads / o.maxTreads) * 100}%`;
+  document.getElementById('hudTreadText').textContent = `${o.treads}/${o.maxTreads}`;
+
+  const setWep = (id, label, cur, max) => {
+    const el = document.getElementById(id);
+    el.innerHTML = `${label} <b>${max === 1 ? cur : `${cur}/${max}`}</b>`;
+    el.classList.toggle('dead', cur <= 0);
+  };
+  setWep('hudMB', 'MB', o.mb, o.maxMb);
+  setWep('hudSB', 'SB', o.sb, o.maxSb);
+  setWep('hudMSL', 'MSL', o.msl, o.maxMsl);
+  setWep('hudAP', 'AP', o.ap, o.maxAp);
+}
+
+function renderLegend() {
+  const el = document.getElementById('mapLegend');
+  if (state.phase === 'SETUP') {
+    el.innerHTML = `
+      <div class="legend-row"><span class="swatch" style="background:rgba(56,189,248,0.4);border:1px solid #38bdf8;"></span>North Area (Rows 01–07)</div>
+      <div class="legend-row"><span class="swatch" style="background:rgba(250,204,21,0.35);border:1px solid #facc15;"></span>Central Area (≤20 ATK)</div>
+      <div class="legend-row"><span class="swatch" style="background:rgba(239,68,68,0.4);border:1px solid #ef4444;"></span>South Area (No Setup)</div>`;
+  } else if (state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE') {
+    el.innerHTML = `
+      <div class="legend-row"><span class="swatch" style="background:rgba(56,189,248,0.45);border:1px solid #38bdf8;"></span>Move Range</div>
+      <div class="legend-row"><span class="swatch" style="background:rgba(245,158,11,0.38);border:1px solid #f59e0b;"></span>Subsequent Attack</div>`;
+  } else if (state.phase === 'DEF_FIRE') {
+    el.innerHTML = `
+      <div class="legend-row"><span class="swatch" style="background:rgba(245,158,11,0.38);border:1px solid #f59e0b;"></span>Weapon Range</div>
+      <div class="legend-row"><span class="swatch" style="background:rgba(239,68,68,0.45);border:1px solid #ef4444;"></span>Click OGRE to Fire</div>`;
+  } else {
+    el.innerHTML = `<div class="legend-row"><span class="swatch" style="background:#ef4444;"></span>OGRE Mark III Active</div>`;
+  }
+}
+
+function renderBoard() {
+  renderLegend();
+  const svg = document.getElementById('boardSvg');
+  svg.setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
+
+  const selUnit = state.units.find(u => u.id === state.selectedUnitId) || null;
+  let reachMap = new Map();
+  let atkSet = new Set();
+
+  if (selUnit && (state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE')) {
+    reachMap = computeDefenderReachable(selUnit, state.phase === 'DEF_GEV_MOVE');
+    const previewHex = (hoverHex && reachMap.has(hoverHex) && !reachMap.get(hoverHex).isRam) ? hoverHex : null;
+    atkSet = computeAttackEnvelope(selUnit, reachMap, previewHex);
+  } else if (selUnit && state.phase === 'DEF_FIRE') {
+    atkSet = computeAttackEnvelope(selUnit, new Map(), selUnit.hex);
+  }
+
+  let out = '';
+
+  // 1. Hex Grid Base & Shading
+  for (let c = 1; c <= MAP_COLS; c++) {
+    const mr = maxRowForCol(c);
+    for (let r = 1; r <= mr; r++) {
+      const id = hexId(c, r);
+      const { x, y } = hexCenter(id);
+      const pts = hexPolygonPoints(x, y, HEX_R);
+      const isCrater = CRATERS.has(id);
+      const fillVar = ((c + r) % 2 === 0) ? '--hex-fill' : '--hex-fill-alt';
+
+      let clickAttr = '';
+      let extraClass = '';
+      if (state.phase === 'SETUP' && !isCrater) {
+        clickAttr = `onclick="onBoardHexClick('${id}')" oncontextmenu="onBoardHexRightClick(event,'${id}')"`;
+        extraClass = 'hex-clickable';
+      } else if ((state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE') && reachMap.has(id)) {
+        clickAttr = `onclick="onBoardHexClick('${id}')" onmouseenter="onReachHexEnter('${id}')" onmouseleave="onReachHexLeave()"`;
+        extraClass = 'hex-clickable';
+      } else {
+        clickAttr = `onclick="onBoardHexClick('${id}')" oncontextmenu="onBoardHexRightClick(event,'${id}')"`;
+      }
+
+      out += `<polygon points="${pts}" fill="var(${fillVar})" stroke="var(--hex-stroke)" stroke-width="1" class="${extraClass}" ${clickAttr}/>`;
+
+      // Setup Zone Tinting
+      if (state.phase === 'SETUP' && !isCrater) {
+        const z = hexZone(id);
+        const zVar = z === 'north' ? '--zone-north' : z === 'central' ? '--zone-central' : '--zone-south';
+        out += `<polygon points="${pts}" fill="var(${zVar})" pointer-events="none"/>`;
+      }
+
+      // Outer Attack Range Ring (Amber)
+      if (!isCrater && atkSet.has(id)) {
+        const alpha = hoverHex ? 0.36 : 0.25;
+        out += `<polygon points="${pts}" fill="rgba(245, 158, 11, ${alpha})" stroke="rgba(251, 191, 36, 0.78)" stroke-width="1.3" pointer-events="none"/>`;
+      }
+
+      // Inner Movement Range Ring (Cyan, or Red if Ramming OGRE)
+      if (reachMap.has(id)) {
+        const info = reachMap.get(id);
+        const isHov = (hoverHex === id);
+        if (info.isRam) {
+          out += `<polygon points="${pts}" fill="rgba(239, 68, 68, ${isHov ? 0.55 : 0.35})" stroke="#f87171" stroke-width="${isHov ? 2.6 : 1.8}" pointer-events="none"/>`;
+        } else {
+          out += `<polygon points="${pts}" fill="rgba(56, 189, 248, ${isHov ? 0.54 : 0.32})" stroke="${isHov ? '#e0f2fe' : '#38bdf8'}" stroke-width="${isHov ? 2.4 : 1.4}" pointer-events="none"/>`;
+        }
+      }
+
+      // Craters
+      if (isCrater) {
+        out += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})" pointer-events="none">
+          <polygon points="${hexPolygonPoints(0, 0, HEX_R - 2.2)}" fill="var(--crater-rim)" stroke="#150b06" stroke-width="1.2"/>
+          <circle cx="0" cy="0" r="13.5" fill="var(--crater-mid)"/>
+          <circle cx="0" cy="0" r="9" fill="var(--crater-core)" opacity="0.9"/>
+          <circle cx="-3.5" cy="-2.2" r="2.2" fill="#fde047" opacity="0.85"/>
+          <circle cx="3.4" cy="2" r="1.8" fill="#fde047" opacity="0.78"/>
+          <circle cx="-1" cy="4" r="1.5" fill="#fb923c" opacity="0.9"/>
+        </g>`;
+      } else if (showHexCoords) {
+        out += `<text x="${x.toFixed(1)}" y="${(y + HEX_R - 6.8).toFixed(1)}" text-anchor="middle" font-size="8" font-family="monospace" fill="var(--hex-coord)" pointer-events="none">${id}</text>`;
+      }
+    }
+  }
+
+  // 2. Classic Orange Map Edge Markers (North Arrow + 4 Official Gray Arrows)
+  const n0101 = hexCenter('0101');
+  out += `<g transform="translate(${n0101.x.toFixed(1)},${(n0101.y - 3).toFixed(1)})" opacity="0.68" pointer-events="none">
+    <rect x="-8" y="-9" width="16" height="16" rx="2" fill="#1c1108"/>
+    <polygon points="0,-7 6,0 2.5,0 2.5,6 -2.5,6 -2.5,0 -6,0" fill="#d99453"/>
+    <text x="0" y="4.5" text-anchor="middle" font-size="6.5" font-weight="900" fill="#1c1108">N</text>
+  </g>`;
+
+  // Four Official Gray Boundary Arrows pointing directly at 0107, 1507, 0116, 1516
+  const yLineNorth = hexCenter('0107').y;
+  const yLineSouth = hexCenter('0116').y;
+  out += `<g pointer-events="none">
+    <polygon points="7,${yLineNorth-10} 21,${yLineNorth} 7,${yLineNorth+10}" fill="#94a3b8"/>
+    <polygon points="${BASE_VB_W-7},${yLineNorth-10} ${BASE_VB_W-21},${yLineNorth} ${BASE_VB_W-7},${yLineNorth+10}" fill="#94a3b8"/>
+    <polygon points="7,${yLineSouth-10} 21,${yLineSouth} 7,${yLineSouth+10}" fill="#94a3b8"/>
+    <polygon points="${BASE_VB_W-7},${yLineSouth-10} ${BASE_VB_W-21},${yLineSouth} ${BASE_VB_W-7},${yLineSouth+10}" fill="#94a3b8"/>
+  </g>`;
+
+  // Dashed Setup Zone Dividers during Setup (clean pill labels off unit rows)
+  if (state.phase === 'SETUP') {
+    out += `<line x1="22" y1="${yLineNorth.toFixed(1)}" x2="${(BASE_VB_W - 22).toFixed(1)}" y2="${yLineNorth.toFixed(1)}" stroke="#38bdf8" stroke-width="2" stroke-dasharray="7 5" pointer-events="none"/>`;
+    out += `<g transform="translate(${(BASE_VB_W - 24).toFixed(1)},${(yLineNorth + 14).toFixed(1)})" pointer-events="none">
+      <rect x="-170" y="-10" width="170" height="14" rx="3" fill="rgba(15,23,42,0.82)"/>
+      <text x="-6" y="0.5" text-anchor="end" font-size="9" font-weight="800" font-family="monospace" fill="#bae6fd">CRATER LINE (NORTH ≤ ROW 07)</text>
+    </g>`;
+    out += `<line x1="22" y1="${yLineSouth.toFixed(1)}" x2="${(BASE_VB_W - 22).toFixed(1)}" y2="${yLineSouth.toFixed(1)}" stroke="#ef4444" stroke-width="2" stroke-dasharray="7 5" pointer-events="none"/>`;
+    out += `<g transform="translate(${(BASE_VB_W - 24).toFixed(1)},${(yLineSouth + 16).toFixed(1)})" pointer-events="none">
+      <rect x="-188" y="-10" width="188" height="14" rx="3" fill="rgba(15,23,42,0.82)"/>
+      <text x="-6" y="0.5" text-anchor="end" font-size="9" font-weight="800" font-family="monospace" fill="#fecaca">NO DEFENDER SETUP SOUTH (17+)</text>
+    </g>`;
+  }
+
+  // 3. Official Ridge Hexsides (all 55 verified segments)
+  for (const [aId, bId] of RIDGE_PAIRS) {
+    const pa = hexCenter(aId);
+    const pb = hexCenter(bId);
+    const mx = (pa.x + pb.x) / 2;
+    const my = (pa.y + pb.y) / 2;
+    const vx = pb.x - pa.x;
+    const vy = pb.y - pa.y;
+    const len = Math.hypot(vx, vy);
+    const px = (-vy / len) * (HEX_R * 0.50);
+    const py = (vx / len) * (HEX_R * 0.50);
+    out += `<line x1="${(mx - px).toFixed(1)}" y1="${(my - py).toFixed(1)}" x2="${(mx + px).toFixed(1)}" y2="${(my + py).toFixed(1)}" stroke="var(--ridge-shadow)" stroke-width="7.2" stroke-linecap="round" pointer-events="none"/>`;
+    out += `<line x1="${(mx - px).toFixed(1)}" y1="${(my - py).toFixed(1)}" x2="${(mx + px).toFixed(1)}" y2="${(my + py).toFixed(1)}" stroke="var(--ridge-crest)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3.5 2.2" pointer-events="none"/>`;
+  }
+
+  // 4. OGRE Preprogrammed Course Preview Line (subtle red dashes)
+  if (state.ogre.onMap && state.phase !== 'GAME_OVER' && ogreMovePoints() > 0) {
+    const oPath = computeOgrePath(state.ogre.hex);
+    if (oPath.length >= 2) {
+      const pts = oPath.map(h => { const p = hexCenter(h); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
+      out += `<polyline points="${pts}" fill="none" stroke="rgba(239, 68, 68, 0.34)" stroke-width="2.8" stroke-dasharray="5 6" pointer-events="none"/>`;
+    }
+  }
+
+  // 5. Targeting Lines during Fire Phase
+  if (state.phase === 'DEF_FIRE' && state.ogre.onMap) {
+    const op = hexCenter(state.ogre.hex);
+    for (const uidStr of Object.keys(state.fireSelected)) {
+      const u = state.units.find(x => x.id === Number(uidStr));
+      if (!u) continue;
+      const up = hexCenter(u.hex);
+      out += `<line x1="${up.x.toFixed(1)}" y1="${up.y.toFixed(1)}" x2="${op.x.toFixed(1)}" y2="${op.y.toFixed(1)}" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="6 4" pointer-events="none"/>`;
+    }
+  }
+
+  // 6. Defender Units
+  const readyIds = new Set(getReadyUnitsForCurrentPhase().map(u => u.id));
+  for (const u of state.units) {
+    const { x, y } = hexCenter(u.hex);
+    // Offset slightly if sharing hex with OGRE (Rule 6.08)
+    const sharingWithOgre = state.ogre.onMap && state.ogre.hex === u.hex;
+    const dx = sharingWithOgre ? -9 : 0;
+    const dy = sharingWithOgre ? 9 : 0;
+
+    const isSel = (u.id === state.selectedUnitId);
+    const isFireSel = !!state.fireSelected[u.id];
+    const isActed = (state.phase === 'DEF_MOVE' && (u.moved || u.held)) ||
+                    (state.phase === 'DEF_FIRE' && (u.fired || u.held)) ||
+                    (state.phase === 'DEF_GEV_MOVE' && u.type === 'gev' && (u.gevMoved || u.held));
+
+    out += `<g transform="translate(${(x + dx).toFixed(1)},${(y + dy).toFixed(1)})" class="unit-clickable" onclick="onUnitClick(event,${u.id})" oncontextmenu="onUnitRightClick(event,${u.id})">`;
+    if (isSel) {
+      out += `<circle cx="0" cy="0" r="21" fill="none" stroke="#38bdf8" class="sel-ring" pointer-events="none"/>`;
+    } else if (isFireSel) {
+      out += `<circle cx="0" cy="0" r="20.5" fill="rgba(251,191,36,0.14)" stroke="#fbbf24" stroke-width="2.2" pointer-events="none"/>`;
+    } else if (readyIds.has(u.id) && state.phase !== 'SETUP') {
+      out += `<circle cx="0" cy="0" r="19" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" pointer-events="none"/>`;
+    }
+
+    if (u.disabledTurns > 0) {
+      out += disabledHazardRing(u.disabledTurns);
+    }
+
+    const op = u.disabledTurns > 0 ? 0.68 : isActed ? 0.62 : 1.0;
+    out += `<g transform="rotate(${u.rot.toFixed(0)})" opacity="${op}">${unitSpriteSvg(u.type, u.squads, 0.94)}</g>`;
+
+    // CP label badge
+    if (u.type === 'cp') {
+      out += `<rect x="-11" y="10" width="22" height="10" rx="2.5" fill="#0f172a" stroke="#fbbf24" stroke-width="1" pointer-events="none"/>
+              <text x="0" y="17.6" text-anchor="middle" font-size="8" font-weight="900" fill="#fbbf24" font-family="monospace" pointer-events="none">CP</text>`;
+    }
+
+    // Acted checkmark pip
+    if (isActed && u.type !== 'cp' && u.disabledTurns === 0) {
+      out += `<circle cx="13" cy="12" r="5.5" fill="#0f172a" stroke="#4ade80" stroke-width="1.2" pointer-events="none"/>
+              <text x="13" y="15" text-anchor="middle" font-size="8" font-weight="900" fill="#4ade80" pointer-events="none">✓</text>`;
+    }
+
+    // Infantry fired-squads partial badge in Fire phase
+    if (state.phase === 'DEF_FIRE' && u.type === 'inf' && u.firedSquads > 0 && u.firedSquads < u.squads) {
+      out += `<rect x="-12" y="10" width="24" height="9.5" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="0.9" pointer-events="none"/>
+              <text x="0" y="17" text-anchor="middle" font-size="7.5" font-weight="800" fill="#38bdf8" font-family="monospace" pointer-events="none">${u.squads - u.firedSquads}/${u.squads}</text>`;
+    }
+    out += `</g>`;
+  }
+
+  // 7. OGRE Mark III
+  if (state.ogre.onMap) {
+    const op = hexCenter(state.ogre.hex);
+    const ogreClickable = (state.phase === 'DEF_FIRE' && getInRangeUnfiredUnits().length > 0) ||
+                          ((state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE') && reachMap.has(state.ogre.hex));
+    out += `<g transform="translate(${op.x.toFixed(1)},${op.y.toFixed(1)})" ${ogreClickable ? 'class="unit-clickable"' : ''} onclick="onOgreClick(event)">`;
+    if (state.phase === 'DEF_FIRE' && getInRangeUnfiredUnits().length > 0) {
+      out += `<circle cx="0" cy="0" r="23" fill="rgba(239,68,68,0.18)" stroke="#ef4444" class="sel-ring"/>`;
+    } else {
+      out += `<circle cx="0" cy="0" r="21.5" fill="rgba(15,23,42,0.45)" stroke="#ef4444" stroke-width="1.8"/>`;
+    }
+    out += `<g transform="rotate(${state.ogre.rot.toFixed(0)})">${spriteOgre(0.96)}</g>`;
+    out += `</g>`;
+  }
+
+  // 8. FX Layer container
+  out += `<g id="fxLayer" pointer-events="none">${fxElements.map(f => f.svgStr).join('')}</g>`;
+
+  svg.innerHTML = out;
+}
+
+function renderFxLayer() {
+  const layer = document.getElementById('fxLayer');
+  if (layer) layer.innerHTML = fxElements.map(f => f.svgStr).join('');
+}
+
+function renderBottomConsole() {
+  const isSetup = (state.phase === 'SETUP');
+  document.getElementById('setupConsole').classList.toggle('show', isSetup);
+  document.getElementById('playConsole').classList.toggle('hide', isSetup);
+
+  if (isSetup) {
+    renderSetupUI();
+    return;
+  }
+
+  const ready = getReadyUnitsForCurrentPhase();
+  const sel = state.units.find(u => u.id === state.selectedUnitId) || null;
+  const isDefenderPhase = (state.phase === 'DEF_MOVE' || state.phase === 'DEF_FIRE' || state.phase === 'DEF_GEV_MOVE');
+
+  document.getElementById('cycPrevBtn').disabled = !isDefenderPhase || ready.length === 0;
+  document.getElementById('cycNextBtn').disabled = !isDefenderPhase || ready.length === 0;
+  document.getElementById('undoBtn').disabled = !(state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE') || state.undoStack.length === 0;
+  document.getElementById('holdBtn').disabled = !isDefenderPhase || !sel || !ready.some(u => u.id === sel.id);
+
+  const endBtn = document.getElementById('endPhaseBtn');
+  endBtn.disabled = !isDefenderPhase;
+  if (state.phase === 'DEF_MOVE') endBtn.textContent = 'END MOVE →';
+  else if (state.phase === 'DEF_FIRE') endBtn.textContent = 'END FIRE →';
+  else if (state.phase === 'DEF_GEV_MOVE') endBtn.textContent = 'END GEV MOVE →';
+  else if (state.phase === 'OGRE_TURN') endBtn.textContent = 'OGRE ACTING…';
+  else endBtn.textContent = 'GAME OVER';
+
+  const countEl = document.getElementById('cycCount');
+  countEl.textContent = `${ready.length} ready`;
+
+  const nameEl = document.getElementById('cycName');
+  const statsEl = document.getElementById('cycStats');
+  const splitBar = document.getElementById('infSplitBar');
+
+  if (sel) {
+    const idx = ready.findIndex(u => u.id === sel.id);
+    if (idx >= 0) countEl.textContent = `${idx + 1}/${ready.length} ready`;
+    nameEl.textContent = `${sel.label} (${sel.hex})`;
+    const sp = UNIT_SPECS[sel.type];
+    const movStr = sel.type === 'gev' ? '4+3' : `${sp.mov}`;
+    const atkStr = sel.type === 'inf' ? `${sel.squads}/${sp.rng}` : `${sp.atk}/${sp.rng}`;
+    const defStr = sel.type === 'inf' ? sel.squads : sp.def;
+    const statusStr = sel.disabledTurns > 0 ? ` • DISABLED (${sel.disabledTurns})` : '';
+    statsEl.textContent = `ATK ${atkStr} • DEF ${defStr} • MOV ${movStr}${statusStr}`;
+
+    // Infantry split selector during Move phase
+    if (state.phase === 'DEF_MOVE' && sel.type === 'inf' && sel.squads > 1 && !sel.moved) {
+      splitBar.classList.add('show');
+      document.getElementById('sqMove1').classList.toggle('active', state.infMoveCount === 1);
+      document.getElementById('sqMove2').style.display = sel.squads >= 2 ? 'inline-block' : 'none';
+      document.getElementById('sqMove2').textContent = sel.squads === 2 ? 'All (2)' : '2';
+      document.getElementById('sqMove2').classList.toggle('active', state.infMoveCount === 2);
+      document.getElementById('sqMove3').style.display = sel.squads === 3 ? 'inline-block' : 'none';
+      document.getElementById('sqMove3').classList.toggle('active', state.infMoveCount === 3);
+    } else {
+      splitBar.classList.remove('show');
+    }
+  } else {
+    splitBar.classList.remove('show');
+    if (state.phase === 'OGRE_TURN') {
+      nameEl.textContent = 'OGRE Mark III Turn';
+      statsEl.textContent = 'Preprogrammed assault in progress…';
+    } else if (state.phase === 'GAME_OVER') {
+      nameEl.textContent = state.victory ? state.victory.tier : 'Scenario Complete';
+      statsEl.textContent = 'Click New Game in the top bar to play again.';
+    } else if (ready.length === 0) {
+      nameEl.textContent = 'All Units Complete';
+      statsEl.textContent = `Click "${endBtn.textContent}" to continue.`;
+    } else {
+      nameEl.textContent = 'Select a Unit';
+      statsEl.textContent = 'Click any friendly unit or press ◀ / ▶ to cycle.';
+    }
+  }
+}
+
+function renderSetupUI() {
+  const tot = computeSetupTotals();
+
+  const setPill = (id, label, val, ok, warn = false) => {
+    const el = document.getElementById(id);
+    el.innerHTML = `${label}: <b>${val}</b>`;
+    el.className = 'bpill' + (warn ? ' warn' : ok ? ' ok' : '');
+  };
+  setPill('bpCP', 'CP', `${tot.cp}/1`, tot.cp === 1);
+  setPill('bpAU', 'Armor', `${tot.au}/12 AU`, tot.au === 12, tot.au > 12);
+  setPill('bpINF', 'Infantry', `${tot.inf}/20`, tot.inf === 20, tot.inf > 20);
+  setPill('bpFWD', 'Central ATK', `${tot.centralAtk}/20`, tot.centralAtk <= 20, tot.centralAtk > 20);
+
+  const items = [
+    { type: 'cp',  name: 'CP',  sub: 'D0 • Free', cnt: `${tot.counts.cp}/1` },
+    { type: 'hvy', name: 'HVY', sub: '1AU • 4/2', cnt: `${tot.counts.hvy}` },
+    { type: 'msl', name: 'MSL', sub: '1AU • 3/4', cnt: `${tot.counts.msl}` },
+    { type: 'gev', name: 'GEV', sub: '1AU • 2/2', cnt: `${tot.counts.gev}` },
+    { type: 'hwz', name: 'HWZ', sub: '2AU • 6/8', cnt: `${tot.counts.hwz}` },
+    { type: 'inf', name: 'INF', sub: '1/1 • M2',  cnt: `${tot.counts.inf}/20` },
+  ];
+  document.getElementById('setupPalette').innerHTML = items.map(it => `
+    <button class="pal-btn ${state.setupBrush === it.type ? 'active' : ''}" onclick="selectSetupBrush('${it.type}')">
+      <svg viewBox="-22 -22 44 44" width="32" height="32">${unitSpriteSvg(it.type, it.type === 'inf' ? 3 : 1, 0.9)}</svg>
+      <span class="pal-name">${it.name}</span>
+      <span class="pal-sub">${it.sub}</span>
+      <span class="pal-cnt">${it.cnt}</span>
+    </button>`).join('');
+
+  const valid = (tot.cp === 1 && tot.au === 12 && tot.inf === 20 && tot.centralAtk <= 20);
+  document.getElementById('startBattleBtn').disabled = !valid;
+}
+
+function renderFirePopover() {
+  const pop = document.getElementById('firePopover');
+  if (!state.firePopoverOpen || state.phase !== 'DEF_FIRE' || !state.ogre.onMap) {
+    pop.classList.remove('show');
+    return;
+  }
+  const o = state.ogre;
+  document.getElementById('fpOgreHex').textContent = o.hex;
+
+  const targets = [
+    { id: 'mb',  label: `Main Bat (${o.mb})`, def: 'D4', ok: o.mb > 0 },
+    { id: 'sb',  label: `Secondary (${o.sb})`, def: 'D3', ok: o.sb > 0 },
+    { id: 'msl', label: `Missile (${o.msl})`, def: 'D3', ok: o.msl > 0 },
+    { id: 'ap',  label: `AP Gun (${o.ap})`, def: 'D1', ok: o.ap > 0 },
+    { id: 'treads', label: `Treads (${o.treads}/45) — 1 unit @ 1:1`, def: '5–6=X', ok: o.treads > 0, full: true },
+  ];
+  document.getElementById('fpTargets').innerHTML = targets.map(t => `
+    <button class="fp-tgt-btn ${state.fireTarget === t.id ? 'active' : ''} ${t.full ? 'full-span' : ''}"
+            onclick="selectFireTarget('${t.id}')" ${t.ok ? '' : 'disabled'}>
+      <span>${t.label}</span>
+      <span style="font-family:var(--font-mono);opacity:0.85;">${t.def}</span>
+    </button>`).join('');
+
+  document.getElementById('fpAtkLabel').textContent = state.fireTarget === 'treads'
+    ? '2. Pick 1 Unit (Rule 7.13.2: 1:1 for ATK Treads)'
+    : '2. Combine Attackers in Range';
+
+  const elig = getInRangeUnfiredUnits();
+  document.getElementById('fpAttackers').innerHTML = elig.map(u => {
+    const selVal = state.fireSelected[u.id] || 0;
+    const remSq = u.type === 'inf' ? (u.squads - u.firedSquads) : 1;
+    const atkVal = u.type === 'inf' ? remSq : UNIT_SPECS[u.type].atk;
+    let squadPicker = '';
+    if (u.type === 'inf' && remSq > 1) {
+      const pills = [];
+      for (let i = 1; i <= remSq; i++) {
+        pills.push(`<button class="sq-pill ${selVal === i ? 'active' : ''}" onclick="setFireInfSquads(${u.id},${i},event)">${i}</button>`);
+      }
+      squadPicker = `<span class="fp-squad-picker">${pills.join('')}</span>`;
+    }
+    return `
+      <div class="fp-atk-row ${selVal ? 'selected' : ''}" onclick="toggleFireAttacker(${u.id})">
+        <div class="fp-atk-left">
+          <input type="checkbox" ${selVal ? 'checked' : ''} style="accent-color:#f59e0b; pointer-events:none;"/>
+          <b>${u.label}</b>
+          <span class="fp-atk-meta">${u.hex}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${squadPicker}
+          <span style="font-family:var(--font-mono);font-weight:800;color:#fbbf24;">ATK ${u.type === 'inf' && selVal ? selVal : atkVal}</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  const { attackers, totalAtk, def, odds } = computeSelectedVolley();
+  const ratioEl = document.getElementById('fpRatioLabel');
+  const oddsEl = document.getElementById('fpOddsBadge');
+  if (state.fireTarget === 'treads') {
+    ratioEl.textContent = totalAtk > 0 ? `${totalAtk} Treads (1:1)` : 'Pick 1 attacker';
+    oddsEl.textContent = totalAtk > 0 ? '1:1 TREADS' : 'SELECT UNIT';
+    oddsEl.className = 'odds-pill ' + (totalAtk > 0 ? '' : 'ne');
+  } else {
+    ratioEl.textContent = `${totalAtk} vs D${def}`;
+    oddsEl.textContent = odds === '5:1' ? 'AUTO-X' : odds === 'NE' ? '<1:2 NE' : `${odds} ODDS`;
+    oddsEl.className = 'odds-pill ' + (odds === '5:1' ? 'auto' : odds === 'NE' ? 'ne' : '');
+  }
+
+  const row = CRT_TABLE[odds].map(r => (r === 'D' ? 'NE' : r)); // OGRE ignores D!
+  document.getElementById('fpCrtStrip').innerHTML = row.map((res, i) => `
+    <div class="crt-cell ${res === 'X' ? 'hit' : ''}">
+      <div>${i + 1}</div><div>${res}</div>
+    </div>`).join('');
+
+  document.getElementById('fpFireBtn').disabled = (attackers.length === 0 || odds === 'NE');
+}
+
+function renderRecordSheetModal() {
+  const o = state.ogre;
+  const makeBoxes = (cur, max) => {
+    let s = '';
+    for (let i = 0; i < max; i++) {
+      const lost = i >= cur;
+      s += `<span class="rec-box ${lost ? 'used' : ''}">${lost ? '✕' : ''}</span>`;
+    }
+    return s;
+  };
+  let treadsHtml = '';
+  for (let tier = 0; tier < 3; tier++) {
+    const mvLabel = tier === 0 ? 'M3' : tier === 1 ? 'M2' : 'M1 → M0';
+    let cells = '';
+    for (let i = 0; i < 15; i++) {
+      const idx = tier * 15 + i; // 0..44 from top to bottom
+      const lost = idx < (o.maxTreads - o.treads);
+      cells += `<div class="tread-cell ${lost ? 'lost' : ''}"></div>`;
+    }
+    treadsHtml += `
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="width:52px;font-family:var(--font-mono);font-size:11px;font-weight:800;color:#38bdf8;">${mvLabel}</span>
+        <div class="tread-grid" style="flex:1;">${cells}</div>
+      </div>`;
+  }
+
+  document.getElementById('recordSheetBody').innerHTML = `
+    <div class="rec-row">
+      <div><b>MAIN BATTERY</b> <span style="color:#94a3b8;font-size:11px;">ATK 4 / RNG 3 • D4</span></div>
+      <div class="rec-boxes">${makeBoxes(o.mb, o.maxMb)}</div>
+    </div>
+    <div class="rec-row">
+      <div><b>SECONDARY</b> <span style="color:#94a3b8;font-size:11px;">ATK 3 / RNG 2 • D3</span></div>
+      <div class="rec-boxes">${makeBoxes(o.sb, o.maxSb)}</div>
+    </div>
+    <div class="rec-row">
+      <div><b>MISSILES</b> <span style="color:#94a3b8;font-size:11px;">ATK 6 / RNG 5 • D3 (1-shot)</span></div>
+      <div class="rec-boxes">${makeBoxes(o.msl, o.maxMsl)}</div>
+    </div>
+    <div class="rec-row">
+      <div><b>ANTIPERSONNEL</b> <span style="color:#94a3b8;font-size:11px;">ATK 1 / RNG 1 • D1</span></div>
+      <div class="rec-boxes">${makeBoxes(o.ap, o.maxAp)}</div>
+    </div>
+    <div style="background:#121720;border:1px solid #2c3749;border-radius:7px;padding:10px;display:flex;flex-direction:column;gap:6px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;">
+        <b>TREAD UNITS</b>
+        <span style="font-family:var(--font-mono);color:#fbbf24;">${o.treads} / ${o.maxTreads} remaining (Current: M${ogreMovePoints()})</span>
+      </div>
+      ${treadsHtml}
+    </div>`;
+}
+
+// ============================================================================
+// 12. MOUSE INTERACTION HANDLERS (BOARD, UNITS, ZOOM & PAN)
+// ============================================================================
+function onBoardHexClick(hex) {
+  if (state.phase === 'SETUP') {
+    placeSetupUnit(hex, state.setupBrush);
+    return;
+  }
+  if (state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE') {
+    if (state.selectedUnitId) {
+      const sel = state.units.find(u => u.id === state.selectedUnitId);
+      if (sel) {
+        const reach = computeDefenderReachable(sel, state.phase === 'DEF_GEV_MOVE');
+        if (reach.has(hex)) {
+          moveSelectedUnitTo(hex);
+          return;
+        }
+      }
+    }
+  }
+}
+
+function onBoardHexRightClick(ev, hex) {
+  ev.preventDefault();
+  if (state.phase === 'SETUP') {
+    removeSetupUnitAt(hex);
+    return;
+  }
+  if (state.phase === 'DEF_MOVE' || state.phase === 'DEF_FIRE' || state.phase === 'DEF_GEV_MOVE') {
+    cycleUnit(1);
+  }
+}
+
+function onUnitClick(ev, uid) {
+  ev.stopPropagation();
+  const u = state.units.find(x => x.id === uid);
+  if (!u) return;
+
+  if (state.phase === 'SETUP') {
+    if (state.setupBrush === 'inf' && u.type === 'inf') {
+      placeSetupUnit(u.hex, 'inf');
+    } else {
+      // Clicking another unit selects its type as brush or hints right-click
+      setSetupHint(`${u.label} at ${u.hex}. Right-click to remove, or click another hex to deploy ${state.setupBrush.toUpperCase()}.`);
+    }
+    return;
+  }
+
+  if (state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE') {
+    // Allow infantry merging if another infantry is currently selected and destination is reachable!
+    const sel = state.units.find(x => x.id === state.selectedUnitId);
+    if (sel && sel.id !== uid && sel.type === 'inf' && u.type === 'inf' && state.phase === 'DEF_MOVE') {
+      const reach = computeDefenderReachable(sel, false);
+      if (reach.has(u.hex)) {
+        moveSelectedUnitTo(u.hex);
+        return;
+      }
+    }
+    selectUnit(uid);
+    return;
+  }
+
+  if (state.phase === 'DEF_FIRE') {
+    selectUnit(uid);
+    const inRange = getInRangeUnfiredUnits().some(x => x.id === uid);
+    if (inRange) {
+      if (state.firePopoverOpen) {
+        toggleFireAttacker(uid);
+      } else {
+        openFirePopover(uid);
+      }
+    }
+  }
+}
+
+function onUnitRightClick(ev, uid) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  const u = state.units.find(x => x.id === uid);
+  if (!u) return;
+  if (state.phase === 'SETUP') {
+    removeSetupUnitAt(u.hex);
+    return;
+  }
+  if (state.phase === 'DEF_MOVE' || state.phase === 'DEF_FIRE' || state.phase === 'DEF_GEV_MOVE') {
+    cycleUnit(1);
+  }
+}
+
+function onOgreClick(ev) {
+  ev.stopPropagation();
+  if (!state.ogre.onMap) return;
+  if (state.phase === 'DEF_FIRE') {
+    if (getInRangeUnfiredUnits().length > 0) {
+      openFirePopover();
+    } else {
+      addLog('No unfired defenders are within weapon range of the OGRE.');
+    }
+    return;
+  }
+  if (state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE') {
+    // If selected unit can ram OGRE, trigger ram!
+    const sel = state.units.find(u => u.id === state.selectedUnitId);
+    if (sel) {
+      const reach = computeDefenderReachable(sel, state.phase === 'DEF_GEV_MOVE');
+      if (reach.has(state.ogre.hex)) {
+        moveSelectedUnitTo(state.ogre.hex);
+        return;
+      }
+    }
+    openModal('recordModal');
+  }
+}
+
+function onReachHexEnter(hex) {
+  if (hoverHex === hex) return;
+  hoverHex = hex;
+  renderBoard();
+  const sel = state.units.find(u => u.id === state.selectedUnitId);
+  if (sel && state.ogre.onMap) {
+    const d = hexDist(hex, state.ogre.hex);
+    const r = unitRange(sel);
+    const l0 = document.getElementById('logLine0');
+    if (hex === state.ogre.hex) {
+      l0.textContent = `▸ RAM OGRE at ${hex}: ${sel.label} destroyed, OGRE loses ${UNIT_SPECS[sel.type].ramTreads} tread(s)!`;
+    } else if (d <= r) {
+      l0.textContent = `▸ Preview ${hex}: OGRE IN RANGE (dist ${d} ≤ ${r})! Click to move.`;
+    } else {
+      l0.textContent = `▸ Preview ${hex}: OGRE out of range (dist ${d} > ${r}). Click to move.`;
+    }
+  }
+}
+
+function onReachHexLeave() {
+  if (!hoverHex) return;
+  hoverHex = null;
+  renderBoard();
+  updateLogDisplay();
+}
+
+// Zoom & Pan controls
+function zoomBoard(factor) {
+  const cx = viewBox.x + viewBox.w / 2;
+  const cy = viewBox.y + viewBox.h / 2;
+  const newW = Math.max(BASE_VB_W * 0.35, Math.min(BASE_VB_W, viewBox.w / factor));
+  const newH = newW * (BASE_VB_H / BASE_VB_W);
+  viewBox.w = newW;
+  viewBox.h = newH;
+  viewBox.x = Math.max(0, Math.min(BASE_VB_W - newW, cx - newW / 2));
+  viewBox.y = Math.max(0, Math.min(BASE_VB_H - newH, cy - newH / 2));
+  document.getElementById('boardSvg').setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
+  if (state.firePopoverOpen) positionFirePopover();
+}
+
+function resetZoom() {
+  viewBox = { x: 0, y: 0, w: BASE_VB_W, h: BASE_VB_H };
+  document.getElementById('boardSvg').setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
+  if (state.firePopoverOpen) positionFirePopover();
+}
+
+// Mouse wheel zoom & middle-button drag pan
+(function setupZoomPan() {
+  const vp = document.getElementById('mapViewport');
+  vp.addEventListener('wheel', ev => {
+    if (ev.target.closest('.fire-popover')) return;
+    ev.preventDefault();
+    zoomBoard(ev.deltaY < 0 ? 1.15 : 0.87);
+  }, { passive: false });
+
+  vp.addEventListener('mousedown', ev => {
+    if (ev.button === 1 || (ev.button === 0 && ev.shiftKey)) {
+      ev.preventDefault();
+      panState = { sx: ev.clientX, sy: ev.clientY, vx: viewBox.x, vy: viewBox.y };
+    }
+  });
+  window.addEventListener('mousemove', ev => {
+    if (!panState) return;
+    const rect = document.getElementById('boardSvg').getBoundingClientRect();
+    const scaleX = viewBox.w / rect.width;
+    const scaleY = viewBox.h / rect.height;
+    viewBox.x = Math.max(0, Math.min(BASE_VB_W - viewBox.w, panState.vx - (ev.clientX - panState.sx) * scaleX));
+    viewBox.y = Math.max(0, Math.min(BASE_VB_H - viewBox.h, panState.vy - (ev.clientY - panState.sy) * scaleY));
+    document.getElementById('boardSvg').setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
+    if (state.firePopoverOpen) positionFirePopover();
+  });
+  window.addEventListener('mouseup', () => { panState = null; });
+  window.addEventListener('resize', () => { if (state && state.firePopoverOpen) positionFirePopover(); });
+})();
+
+// ============================================================================
+// 13. TOOLBAR & MODAL HELPERS
+// ============================================================================
+function cycleSpeed() {
+  const btn = document.getElementById('speedBtn');
+  if (ogrePlaybackSpeed === 1) {
+    ogrePlaybackSpeed = 2;
+    btn.textContent = 'Speed: 2×';
+  } else if (ogrePlaybackSpeed === 2) {
+    ogrePlaybackSpeed = 0;
+    btn.textContent = 'Speed: Step';
+  } else {
+    ogrePlaybackSpeed = 1;
+    btn.textContent = 'Speed: 1×';
+  }
+}
+
+function toggleHexCoords() {
+  showHexCoords = !showHexCoords;
+  const btn = document.getElementById('coordsBtn');
+  btn.textContent = showHexCoords ? 'Hex #s: On' : 'Hex #s: Off';
+  btn.classList.toggle('active-toggle', showHexCoords);
+  renderBoard();
+}
+
+function toggleTheme() {
+  const body = document.body;
+  const isOrange = body.classList.contains('theme-orange');
+  body.classList.toggle('theme-orange', !isOrange);
+  body.classList.toggle('theme-slate', isOrange);
+  document.getElementById('themeBtn').textContent = isOrange ? 'Theme: Slate' : 'Theme: Orange';
+}
+
+function openModal(id) {
+  if (id === 'recordModal') renderRecordSheetModal();
+  if (id === 'logModal') updateLogDisplay();
+  document.getElementById(id).classList.add('show');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function confirmNewGame() {
+  if (state.phase !== 'SETUP' && state.phase !== 'GAME_OVER') {
+    if (!window.confirm('Abandon current battle and return to Defender Setup?')) return;
+  }
+  resetToSetup();
+}
+
+function resetToSetup() {
+  if (stepResolver) stepResolver = null;
+  document.getElementById('stepBanner').classList.remove('show');
+  document.getElementById('helplessBanner').classList.remove('show');
+  state = createFreshState();
+  loadPreset('sjg'); // Preload Steve Jackson's Classic setup so user can tweak or launch immediately!
+}
+
+// Boot!
+state = createFreshState();
+loadPreset('sjg');
+</script>
+</body>
+</html>
