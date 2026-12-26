@@ -314,6 +314,178 @@
   }
   .zoom-mini-btn:hover { background: #2d3748; border-color: var(--ui-accent); }
 
+  /* Die Roll Floating Banner (always above popover & map) */
+  .die-roll-toast {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.96);
+    border: 2px solid var(--ui-accent-hi);
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72);
+    z-index: 35;
+    pointer-events: none;
+    white-space: nowrap;
+    max-width: calc(100% - 20px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .die-roll-toast.show { display: flex; }
+  .die-roll-toast.hit { border-color: #22c55e; }
+  .die-roll-toast.ogre-hit { border-color: #ef4444; }
+  .die-roll-toast.ne { border-color: #64748b; }
+  .die-face {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .fp-last-roll {
+    background: #0d121a;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    color: #cbd5e1;
+    display: none;
+  }
+  .fp-last-roll.show { display: block; }
+  .fp-last-roll.hit { border-color: #22c55e; color: #86efac; background: rgba(20, 83, 45, 0.35); }
+  .fp-last-roll.ne { border-color: #475569; color: #94a3b8; }
+
+  /* Always-Visible Docked Mark III Record Sheet */
+  .docked-record {
+    margin-top: 7px;
+    padding: 7px 10px;
+    background: #10141c;
+    border: 1px solid #334155;
+    border-left: 3px solid #dc2626;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .dr-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .dr-title {
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #f87171;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dr-weapons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .dr-wep-card {
+    background: #171d28;
+    border: 1px solid #2b3546;
+    border-radius: 5px;
+    padding: 3px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .dr-wep-hdr {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 10px;
+  }
+  .dr-wep-name { font-weight: 900; color: #e2e8f0; letter-spacing: 0.03em; }
+  .dr-wep-stat { font-family: var(--font-mono); font-size: 9.5px; color: #94a3b8; }
+  .dr-boxes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2.5px;
+  }
+  .dr-box {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    border: 1.2px solid #64748b;
+    background: #1e293b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8.5px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .dr-box.used { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
+  .dr-box-gap { width: 4px; display: inline-block; }
+  .dr-treads {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .dr-tier-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dr-tier-lbl {
+    width: 40px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 900;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+  .dr-tier-lbl.active { color: var(--ui-cyan); }
+  .dr-tier-boxes {
+    display: flex;
+    align-items: center;
+    gap: 2.5px;
+    flex: 1;
+  }
+  .dr-tcell {
+    flex: 1;
+    max-width: 18px;
+    height: 9px;
+    border-radius: 2px;
+    border: 1px solid #475569;
+    background: #1e293b;
+  }
+  .dr-tcell.lost { background: #dc2626; border-color: #f87171; }
+  .dr-tgroup-gap { width: 6px; flex-shrink: 0; }
+  .kbd-hint {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    opacity: 0.72;
+    margin-left: 3px;
+  }
+
   /* Helpless OGRE Banner */
   .helpless-banner {
     position: absolute;
@@ -850,31 +1022,9 @@
       <div class="toolbar">
         <button class="btn" id="speedBtn" onclick="cycleSpeed()" title="OGRE turn playback speed">Speed: 1×</button>
         <button class="btn" id="coordsBtn" onclick="toggleHexCoords()" title="Toggle hex coordinate numbers on the map">Hex #s: Off</button>
-        <button class="btn" onclick="openModal('recordModal')">MK III Sheet</button>
         <button class="btn" onclick="openModal('rulesModal')">CRT &amp; Rules</button>
         <button class="btn" id="themeBtn" onclick="toggleTheme()">Theme: Orange</button>
         <button class="btn" onclick="confirmNewGame()">New Game</button>
-      </div>
-    </div>
-
-    <div class="ogre-strip" onclick="openModal('recordModal')" title="Click to open full Mark III Record Sheet">
-      <div class="ogre-left">
-        <span class="ogre-badge">OGRE MK III</span>
-        <span class="mv-badge" id="hudOgreMove">M3</span>
-        <div class="tread-bar-wrap">
-          <div class="tread-bar">
-            <div class="tread-bar-fill" id="hudTreadFill" style="width: 100%;"></div>
-            <div class="tread-tick" style="left: 33.33%;"></div>
-            <div class="tread-tick" style="left: 66.66%;"></div>
-          </div>
-          <span id="hudTreadText">45/45</span>
-        </div>
-      </div>
-      <div class="ogre-weapons">
-        <span class="wep-chip" id="hudMB">MB <b>1</b></span>
-        <span class="wep-chip" id="hudSB">SB <b>4/4</b></span>
-        <span class="wep-chip msl" id="hudMSL">MSL <b>2/2</b></span>
-        <span class="wep-chip" id="hudAP">AP <b>8/8</b></span>
       </div>
     </div>
 
@@ -892,6 +1042,12 @@
   <!-- ==================== MAP VIEWPORT ==================== -->
   <main class="map-viewport" id="mapViewport">
     <svg id="boardSvg" preserveAspectRatio="xMidYMid meet"></svg>
+
+    <!-- Always-unobscured Die Roll Banner -->
+    <div class="die-roll-toast" id="dieRollToast">
+      <span class="die-face" id="dieRollFace">6</span>
+      <span id="dieRollText"></span>
+    </div>
 
     <!-- Helpless OGRE notification -->
     <div class="helpless-banner" id="helplessBanner">
@@ -928,6 +1084,7 @@
       <button class="btn danger" id="fpFireBtn" onclick="executeDefenderFire()" disabled>
         FIRE VOLLEY (1D6)
       </button>
+      <div class="fp-last-roll" id="fpLastRoll"></div>
     </div>
   </main>
 
@@ -963,13 +1120,13 @@
     <div class="play-console hide" id="playConsole">
       <div class="play-top-row">
         <div class="cycler-card">
-          <button class="cyc-btn" id="cycPrevBtn" onclick="cycleUnit(-1)" title="Previous ready unit">◀</button>
+          <button class="cyc-btn" id="cycPrevBtn" onclick="cycleUnit(-1)" title="Previous ready unit (Left Arrow)">◀</button>
           <div class="cyc-info">
             <div class="cyc-title-line">
               <span class="cyc-name" id="cycName">No Unit Selected</span>
               <span class="cyc-count" id="cycCount">0/0 ready</span>
             </div>
-            <div class="cyc-stats" id="cycStats">Select a unit on the board or click ◀ / ▶</div>
+            <div class="cyc-stats" id="cycStats">Select a unit on the board or press ◀ / ▶</div>
             <div class="inf-split-bar" id="infSplitBar">
               <span style="font-size:10.5px; color:#94a3b8; font-weight:700;">Move Squads:</span>
               <button class="sq-pill" id="sqMove1" onclick="setInfMoveCount(1)">1</button>
@@ -977,13 +1134,13 @@
               <button class="sq-pill active" id="sqMove3" onclick="setInfMoveCount(3)">All (3)</button>
             </div>
           </div>
-          <button class="cyc-btn" id="cycNextBtn" onclick="cycleUnit(1)" title="Next ready unit">▶</button>
+          <button class="cyc-btn" id="cycNextBtn" onclick="cycleUnit(1)" title="Next ready unit (Right Arrow)">▶</button>
         </div>
 
         <div class="action-col">
           <div class="action-mini-row">
             <button class="btn" id="undoBtn" onclick="undoMove()" disabled title="Undo last move in this phase">Undo</button>
-            <button class="btn" id="holdBtn" onclick="holdSelectedUnit()" disabled title="Keep unit here and advance to next">Hold</button>
+            <button class="btn" id="holdBtn" onclick="holdSelectedUnit()" disabled title="Skip remaining move (Spacebar)">Hold<span class="kbd-hint">[␣]</span></button>
           </div>
           <button class="btn primary end-phase-btn" id="endPhaseBtn" onclick="endCurrentPhase()">END MOVE →</button>
         </div>
@@ -992,11 +1149,14 @@
       <div class="log-strip">
         <div class="log-lines">
           <div class="log-line hi" id="logLine0">▸ Place your forces to begin Mark III Attack.</div>
-          <div class="log-line" id="logLine1">• Left-click to select/move/fire • Right-click empty map to cycle next ready unit.</div>
+          <div class="log-line" id="logLine1">• Click anywhere in a hex to select • ←/→ cycle units • Space skips move.</div>
         </div>
         <button class="btn" onclick="openModal('logModal')">Full Log</button>
       </div>
     </div>
+
+    <!-- ALWAYS-VISIBLE OGRE MARK III RECORD SHEET -->
+    <div class="docked-record" id="dockedRecordSheet"></div>
   </footer>
 </div>
 
@@ -1398,6 +1558,9 @@ let stepResolver = null;
 let fxElements = [];
 let hoverHex = null;
 let showHexCoords = false;
+let dieToastTimer = null;
+let lastFireRollHtml = '';
+let lastFireRollClass = '';
 
 function createFreshState() {
   return {
@@ -1953,6 +2116,21 @@ function pushFx(svgStr, durationMs = 750) {
   }, durationMs);
 }
 
+function showDieRollToast(roll, text, variant = 'ne') {
+  const el = document.getElementById('dieRollToast');
+  const face = document.getElementById('dieRollFace');
+  const txt = document.getElementById('dieRollText');
+  if (!el || !face || !txt) return;
+  face.textContent = roll !== null && roll !== undefined ? String(roll) : '★';
+  txt.textContent = text;
+  el.className = `die-roll-toast show ${variant}`;
+  if (dieToastTimer) clearTimeout(dieToastTimer);
+  dieToastTimer = setTimeout(() => {
+    el.classList.remove('show');
+    dieToastTimer = null;
+  }, 3200);
+}
+
 function showBeamFx(fromHex, toHex, color = '#ef4444', label = '') {
   const a = hexCenter(fromHex);
   const b = hexCenter(toHex);
@@ -2102,10 +2280,12 @@ async function handleOgreEntryCollision(hex) {
     if (roll >= 4) {
       state.units = state.units.filter(u => u.id !== occ.id);
       showHexToastFx(hex, `RAM 🎲${roll} → X!`, '#ef4444');
+      showDieRollToast(roll, `OGRE rams ${occ.label} → X! (-${treadCost} treads)`, 'ogre-hit');
       addLog(`T${state.turn} OGRE: Rams ${occ.label} at ${hex} (rolled ${roll} → X! OGRE -${treadCost} treads).`, true);
     } else {
       occ.disabledTurns = 2; // Disabled on enemy turn -> 2 recovery ticks
       showHexToastFx(hex, `RAM 🎲${roll} → D`, '#fbbf24');
+      showDieRollToast(roll, `OGRE rams ${occ.label} → Disabled (-${treadCost} treads)`, 'ogre-hit');
       addLog(`T${state.turn} OGRE: Rams ${occ.label} at ${hex} (rolled ${roll} → Disabled! OGRE -${treadCost} treads).`, true);
     }
   }
@@ -2114,6 +2294,11 @@ async function handleOgreEntryCollision(hex) {
 function applyOgreShotResult(target, res, weaponDesc, beamColor) {
   const lbl = res.roll ? `🎲${res.roll}→${res.result}` : `AUTO-${res.result}`;
   showBeamFx(state.ogre.hex, target.hex, beamColor, lbl);
+  showDieRollToast(
+    res.roll,
+    `OGRE ${weaponDesc} → ${target.label} (${res.odds}) → ${res.result}`,
+    res.result === 'NE' ? 'ne' : 'ogre-hit'
+  );
 
   if (res.result === 'NE') {
     addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, rolled ${res.roll}) → NE.`);
@@ -2600,6 +2785,8 @@ function openFirePopover(preselectUid = null) {
 function closeFirePopover() {
   state.firePopoverOpen = false;
   state.fireSelected = {};
+  lastFireRollHtml = '';
+  lastFireRollClass = '';
   document.getElementById('firePopover').classList.remove('show');
   renderAll();
 }
@@ -2623,13 +2810,29 @@ function positionFirePopover() {
   const relY = screenPt.y - vp.top;
 
   const popW = pop.offsetWidth || 318;
-  const popH = pop.offsetHeight || 340;
-  let left = relX + 36;
-  if (left + popW > vp.width - 12) left = relX - popW - 36;
-  left = Math.max(10, Math.min(vp.width - popW - 10, left));
+  const popH = pop.offsetHeight || 360;
+  const pad = 12;
+  const clearance = 54; // keep OGRE hex & its immediate die-roll area completely clear
 
-  let top = relY - popH * 0.45;
-  top = Math.max(10, Math.min(vp.height - popH - 10, top));
+  // Try side placement first (only if it won't overlap the OGRE hex)
+  let left, top;
+  if (relX + clearance + popW <= vp.width - pad) {
+    left = relX + clearance;
+    top = Math.max(54, Math.min(vp.height - popH - pad, relY - popH * 0.45));
+  } else if (relX - clearance - popW >= pad) {
+    left = relX - clearance - popW;
+    top = Math.max(54, Math.min(vp.height - popH - pad, relY - popH * 0.45));
+  } else {
+    // Center horizontally and place strictly BELOW or ABOVE the OGRE hex
+    left = Math.max(pad, Math.min(vp.width - popW - pad, relX - popW / 2));
+    if (relY + clearance + popH <= vp.height - pad) {
+      top = relY + clearance;
+    } else if (relY - clearance - popH >= 54) {
+      top = relY - clearance - popH;
+    } else {
+      top = Math.max(54, vp.height - popH - pad);
+    }
+  }
 
   pop.style.left = `${left}px`;
   pop.style.top = `${top}px`;
@@ -2725,8 +2928,16 @@ function executeDefenderFire() {
     else if (state.fireTarget === 'msl') state.ogre.msl = Math.max(0, state.ogre.msl - 1);
     else if (state.fireTarget === 'ap') state.ogre.ap = Math.max(0, state.ogre.ap - 1);
     else if (state.fireTarget === 'treads') state.ogre.treads = Math.max(0, state.ogre.treads - totalAtk);
+    const msg = `${names} → ${tgtLabel} (${res.odds}) → X! HIT!`;
+    showDieRollToast(res.roll, msg, 'hit');
+    lastFireRollHtml = `${res.roll ? `Rolled ${res.roll}` : 'Auto-X'} (${res.odds}) → <b>X! ${escapeHtml(tgtLabel)} HIT!</b>`;
+    lastFireRollClass = 'hit';
     addLog(`T${state.turn} Fire: ${names} → ${tgtLabel} (${res.odds}, ${res.roll ? 'rolled ' + res.roll : 'auto'}) → X! HIT!`, true);
   } else {
+    const msg = `${names} → ${tgtLabel} (${res.odds}) → NE`;
+    showDieRollToast(res.roll, msg, 'ne');
+    lastFireRollHtml = `Rolled ${res.roll} (${res.odds}) → NE (${escapeHtml(tgtLabel)} holds)`;
+    lastFireRollClass = 'ne';
     addLog(`T${state.turn} Fire: ${names} → ${tgtLabel} (${res.odds}, rolled ${res.roll}) → NE.`);
   }
 
@@ -2849,6 +3060,7 @@ function renderAll() {
   renderTopHud();
   renderBoard();
   renderBottomConsole();
+  renderDockedRecordSheet();
   renderFirePopover();
   renderRecordSheetModal();
   updateLogDisplay();
@@ -2876,22 +3088,76 @@ function renderTopHud() {
     dot.className = 'phase-dot setup';
     txt.textContent = state.victory ? state.victory.tier : 'GAME OVER';
   }
+}
 
+function renderDockedRecordSheet() {
+  const el = document.getElementById('dockedRecordSheet');
+  if (!el) return;
   const o = state.ogre;
   const mv = ogreMovePoints();
-  document.getElementById('hudOgreMove').textContent = `M${mv}`;
-  document.getElementById('hudTreadFill').style.width = `${(o.treads / o.maxTreads) * 100}%`;
-  document.getElementById('hudTreadText').textContent = `${o.treads}/${o.maxTreads}`;
-
-  const setWep = (id, label, cur, max) => {
-    const el = document.getElementById(id);
-    el.innerHTML = `${label} <b>${max === 1 ? cur : `${cur}/${max}`}</b>`;
-    el.classList.toggle('dead', cur <= 0);
+  const makeBoxes = (cur, max, groupSize = 0) => {
+    let s = '';
+    for (let i = 0; i < max; i++) {
+      const lost = i >= cur;
+      s += `<span class="dr-box ${lost ? 'used' : ''}">${lost ? '✕' : ''}</span>`;
+      if (groupSize && (i + 1) % groupSize === 0 && (i + 1) < max) {
+        s += `<span class="dr-box-gap"></span>`;
+      }
+    }
+    return s;
   };
-  setWep('hudMB', 'MB', o.mb, o.maxMb);
-  setWep('hudSB', 'SB', o.sb, o.maxSb);
-  setWep('hudMSL', 'MSL', o.msl, o.maxMsl);
-  setWep('hudAP', 'AP', o.ap, o.maxAp);
+
+  let tiersHtml = '';
+  const tierMeta = [
+    { lbl: 'M3',   active: mv === 3 },
+    { lbl: 'M2',   active: mv === 2 },
+    { lbl: 'M1→0', active: mv <= 1 },
+  ];
+  for (let tier = 0; tier < 3; tier++) {
+    let cells = '';
+    for (let i = 0; i < 15; i++) {
+      const idx = tier * 15 + i;
+      const lost = idx < (o.maxTreads - o.treads);
+      cells += `<div class="dr-tcell ${lost ? 'lost' : ''}"></div>`;
+      if ((i + 1) % 5 === 0 && i < 14) cells += `<div class="dr-tgroup-gap"></div>`;
+    }
+    tiersHtml += `
+      <div class="dr-tier-row">
+        <span class="dr-tier-lbl ${tierMeta[tier].active ? 'active' : ''}">${tierMeta[tier].lbl}</span>
+        <div class="dr-tier-boxes">${cells}</div>
+      </div>`;
+  }
+
+  el.innerHTML = `
+    <div class="dr-top">
+      <div class="dr-title">
+        <span>OGRE MARK III RECORD SHEET</span>
+        <span class="mv-badge" style="padding:1px 6px;font-size:11px;">M${mv}</span>
+      </div>
+      <span style="font-family:var(--font-mono);font-size:11px;color:#cbd5e1;">
+        Treads: <b style="color:${o.treads <= 15 ? '#f87171' : '#fbbf24'};">${o.treads}/${o.maxTreads}</b>
+        &nbsp;•&nbsp; Weapons: <b style="color:#fff;">${ogreTotalWeapons()}/15</b>
+      </span>
+    </div>
+    <div class="dr-weapons">
+      <div class="dr-wep-card">
+        <div class="dr-wep-hdr"><span class="dr-wep-name">MAIN BAT</span><span class="dr-wep-stat">4/3 D4</span></div>
+        <div class="dr-boxes">${makeBoxes(o.mb, o.maxMb)}</div>
+      </div>
+      <div class="dr-wep-card">
+        <div class="dr-wep-hdr"><span class="dr-wep-name">SECONDARY</span><span class="dr-wep-stat">3/2 D3</span></div>
+        <div class="dr-boxes">${makeBoxes(o.sb, o.maxSb)}</div>
+      </div>
+      <div class="dr-wep-card">
+        <div class="dr-wep-hdr"><span class="dr-wep-name">MISSILES</span><span class="dr-wep-stat">6/5 D3</span></div>
+        <div class="dr-boxes">${makeBoxes(o.msl, o.maxMsl)}</div>
+      </div>
+      <div class="dr-wep-card">
+        <div class="dr-wep-hdr"><span class="dr-wep-name">AP GUNS</span><span class="dr-wep-stat">1/1 D1</span></div>
+        <div class="dr-boxes">${makeBoxes(o.ap, o.maxAp, 4)}</div>
+      </div>
+    </div>
+    <div class="dr-treads">${tiersHtml}</div>`;
 }
 
 function renderLegend() {
@@ -2945,14 +3211,18 @@ function renderBoard() {
 
       let clickAttr = '';
       let extraClass = '';
+      const hasUnitHere = !!unitAtHex(id) || (state.ogre.onMap && state.ogre.hex === id);
       if (state.phase === 'SETUP' && !isCrater) {
         clickAttr = `onclick="onBoardHexClick('${id}')" oncontextmenu="onBoardHexRightClick(event,'${id}')"`;
         extraClass = 'hex-clickable';
       } else if ((state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE') && reachMap.has(id)) {
-        clickAttr = `onclick="onBoardHexClick('${id}')" onmouseenter="onReachHexEnter('${id}')" onmouseleave="onReachHexLeave()"`;
+        clickAttr = `onclick="onBoardHexClick('${id}')" oncontextmenu="onBoardHexRightClick(event,'${id}')" onmouseenter="onReachHexEnter('${id}')" onmouseleave="onReachHexLeave()"`;
         extraClass = 'hex-clickable';
       } else {
         clickAttr = `onclick="onBoardHexClick('${id}')" oncontextmenu="onBoardHexRightClick(event,'${id}')"`;
+        if (hasUnitHere && (state.phase === 'DEF_MOVE' || state.phase === 'DEF_FIRE' || state.phase === 'DEF_GEV_MOVE')) {
+          extraClass = 'hex-clickable';
+        }
       }
 
       out += `<polygon points="${pts}" fill="var(${fillVar})" stroke="var(--hex-stroke)" stroke-width="1" class="${extraClass}" ${clickAttr}/>`;
@@ -3323,6 +3593,15 @@ function renderFirePopover() {
     </div>`).join('');
 
   document.getElementById('fpFireBtn').disabled = (attackers.length === 0 || odds === 'NE');
+  const lr = document.getElementById('fpLastRoll');
+  if (lr) {
+    if (lastFireRollHtml) {
+      lr.innerHTML = lastFireRollHtml;
+      lr.className = `fp-last-roll show ${lastFireRollClass}`;
+    } else {
+      lr.className = 'fp-last-roll';
+    }
+  }
 }
 
 function renderRecordSheetModal() {
@@ -3386,6 +3665,7 @@ function onBoardHexClick(hex) {
     return;
   }
   if (state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE') {
+    // 1. If selected unit can move/merge/ram into this hex, do so!
     if (state.selectedUnitId) {
       const sel = state.units.find(u => u.id === state.selectedUnitId);
       if (sel) {
@@ -3395,6 +3675,28 @@ function onBoardHexClick(hex) {
           return;
         }
       }
+    }
+    // 2. Otherwise, clicking ANYWHERE in a hex with a friendly unit selects it!
+    const occ = unitAtHex(hex);
+    if (occ) {
+      selectUnit(occ.id);
+      return;
+    }
+    // 3. Clicking OGRE hex opens/triggers OGRE click handler
+    if (state.ogre.onMap && hex === state.ogre.hex) {
+      onOgreClick({ stopPropagation() {} });
+      return;
+    }
+    return;
+  }
+  if (state.phase === 'DEF_FIRE') {
+    if (state.ogre.onMap && hex === state.ogre.hex) {
+      onOgreClick({ stopPropagation() {} });
+      return;
+    }
+    const occ = unitAtHex(hex);
+    if (occ) {
+      onUnitClick({ stopPropagation() {} }, occ.id);
     }
   }
 }
@@ -3487,7 +3789,6 @@ function onOgreClick(ev) {
         return;
       }
     }
-    openModal('recordModal');
   }
 }
 
@@ -3623,6 +3924,32 @@ function resetToSetup() {
   state = createFreshState();
   loadPreset('sjg'); // Preload Steve Jackson's Classic setup so user can tweak or launch immediately!
 }
+
+// Keyboard shortcuts: Left/Right arrows cycle ready units; Spacebar skips remaining move
+window.addEventListener('keydown', ev => {
+  if (!state) return;
+  // Ignore if any modal is open or user is typing in an input
+  if (document.querySelector('.modal-backdrop.show')) return;
+  const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toUpperCase() : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  const isMovePhase = (state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE');
+  const isDefenderPhase = isMovePhase || state.phase === 'DEF_FIRE';
+
+  if (ev.key === 'ArrowRight' && isDefenderPhase) {
+    ev.preventDefault();
+    cycleUnit(1);
+  } else if (ev.key === 'ArrowLeft' && isDefenderPhase) {
+    ev.preventDefault();
+    cycleUnit(-1);
+  } else if ((ev.code === 'Space' || ev.key === ' ') && isMovePhase) {
+    ev.preventDefault();
+    const ready = getReadyUnitsForCurrentPhase();
+    if (state.selectedUnitId && ready.some(u => u.id === state.selectedUnitId)) {
+      holdSelectedUnit();
+    }
+  }
+});
 
 // Boot!
 state = createFreshState();
