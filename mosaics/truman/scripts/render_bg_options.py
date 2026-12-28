@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
-Render a 4-option 3D raking-light comparison sheet for Truman's Gray-Blue background tile.
-Uses real physical mm heightfields + Phong/Lambert raking studio shading so the user
-can preview how each FDM-printable texture catches light beside Truman's curly silhouette.
+Render a 4-option 3D raking-light comparison sheet for Truman's Gray-Blue background tile,
+featuring Truman's Rev 3 all-black sculpted curly-fur relief right next to each background!
 """
 
 from __future__ import annotations
@@ -22,8 +21,8 @@ def shade_heightfield(
     Z: np.ndarray,
     dx: float,
     base_rgb: np.ndarray,
-    light_dir: np.ndarray = np.array([-0.52, 0.58, 0.63]),
-    spec_strength: float = 0.22,
+    light_dir: np.ndarray = np.array([-0.50, 0.58, 0.64]),
+    spec_strength: float = 0.24,
     shininess: float = 28.0,
 ) -> np.ndarray:
     """Compute realistic PLA raking-light shading from a physical heightfield Z (mm)."""
@@ -41,9 +40,8 @@ def shade_heightfield(
     ndotl = np.clip(nx * L[0] + ny * L[1] + nz * L[2], 0.0, 1.0)
     ndoth = np.clip(nx * H[0] + ny * H[1] + nz * H[2], 0.0, 1.0)
 
-    # Subtle cavity/crevice ambient occlusion from local mean height
     z_smooth = gaussian_filter(Z, sigma=6.0)
-    ao = np.clip(1.0 + 0.55 * (Z - z_smooth), 0.78, 1.08)
+    ao = np.clip(1.0 + 0.55 * (Z - z_smooth), 0.76, 1.08)
 
     ambient = 0.34
     diffuse = 0.72 * ndotl
@@ -54,24 +52,17 @@ def shade_heightfield(
 
 
 def make_bg_heightfield(option: str, X: np.ndarray, Y: np.ndarray) -> np.ndarray:
-    """Generate physical relief heightfield (mm) for each background texture option."""
     if option == "A":
-        # Flat Matte PEI build plate micro-sparkle (printed face-down)
         rng = np.random.default_rng(42)
         noise = rng.normal(0.0, 0.022, size=X.shape)
         return gaussian_filter(noise, sigma=0.7)
 
     elif option == "B":
-        # Cathedral Water Ripple: sweeping gentle organic horizontal stained-glass waves
-        # ~0.50 mm peak-to-valley relief, ~13 mm wavelength
         phase = 0.48 * Y + 1.35 * np.sin(0.048 * X + 0.022 * Y) + 0.55 * np.cos(0.085 * X - 0.03 * Y)
-        z = 0.24 * np.sin(phase) + 0.09 * np.sin(2.0 * phase + 0.7)
-        # Subtle secondary slow undulation
-        z += 0.07 * np.sin(0.11 * X + 0.06 * Y)
+        z = 0.24 * np.sin(phase) + 0.09 * np.sin(2.0 * phase + 0.7) + 0.07 * np.sin(0.11 * X + 0.06 * Y)
         return z
 
     elif option == "C":
-        # Hammered Antique Glass: soft organic Voronoi pillowed dimples (~10 mm cell pitch, ~0.50 mm relief)
         rng = np.random.default_rng(108)
         xmin, xmax = float(X.min()) - 15.0, float(X.max()) + 15.0
         ymin, ymax = float(Y.min()) - 15.0, float(Y.max()) + 15.0
@@ -80,7 +71,7 @@ def make_bg_heightfield(option: str, X: np.ndarray, Y: np.ndarray) -> np.ndarray
         gy = np.arange(ymin, ymax, pitch)
         pts = []
         for row, yv in enumerate(gy):
-            for col, xv in enumerate(gx):
+            for xv in gx:
                 jx = xv + (pitch * 0.5 if row % 2 else 0.0) + rng.uniform(-0.34 * pitch, 0.34 * pitch)
                 jy = yv + rng.uniform(-0.34 * pitch, 0.34 * pitch)
                 pts.append((jx, jy))
@@ -90,18 +81,15 @@ def make_bg_heightfield(option: str, X: np.ndarray, Y: np.ndarray) -> np.ndarray
         dists, _ = tree.query(q, k=2)
         d1 = dists[:, 0].reshape(X.shape)
         d2 = dists[:, 1].reshape(X.shape)
-        # Smooth cupped dimple: lowest at cell center, gently raised soft ridge between cells
         ridge = np.clip((d2 - d1) / (0.42 * pitch), 0.0, 1.0)
         z = 0.48 * (1.0 - np.sqrt(ridge))
         return gaussian_filter(z, sigma=2.2)
 
     elif option == "D":
-        # Diagonal Reeded / Fluted Art Glass (~5.8 mm pitch, 28 deg angle, ~0.46 mm rounded flutes)
         ang = np.deg2rad(28.0)
         u = X * np.cos(ang) + Y * np.sin(ang)
         period = 5.8
-        frac = (u % period) / period  # 0..1
-        # Smooth semicircular convex glass reed profile
+        frac = (u % period) / period
         s = np.clip(1.0 - (2.0 * frac - 1.0) ** 2, 0.0, 1.0)
         z = 0.44 * np.sqrt(s)
         return gaussian_filter(z, sigma=0.8)
@@ -113,21 +101,19 @@ def render_options_sheet(out_path: Path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    import matplotlib.patches as mpatches
 
     frame_rect, pieces, _ = ml.compute_mosaic_geometry()
     by_id = {p.piece_id: p for p in pieces}
 
-    # Crop upper-left portrait quadrant so user sees frame rim, hanging hole, background,
-    # AND Truman's charcoal/silver curly ear + head for real visual context!
+    # Upper-left portrait crop showing frame rim, hanging hole, background,
+    # AND Truman's sculpted all-black curly ear, grizzled brow, warm-brown eye & white muzzle!
     x0, x1 = 0.0, 96.0
     y0, y1 = 92.0, 203.2
-    dx = 0.25  # mm/pixel
+    dx = 0.25
     xs = np.arange(x0, x1, dx)
     ys = np.arange(y0, y1, dx)
     X, Y = np.meshgrid(xs, ys)
 
-    # Precompute masks for Truman tiles in this preview window
     bg_mask = contains_xy(by_id["BG_MAIN"].tile_poly, X, Y)
     frame_mask = contains_xy(frame_rect, X, Y)
     hole_mask = ((X - ml.HANG_HOLE_X_MM) ** 2 + (Y - ml.HANG_HOLE_Y_MM) ** 2) <= (ml.HANG_HOLE_DIAMETER_MM / 2.0) ** 2
@@ -136,59 +122,57 @@ def render_options_sheet(out_path: Path):
         h = h.lstrip("#")
         return np.array([int(h[i:i+2], 16) / 255.0 for i in (0, 2, 4)], dtype=float)
 
-    # Build a representative sculpted Truman preview layer for the cropped ear/head/eye
-    truman_rgb = np.zeros((*X.shape, 3), dtype=float)
-    truman_z = np.zeros_like(X, dtype=float)
+    truman_shaded = np.zeros((*X.shape, 3), dtype=float)
     truman_any = np.zeros_like(bg_mask, dtype=bool)
+    nose_cx, nose_cy = ml.px_to_mm([(346, 394)])[0]
 
-    for pid in [
-        "EAR_L_MAIN", "EAR_L_FROST_TOP", "EAR_L_FROST_LOW",
-        "HEAD_FACE", "CROWN_FROST_L", "CROWN_FROST_R", "BLAZE",
-        "EYE_L_IRIS", "EYE_L_CATCH", "MUZZLE", "NOSE",
-    ]:
+    for pid in ["EAR_L", "HEAD_FACE", "BLAZE", "EYE_L_IRIS", "EYE_L_CATCH", "MUZZLE", "NOSE"]:
         p = by_id[pid]
         m = contains_xy(p.tile_poly, X, Y)
         if not np.any(m):
             continue
         truman_any |= m
-        truman_rgb[m] = hex_to_rgb(ml.PALETTE[p.color_key]["hex"])
-        # Quick realistic fur relief preview so background contrasts naturally with sculpted fur
-        if p.texture == "poodle_ear_curls":
-            fz = 0.60 * np.sin(0.55 * X + 0.7 * np.sin(0.32 * Y)) * np.cos(0.45 * Y)
-        elif p.texture == "directional_face_fur":
-            fz = 0.35 * np.sin(0.65 * (X - 86.0) * 0.6 + 0.55 * Y)
-        elif p.texture in ("muzzle_radial_tufts", "soft_radial_fur"):
-            fz = 0.30 * np.sin(0.70 * X) * np.cos(0.65 * Y)
-        else:
-            fz = 0.15
-        truman_z[m] = p.z_tier + fz[m] if isinstance(fz, np.ndarray) else p.z_tier + fz
+        base_hex = "#23252B" if p.color_key == "black" else ml.PALETTE[p.color_key]["hex"]
+        col = hex_to_rgb(base_hex)
 
-    # Shade Truman tiles once
-    # Smooth Z within each tile slightly for nicer preview
-    truman_shaded = np.zeros((*X.shape, 3), dtype=float)
-    for pid in [
-        "EAR_L_MAIN", "EAR_L_FROST_TOP", "EAR_L_FROST_LOW",
-        "HEAD_FACE", "CROWN_FROST_L", "CROWN_FROST_R", "BLAZE",
-        "EYE_L_IRIS", "EYE_L_CATCH", "MUZZLE", "NOSE",
-    ]:
-        p = by_id[pid]
-        m = contains_xy(p.tile_poly, X, Y)
-        if not np.any(m):
-            continue
-        col = hex_to_rgb(ml.PALETTE[p.color_key]["hex"])
-        z_local = np.where(m, truman_z, p.z_tier)
-        sh = shade_heightfield(z_local, dx, col, spec_strength=0.18)
+        if p.texture == "poodle_ear_curls":
+            # Organic sculpted curly-fur waves that catch raking light (natural grizzled sheen!)
+            u = 0.52 * X + 0.30 * Y + 1.4 * np.sin(0.18 * Y - 0.12 * X)
+            v = -0.30 * X + 0.52 * Y + 1.2 * np.cos(0.22 * X + 0.15 * Y)
+            fz = 0.55 * np.sin(u) * np.cos(0.75 * v) + 0.25 * np.sin(1.4 * u - 0.8 * v)
+            spec_s = 0.30
+        elif p.texture == "directional_face_fur":
+            # Finer grizzled directional fur sweeping out from nose/brow
+            ang = np.arctan2(Y - (nose_cy + 32.0), X - nose_cx)
+            rad = np.hypot(X - nose_cx, Y - (nose_cy + 32.0))
+            fz = 0.32 * np.sin(ang * 14.0 + 0.28 * rad) + 0.18 * np.sin(0.55 * rad + 2.0 * np.sin(ang * 5.0))
+            spec_s = 0.28
+        elif p.texture in ("muzzle_radial_tufts", "soft_radial_fur"):
+            ang = np.arctan2(Y - nose_cy, X - nose_cx)
+            rad = np.hypot(X - nose_cx, Y - nose_cy)
+            fz = 0.14 * np.sin(ang * 18.0 + 0.12 * rad) + 0.45 * np.exp(-((rad - 12.0) / 14.0) ** 2)
+            spec_s = 0.14
+        elif p.texture == "leather_pebble_nose":
+            rad = np.hypot(X - nose_cx, (Y - nose_cy) * 1.3)
+            fz = 0.9 * np.clip(1.0 - (rad / 12.0) ** 2, 0.0, 1.0)
+            spec_s = 0.35
+        else:
+            fz = np.zeros_like(X)
+            spec_s = 0.22
+
+        z_local = np.where(m, p.z_tier + fz, p.z_tier)
+        sh = shade_heightfield(z_local, dx, col, spec_strength=spec_s, shininess=24.0)
         truman_shaded[m] = sh[m]
 
     bg_color = hex_to_rgb(ml.PALETTE["gray_blue"]["hex"])
-    frame_color = hex_to_rgb("#222429")
+    frame_color = hex_to_rgb("#1B1C20")
     canvas_color = hex_to_rgb("#F5F3EE")
 
     options = [
         (
             "A",
             "Option A: Flat Matte (PEI Plate)",
-            "Printed face-down on textured PEI bed.\nUltra-clean matte backdrop — zero distraction\nfrom Truman's sculpted curly fur.",
+            "Printed face-down on textured PEI bed.\nUltra-clean matte backdrop — puts 100% focus\non Truman's sculpted black & white fur.",
         ),
         (
             "B",
@@ -209,8 +193,8 @@ def render_options_sheet(out_path: Path):
 
     fig, axes = plt.subplots(2, 2, figsize=(11.5, 11.8), dpi=170, facecolor="#F5F3EE")
     fig.suptitle(
-        "Gray-Blue Background Texture Options — Simulated 3D Raking Studio Light",
-        fontsize=13.5, fontweight="bold", color="#1D1E22", y=0.975
+        "Gray-Blue Background Texture Options — With Sculpted All-Black Fur Relief",
+        fontsize=13.2, fontweight="bold", color="#1D1E22", y=0.975
     )
 
     for ax, (opt_key, title, subtitle) in zip(axes.flat, options):
@@ -225,7 +209,6 @@ def render_options_sheet(out_path: Path):
         img[truman_any] = truman_shaded[truman_any]
         img[hole_mask] = canvas_color
 
-        # Flip vertically because Y increases upward in mm
         ax.imshow(img[::-1, :, :], interpolation="bilinear")
         ax.set_title(title, fontsize=11.0, fontweight="bold", color="#1D1E22", pad=8)
         ax.set_xlabel(subtitle, fontsize=8.8, color="#3A3C42", labelpad=8)

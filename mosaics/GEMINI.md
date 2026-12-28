@@ -27,7 +27,8 @@ Usually, I will want the mosaic to match the contours of the source image
 precisely. As part of the creative process, you should overlay the mosaic
 preview on top of the original image, to see how well they match. If the objects
 in the mosaic do not cleanly overlie the objects in the original, you need to
-keep working on it.
+keep working on it. I would rather have a detailed, precise match of the shapes,
+even if it means you have to write more code to capture all of the details.
 
 ## Tools
 
