@@ -23,6 +23,14 @@ smaller number of colors, while retaining the essential characteristics of the
 image. We'll work together to brainstorm interesting textures to use for each
 colored tile.
 
+Usually, I will want the mosaic to match the contours of the source image
+precisely. As part of the creative process, you should overlay the mosaic
+preview on top of the original image, to see how well they match. If the objects
+in the mosaic do not cleanly overlie the objects in the original, you need to
+keep working on it.
+
+## Tools
+
 To generate the 3D models, you can use software installed on this machine,
 including OpenSCAD, Blender, and Python tools like SciPy or Trimesh.
 
