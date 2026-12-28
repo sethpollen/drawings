@@ -340,9 +340,23 @@
     text-overflow: ellipsis;
   }
   .die-roll-toast.show { display: flex; }
+  .die-roll-toast.waiting { pointer-events: auto; cursor: pointer; }
   .die-roll-toast.hit { border-color: #22c55e; }
   .die-roll-toast.ogre-hit { border-color: #ef4444; }
   .die-roll-toast.ne { border-color: #64748b; }
+  .die-space-pill {
+    display: none;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: #f59e0b;
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .die-roll-toast.waiting .die-space-pill { display: inline-flex; }
   .die-face {
     display: inline-flex;
     align-items: center;
@@ -1044,9 +1058,10 @@
     <svg id="boardSvg" preserveAspectRatio="xMidYMid meet"></svg>
 
     <!-- Always-unobscured Die Roll Banner -->
-    <div class="die-roll-toast" id="dieRollToast">
+    <div class="die-roll-toast" id="dieRollToast" onclick="ackOgreAttack()" title="Press Spacebar or click to continue">
       <span class="die-face" id="dieRollFace">6</span>
       <span id="dieRollText"></span>
+      <span class="die-space-pill" id="dieRollSpacePill">SPACE ▶</span>
     </div>
 
     <!-- Helpless OGRE notification -->
@@ -1555,6 +1570,8 @@ let viewBox = { x: 0, y: 0, w: BASE_VB_W, h: BASE_VB_H };
 let panState = null;
 let ogrePlaybackSpeed = 1; // 1 = normal (460ms), 2 = fast (140ms), 0 = step-by-step
 let stepResolver = null;
+let ogreAttackAckResolver = null;
+let ogreTurnGen = 0;
 let fxElements = [];
 let hoverHex = null;
 let showHexCoords = false;
@@ -2110,28 +2127,65 @@ function pushFx(svgStr, durationMs = 750) {
   const id = Math.random().toString(36).slice(2);
   fxElements.push({ id, svgStr });
   renderFxLayer();
-  setTimeout(() => {
-    fxElements = fxElements.filter(f => f.id !== id);
-    renderFxLayer();
-  }, durationMs);
+  if (durationMs > 0) {
+    setTimeout(() => {
+      fxElements = fxElements.filter(f => f.id !== id);
+      renderFxLayer();
+    }, durationMs);
+  }
+  return id;
 }
 
-function showDieRollToast(roll, text, variant = 'ne') {
+function removeFx(id) {
+  if (!id) return;
+  fxElements = fxElements.filter(f => f.id !== id);
+  renderFxLayer();
+}
+
+function showDieRollToast(roll, text, variant = 'ne', requireSpace = false) {
   const el = document.getElementById('dieRollToast');
   const face = document.getElementById('dieRollFace');
   const txt = document.getElementById('dieRollText');
   if (!el || !face || !txt) return;
   face.textContent = roll !== null && roll !== undefined ? String(roll) : '★';
   txt.textContent = text;
-  el.className = `die-roll-toast show ${variant}`;
-  if (dieToastTimer) clearTimeout(dieToastTimer);
-  dieToastTimer = setTimeout(() => {
-    el.classList.remove('show');
+  el.className = `die-roll-toast show ${variant}${requireSpace ? ' waiting' : ''}`;
+  if (dieToastTimer) {
+    clearTimeout(dieToastTimer);
     dieToastTimer = null;
-  }, 3200);
+  }
+  if (!requireSpace) {
+    dieToastTimer = setTimeout(() => {
+      el.classList.remove('show', 'waiting');
+      dieToastTimer = null;
+    }, 3200);
+  }
 }
 
-function showBeamFx(fromHex, toHex, color = '#ef4444', label = '') {
+function hideDieRollToast() {
+  const el = document.getElementById('dieRollToast');
+  if (dieToastTimer) {
+    clearTimeout(dieToastTimer);
+    dieToastTimer = null;
+  }
+  if (el) el.classList.remove('show', 'waiting');
+}
+
+function waitForOgreAttackAck() {
+  return new Promise(resolve => {
+    ogreAttackAckResolver = () => {
+      ogreAttackAckResolver = null;
+      hideDieRollToast();
+      resolve();
+    };
+  });
+}
+
+function ackOgreAttack() {
+  if (ogreAttackAckResolver) ogreAttackAckResolver();
+}
+
+function showBeamFx(fromHex, toHex, color = '#ef4444', label = '', durationMs = null) {
   const a = hexCenter(fromHex);
   const b = hexCenter(toHex);
   const mx = b.x;
@@ -2149,20 +2203,23 @@ function showBeamFx(fromHex, toHex, color = '#ef4444', label = '') {
           stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.95"/>
     <circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="16" fill="${color}" opacity="0.35"/>
     ${badge}`;
-  pushFx(svgStr, ogrePlaybackSpeed === 2 ? 420 : 900);
+  const dur = durationMs !== null ? durationMs : (ogrePlaybackSpeed === 2 ? 420 : 900);
+  return pushFx(svgStr, dur);
 }
 
-function showHexToastFx(hex, text, color = '#fbbf24') {
+function showHexToastFx(hex, text, color = '#fbbf24', durationMs = null) {
   const p = hexCenter(hex);
   const svgStr = `
     <g transform="translate(${p.x.toFixed(1)},${(p.y - 24).toFixed(1)})">
       <rect x="-44" y="-12" width="88" height="21" rx="5" fill="#0f172a" stroke="${color}" stroke-width="1.8"/>
       <text x="0" y="2.5" text-anchor="middle" font-size="11" font-weight="900" font-family="monospace" fill="${color}">${escapeHtml(text)}</text>
     </g>`;
-  pushFx(svgStr, ogrePlaybackSpeed === 2 ? 450 : 950);
+  const dur = durationMs !== null ? durationMs : (ogrePlaybackSpeed === 2 ? 450 : 950);
+  return pushFx(svgStr, dur);
 }
 
 async function runOgreTurn() {
+  const myGen = ++ogreTurnGen;
   state.phase = 'OGRE_TURN';
   state.selectedUnitId = null;
   state.firePopoverOpen = false;
@@ -2179,12 +2236,14 @@ async function runOgreTurn() {
   if (!state.ogre.onMap && ogreMovePoints() > 0) {
     const entryHex = chooseOgreEntryHex();
     await sleepOrStep(`Turn 1: OGRE Mark III enters at ${entryHex}`);
+    if (myGen !== ogreTurnGen) return;
     state.ogre.onMap = true;
     state.ogre.hex = entryHex;
     state.ogre.rot = 0;
     mpSpent += 1;
     addLog(`T${state.turn} OGRE: Enters south edge at ${entryHex} (closest to CP).`, true);
-    await handleOgreEntryCollision(entryHex);
+    await handleOgreEntryCollision(entryHex, myGen);
+    if (myGen !== ogreTurnGen) return;
     renderAll();
     if (checkVictoryConditions()) return;
   }
@@ -2196,6 +2255,7 @@ async function runOgreTurn() {
     // If CP destroyed and already on south edge, spend 1 MP to escape! (Rule 5.12)
     if (!cp && isSouthEdgeHex(state.ogre.hex)) {
       await sleepOrStep(`OGRE escapes off south edge from ${state.ogre.hex}!`);
+      if (myGen !== ogreTurnGen) return;
       state.ogre.onMap = false;
       state.ogre.escaped = true;
       mpSpent++;
@@ -2218,18 +2278,21 @@ async function runOgreTurn() {
     }
 
     await sleepOrStep(`OGRE moves ${state.ogre.hex} → ${nextHex}`);
+    if (myGen !== ogreTurnGen) return;
     state.ogre.rot = angleBetweenHexes(state.ogre.hex, nextHex);
     state.ogre.hex = nextHex;
     mpSpent++;
     addLog(`T${state.turn} OGRE: Advances to ${nextHex}.`);
-    await handleOgreEntryCollision(nextHex);
+    await handleOgreEntryCollision(nextHex, myGen);
+    if (myGen !== ogreTurnGen) return;
     renderAll();
     if (checkVictoryConditions()) return;
   }
 
   // --- B. OGRE FIRE PHASE ---
   if (state.ogre.onMap && ogreTotalWeapons() > 0) {
-    await runOgreFirePhase();
+    await runOgreFirePhase(myGen);
+    if (myGen !== ogreTurnGen) return;
     renderAll();
     if (checkVictoryConditions()) return;
   }
@@ -2238,15 +2301,21 @@ async function runOgreTurn() {
   beginDefenderTurn();
 }
 
-async function handleOgreEntryCollision(hex) {
+async function handleOgreEntryCollision(hex, myGen) {
   const occ = unitAtHex(hex);
   if (!occ) return;
+
+  let fxId = null;
 
   // Command Post (Rule 6.03)
   if (occ.type === 'cp') {
     state.units = state.units.filter(u => u.id !== occ.id);
-    showHexToastFx(hex, 'CP RAMMED — X!', '#ef4444');
     addLog(`T${state.turn} OGRE: RAMS & DESTROYS Command Post at ${hex}! Retreating south!`, true);
+    renderAll();
+    fxId = showHexToastFx(hex, 'CP RAMMED — X!', '#ef4444', 0);
+    showDieRollToast(null, `OGRE rams Command Post (${hex}) → DESTROYED!`, 'ogre-hit', true);
+    await waitForOgreAttackAck();
+    removeFx(fxId);
     return;
   }
 
@@ -2256,12 +2325,18 @@ async function handleOgreEntryCollision(hex) {
       occ.squads--;
       if (occ.squads <= 0) {
         state.units = state.units.filter(u => u.id !== occ.id);
-        showHexToastFx(hex, 'AP OVERRUN — X!', '#ef4444');
         addLog(`T${state.turn} OGRE: AP overruns & eliminates ${occ.label} at ${hex}!`, true);
+        renderAll();
+        fxId = showHexToastFx(hex, 'AP OVERRUN — X!', '#ef4444', 0);
+        showDieRollToast(null, `OGRE AP overruns ${occ.label} (${hex}) → X!`, 'ogre-hit', true);
       } else {
-        showHexToastFx(hex, `AP OVERRUN (-1 SQ)`, '#fbbf24');
         addLog(`T${state.turn} OGRE: AP reduces ${occ.label} at ${hex} to ${occ.squads} squad(s).`, true);
+        renderAll();
+        fxId = showHexToastFx(hex, `AP OVERRUN (-1 SQ)`, '#fbbf24', 0);
+        showDieRollToast(null, `OGRE AP overruns ${occ.label} (${hex}) → -1 squad (${occ.squads} left)`, 'ogre-hit', true);
       }
+      await waitForOgreAttackAck();
+      removeFx(fxId);
     }
     return;
   }
@@ -2273,71 +2348,78 @@ async function handleOgreEntryCollision(hex) {
 
   if (occ.type === 'hwz' || occ.disabledTurns > 0) {
     state.units = state.units.filter(u => u.id !== occ.id);
-    showHexToastFx(hex, `RAM → X! (-${treadCost}T)`, '#ef4444');
     addLog(`T${state.turn} OGRE: Rams ${occ.label} at ${hex} → Auto-X! (OGRE -${treadCost} treads).`, true);
+    renderAll();
+    fxId = showHexToastFx(hex, `RAM → X! (-${treadCost}T)`, '#ef4444', 0);
+    showDieRollToast(null, `OGRE rams ${occ.label} (${hex}) → Auto-X! (-${treadCost} treads)`, 'ogre-hit', true);
   } else {
     const roll = rollDie();
     if (roll >= 4) {
       state.units = state.units.filter(u => u.id !== occ.id);
-      showHexToastFx(hex, `RAM 🎲${roll} → X!`, '#ef4444');
-      showDieRollToast(roll, `OGRE rams ${occ.label} → X! (-${treadCost} treads)`, 'ogre-hit');
       addLog(`T${state.turn} OGRE: Rams ${occ.label} at ${hex} (rolled ${roll} → X! OGRE -${treadCost} treads).`, true);
+      renderAll();
+      fxId = showHexToastFx(hex, `RAM 🎲${roll} → X!`, '#ef4444', 0);
+      showDieRollToast(roll, `OGRE rams ${occ.label} (${hex}) → X! (-${treadCost} treads)`, 'ogre-hit', true);
     } else {
       occ.disabledTurns = 2; // Disabled on enemy turn -> 2 recovery ticks
-      showHexToastFx(hex, `RAM 🎲${roll} → D`, '#fbbf24');
-      showDieRollToast(roll, `OGRE rams ${occ.label} → Disabled (-${treadCost} treads)`, 'ogre-hit');
       addLog(`T${state.turn} OGRE: Rams ${occ.label} at ${hex} (rolled ${roll} → Disabled! OGRE -${treadCost} treads).`, true);
+      renderAll();
+      fxId = showHexToastFx(hex, `RAM 🎲${roll} → D`, '#fbbf24', 0);
+      showDieRollToast(roll, `OGRE rams ${occ.label} (${hex}) → Disabled (-${treadCost} treads)`, 'ogre-hit', true);
     }
   }
+  await waitForOgreAttackAck();
+  removeFx(fxId);
 }
 
-function applyOgreShotResult(target, res, weaponDesc, beamColor) {
-  const lbl = res.roll ? `🎲${res.roll}→${res.result}` : `AUTO-${res.result}`;
-  showBeamFx(state.ogre.hex, target.hex, beamColor, lbl);
-  showDieRollToast(
-    res.roll,
-    `OGRE ${weaponDesc} → ${target.label} (${res.odds}) → ${res.result}`,
-    res.result === 'NE' ? 'ne' : 'ogre-hit'
-  );
+async function applyOgreShotResult(target, res, weaponDesc, beamColor, myGen) {
+  const targetHex = target.hex;
+  const targetLabel = target.label;
 
   if (res.result === 'NE') {
-    addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, rolled ${res.roll}) → NE.`);
-    return;
-  }
-
-  if (target.type === 'cp') {
+    addLog(`T${state.turn} OGRE: ${weaponDesc} → ${targetLabel} (${res.odds}, rolled ${res.roll}) → NE.`);
+  } else if (target.type === 'cp') {
     state.units = state.units.filter(u => u.id !== target.id);
-    addLog(`T${state.turn} OGRE: ${weaponDesc} DESTROYS Command Post at ${target.hex}!`, true);
-    return;
-  }
-
-  if (target.type === 'inf') {
+    addLog(`T${state.turn} OGRE: ${weaponDesc} DESTROYS Command Post at ${targetHex}!`, true);
+  } else if (target.type === 'inf') {
     if (res.result === 'X') {
       state.units = state.units.filter(u => u.id !== target.id);
-      addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, ${res.roll ? 'rolled ' + res.roll : 'auto'}) → X! Eliminated!`, true);
+      addLog(`T${state.turn} OGRE: ${weaponDesc} → ${targetLabel} (${res.odds}, ${res.roll ? 'rolled ' + res.roll : 'auto'}) → X! Eliminated!`, true);
     } else {
       target.squads--;
       if (target.squads <= 0) {
         state.units = state.units.filter(u => u.id !== target.id);
-        addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, rolled ${res.roll}) → D (eliminated!).`, true);
+        addLog(`T${state.turn} OGRE: ${weaponDesc} → ${targetLabel} (${res.odds}, rolled ${res.roll}) → D (eliminated!).`, true);
       } else {
-        addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, rolled ${res.roll}) → D (${target.squads} sq left).`, true);
+        addLog(`T${state.turn} OGRE: ${weaponDesc} → ${targetLabel} (${res.odds}, rolled ${res.roll}) → D (${target.squads} sq left).`, true);
       }
     }
-    return;
+  } else {
+    // Armor unit
+    if (res.result === 'X' || target.disabledTurns > 0) {
+      state.units = state.units.filter(u => u.id !== target.id);
+      addLog(`T${state.turn} OGRE: ${weaponDesc} → ${targetLabel} (${res.odds}, ${res.roll ? 'rolled ' + res.roll : 'auto'}) → ${res.result} (DESTROYED!).`, true);
+    } else {
+      target.disabledTurns = 2; // Enemy-turn disable -> 2 ticks
+      addLog(`T${state.turn} OGRE: ${weaponDesc} → ${targetLabel} (${res.odds}, rolled ${res.roll}) → Disabled!`, true);
+    }
   }
 
-  // Armor unit
-  if (res.result === 'X' || target.disabledTurns > 0) {
-    state.units = state.units.filter(u => u.id !== target.id);
-    addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, ${res.roll ? 'rolled ' + res.roll : 'auto'}) → ${res.result} (DESTROYED!).`, true);
-  } else {
-    target.disabledTurns = 2; // Enemy-turn disable -> 2 ticks
-    addLog(`T${state.turn} OGRE: ${weaponDesc} → ${target.label} (${res.odds}, rolled ${res.roll}) → Disabled!`, true);
-  }
+  // Render updated board/record sheet, then pin beam + die roll until SPACEBAR!
+  renderAll();
+  const lbl = res.roll ? `🎲${res.roll}→${res.result}` : `AUTO-${res.result}`;
+  const fxId = showBeamFx(state.ogre.hex, targetHex, beamColor, lbl, 0);
+  showDieRollToast(
+    res.roll,
+    `OGRE ${weaponDesc} → ${targetLabel} (${targetHex}, ${res.odds}) → ${res.result}`,
+    res.result === 'NE' ? 'ne' : 'ogre-hit',
+    true
+  );
+  await waitForOgreAttackAck();
+  removeFx(fxId);
 }
 
-async function runOgreFirePhase() {
+async function runOgreFirePhase(myGen) {
   const o = state.ogre;
   let availMB = o.mb;
   let availSB = o.sb;
@@ -2357,11 +2439,12 @@ async function runOgreFirePhase() {
     }
     if (!target) break;
 
-    await sleepOrStep(`OGRE fires Missile (6/5) at ${target.label} (${target.hex})`);
+    if (ogrePlaybackSpeed === 0) await sleepOrStep(`OGRE fires Missile (6/5) at ${target.label} (${target.hex})`);
+    if (myGen !== ogreTurnGen) return;
     o.msl--; // Expended!
     const res = resolveCRT(6, unitDefenseStrength(target), false);
-    applyOgreShotResult(target, res, 'Missile (6)', '#f97316');
-    renderAll();
+    await applyOgreShotResult(target, res, 'Missile (6)', '#f97316', myGen);
+    if (myGen !== ogreTurnGen) return;
     if (checkVictoryConditions()) return;
   }
 
@@ -2433,10 +2516,11 @@ async function runOgreFirePhase() {
     if (useSB) descParts.push(`${useSB}×SB`);
     const desc = `${descParts.join('+')} (${totalAtk})`;
 
-    await sleepOrStep(`OGRE fires ${desc} at ${target.label} (${target.hex})`);
+    if (ogrePlaybackSpeed === 0) await sleepOrStep(`OGRE fires ${desc} at ${target.label} (${target.hex})`);
+    if (myGen !== ogreTurnGen) return;
     const res = resolveCRT(totalAtk, def, false);
-    applyOgreShotResult(target, res, desc, '#ef4444');
-    renderAll();
+    await applyOgreShotResult(target, res, desc, '#ef4444', myGen);
+    if (myGen !== ogreTurnGen) return;
     if (checkVictoryConditions()) return;
   }
 
@@ -2444,11 +2528,12 @@ async function runOgreFirePhase() {
   while (availAP > 0) {
     const adjCp = state.units.find(u => u.type === 'cp' && hexDist(o.hex, u.hex) <= 1);
     if (adjCp) {
-      await sleepOrStep(`OGRE fires AP (1/1) at adjacent Command Post!`);
+      if (ogrePlaybackSpeed === 0) await sleepOrStep(`OGRE fires AP (1/1) at adjacent Command Post!`);
+      if (myGen !== ogreTurnGen) return;
       availAP -= 1;
       const res = resolveCRT(1, 0, false);
-      applyOgreShotResult(adjCp, res, 'AP (1)', '#fbbf24');
-      renderAll();
+      await applyOgreShotResult(adjCp, res, 'AP (1)', '#fbbf24', myGen);
+      if (myGen !== ogreTurnGen) return;
       if (checkVictoryConditions()) return;
       continue;
     }
@@ -2466,10 +2551,11 @@ async function runOgreFirePhase() {
     const useAP = remainingTargets === 1 ? availAP : Math.max(target.squads, Math.min(ideal, Math.ceil(availAP / remainingTargets)));
     availAP -= useAP;
 
-    await sleepOrStep(`OGRE fires ${useAP}×AP at ${target.label} (${target.hex})`);
+    if (ogrePlaybackSpeed === 0) await sleepOrStep(`OGRE fires ${useAP}×AP at ${target.label} (${target.hex})`);
+    if (myGen !== ogreTurnGen) return;
     const res = resolveCRT(useAP, target.squads, false);
-    applyOgreShotResult(target, res, `${useAP}×AP (${useAP})`, '#fbbf24');
-    renderAll();
+    await applyOgreShotResult(target, res, `${useAP}×AP (${useAP})`, '#fbbf24', myGen);
+    if (myGen !== ogreTurnGen) return;
     if (checkVictoryConditions()) return;
   }
 }
@@ -3918,20 +4004,36 @@ function confirmNewGame() {
 }
 
 function resetToSetup() {
+  ogreTurnGen++;
   if (stepResolver) stepResolver = null;
+  if (ogreAttackAckResolver) ogreAttackAckResolver = null;
+  fxElements = [];
+  hideDieRollToast();
   document.getElementById('stepBanner').classList.remove('show');
   document.getElementById('helplessBanner').classList.remove('show');
   state = createFreshState();
   loadPreset('sjg'); // Preload Steve Jackson's Classic setup so user can tweak or launch immediately!
 }
 
-// Keyboard shortcuts: Left/Right arrows cycle ready units; Spacebar skips remaining move
+// Keyboard shortcuts: Spacebar advances OGRE attack die rolls (or skips move in defender move phase); Left/Right cycle ready units
 window.addEventListener('keydown', ev => {
   if (!state) return;
   // Ignore if any modal is open or user is typing in an input
   if (document.querySelector('.modal-backdrop.show')) return;
   const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toUpperCase() : '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  const isSpace = (ev.code === 'Space' || ev.key === ' ');
+  if (isSpace && ogreAttackAckResolver) {
+    ev.preventDefault();
+    ackOgreAttack();
+    return;
+  }
+  if (isSpace && stepResolver) {
+    ev.preventDefault();
+    advanceOgreStep();
+    return;
+  }
 
   const isMovePhase = (state.phase === 'DEF_MOVE' || state.phase === 'DEF_GEV_MOVE');
   const isDefenderPhase = isMovePhase || state.phase === 'DEF_FIRE';
@@ -3942,7 +4044,7 @@ window.addEventListener('keydown', ev => {
   } else if (ev.key === 'ArrowLeft' && isDefenderPhase) {
     ev.preventDefault();
     cycleUnit(-1);
-  } else if ((ev.code === 'Space' || ev.key === ' ') && isMovePhase) {
+  } else if (isSpace && isMovePhase) {
     ev.preventDefault();
     const ready = getReadyUnitsForCurrentPhase();
     if (state.selectedUnitId && ready.some(u => u.id === state.selectedUnitId)) {
