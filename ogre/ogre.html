@@ -2012,17 +2012,42 @@ function computeOgrePath(fromHex) {
   return path;
 }
 
-// Defender reachable hexes (BFS respecting craters, ridges, stacking, and OGRE ram rules)
+function ensureInfMps(u) {
+  if (!u || u.type !== 'inf') return [];
+  if (!Array.isArray(u.squadMps) || u.squadMps.length !== u.squads) {
+    u.squadMps = Array(u.squads).fill(u.moved ? 0 : UNIT_SPECS.inf.mov);
+  }
+  return u.squadMps;
+}
+
+function getInfMovableMps(u) {
+  return ensureInfMps(u).filter(m => m > 0);
+}
+
+// Defender reachable hexes (BFS respecting craters, ridges, stacking, per-squad INF MP, and OGRE ram rules)
 function computeDefenderReachable(unit, isSecondGevMove = false) {
-  const mp = isSecondGevMove ? UNIT_SPECS[unit.type].mov2 : UNIT_SPECS[unit.type].mov;
   const result = new Map(); // hex -> { dist, isRam, canEnd }
-  if (mp <= 0 || unit.disabledTurns > 0) return result;
+  if (!unit || unit.disabledTurns > 0) return result;
+
+  let mp = 0;
+  let moveSquads = 1;
+  if (unit.type === 'inf') {
+    if (isSecondGevMove) return result;
+    const avail = getInfMovableMps(unit);
+    if (avail.length === 0) return result;
+    moveSquads = Math.max(1, Math.min(state.infMoveCount, avail.length));
+    // Group can move no farther than the lowest remaining MP among the moving squads (Rule 5.02.3)
+    mp = Math.min(...avail.slice(0, moveSquads));
+  } else {
+    if (!isSecondGevMove && unit.moved) return result;
+    if (isSecondGevMove && (unit.type !== 'gev' || unit.gevMoved)) return result;
+    mp = isSecondGevMove ? UNIT_SPECS[unit.type].mov2 : UNIT_SPECS[unit.type].mov;
+  }
+  if (mp <= 0) return result;
 
   const canCrossRidges = (unit.type === 'inf');
   const canRamOgre = (unit.type !== 'inf' && unit.type !== 'hwz' && unit.type !== 'cp') &&
                      !(isSecondGevMove && unit.fired);
-
-  const moveSquads = unit.type === 'inf' ? Math.min(state.infMoveCount, unit.squads) : 1;
 
   const dist = new Map();
   dist.set(unit.hex, 0);
@@ -2576,6 +2601,7 @@ function beginDefenderTurn() {
     u.firedSquads = 0;
     u.gevMoved = false;
     u.held = false;
+    if (u.type === 'inf') u.squadMps = Array(u.squads).fill(UNIT_SPECS.inf.mov);
   }
   if (recoveredNames.length > 0) {
     addLog(`T${state.turn} Recovery: ${recoveredNames.join(', ')} recovered!`, true);
@@ -2598,9 +2624,11 @@ function beginDefenderTurn() {
 
 function getReadyUnitsForCurrentPhase() {
   if (state.phase === 'DEF_MOVE') {
-    return state.units.filter(u =>
-      u.disabledTurns === 0 && !u.moved && !u.held && UNIT_SPECS[u.type].mov > 0
-    );
+    return state.units.filter(u => {
+      if (u.disabledTurns > 0 || u.held) return false;
+      if (u.type === 'inf') return getInfMovableMps(u).length > 0;
+      return !u.moved && UNIT_SPECS[u.type].mov > 0;
+    });
   }
   if (state.phase === 'DEF_FIRE') {
     if (!state.ogre.onMap) return [];
@@ -2623,7 +2651,8 @@ function selectUnit(uid) {
   const u = state.units.find(x => x.id === uid) || null;
   state.selectedUnitId = u ? u.id : null;
   if (u && u.type === 'inf') {
-    state.infMoveCount = u.squads;
+    const avail = getInfMovableMps(u);
+    state.infMoveCount = Math.max(1, avail.length);
   }
   hoverHex = null;
   renderAll();
@@ -2652,7 +2681,7 @@ function holdSelectedUnit() {
   state.selectedUnitId = ready.length > 0 ? ready[0].id : null;
   if (state.selectedUnitId) {
     const nxt = state.units.find(x => x.id === state.selectedUnitId);
-    if (nxt && nxt.type === 'inf') state.infMoveCount = nxt.squads;
+    if (nxt && nxt.type === 'inf') state.infMoveCount = Math.max(1, getInfMovableMps(nxt).length);
   }
   renderAll();
 }
@@ -2660,7 +2689,8 @@ function holdSelectedUnit() {
 function setInfMoveCount(n) {
   const u = state.units.find(x => x.id === state.selectedUnitId);
   if (!u || u.type !== 'inf') return;
-  state.infMoveCount = Math.max(1, Math.min(u.squads, n));
+  const maxMov = Math.max(1, getInfMovableMps(u).length);
+  state.infMoveCount = Math.max(1, Math.min(maxMov, n));
   renderAll();
 }
 
@@ -2708,44 +2738,66 @@ function moveSelectedUnitTo(destHex) {
     return;
   }
 
-  // Case 2: Infantry split / merge movement (Rule 5.02.3)
+  // Case 2: Infantry split / merge movement with strict per-squad MP tracking (Rule 5.02.3)
   if (u.type === 'inf') {
-    const moveSq = Math.min(state.infMoveCount, u.squads);
+    const allMps = ensureInfMps(u).slice().sort((a, b) => b - a);
+    const availCount = allMps.filter(m => m > 0).length;
+    const moveSq = Math.min(state.infMoveCount, availCount);
+    if (moveSq <= 0) return;
+
     const occ = unitAtHex(destHex);
     const rot = angleBetweenHexes(u.hex, destHex);
+    const isMerge = !!(occ && occ.type === 'inf' && occ.id !== u.id);
 
-    if (moveSq < u.squads) {
-      // Split off moving squads; remaining stay behind (still unmoved!)
-      u.squads -= moveSq;
-      if (occ && occ.type === 'inf') {
+    // Top `moveSq` squads move; on merge, retain exact remaining MP (mp - dist), so squads that moved 2 hexes have 0 MP left!
+    // Into an empty hex, moving squads complete their move (0 MP left) just like armor units.
+    const movingMps = allMps.slice(0, moveSq).map(m => isMerge ? Math.max(0, m - info.dist) : 0);
+    const stayMps = allMps.slice(moveSq);
+
+    if (stayMps.length > 0) {
+      // Split off moving squads; remaining stay behind with their exact untouched MP
+      u.squadMps = stayMps;
+      u.squads = stayMps.length;
+      u.moved = (getInfMovableMps(u).length === 0);
+      if (isMerge) {
+        const occMps = ensureInfMps(occ).concat(movingMps).sort((a, b) => b - a);
         occ.squads += moveSq;
-        occ.moved = true; // merged squads cannot exceed movement allowance
-        addLog(`T${state.turn} Move: Split ${moveSq} sq from ${u.label} → merged into ${occ.label} at ${destHex} (${occ.squads} sq).`);
+        occ.squadMps = occMps;
+        occ.moved = (getInfMovableMps(occ).length === 0);
+        if (!occ.moved) occ.held = false;
+        addLog(`T${state.turn} Move: Split ${moveSq} sq from ${u.label} → merged into ${occ.label} at ${destHex} (${occ.squads} sq; MP [${occMps.join(',')}]).`);
       } else {
         const newInf = {
           id: state.nextUid++, type: 'inf', label: makeUnitLabel('inf'), hex: destHex,
-          squads: moveSq, rot, disabledTurns: 0, moved: true, fired: false, firedSquads: 0, gevMoved: false, held: false
+          squads: moveSq, squadMps: movingMps, rot, disabledTurns: 0,
+          moved: movingMps.every(m => m <= 0), fired: false, firedSquads: 0, gevMoved: false, held: false
         };
         state.units.push(newInf);
         renumberUnits();
         addLog(`T${state.turn} Move: Split ${moveSq} sq from ${u.label} → ${destHex}.`);
       }
-      state.infMoveCount = u.squads;
-      renderAll();
-      return;
+      if (!u.moved) {
+        state.infMoveCount = Math.max(1, getInfMovableMps(u).length);
+        renderAll();
+        return;
+      }
     } else {
       // Moving entire stack
       const fromHex = u.hex;
-      if (occ && occ.type === 'inf' && occ.id !== u.id) {
+      if (isMerge) {
+        const occMps = ensureInfMps(occ).concat(movingMps).sort((a, b) => b - a);
         occ.squads += u.squads;
-        occ.moved = true;
+        occ.squadMps = occMps;
+        occ.moved = (getInfMovableMps(occ).length === 0);
+        if (!occ.moved) occ.held = false;
         state.units = state.units.filter(x => x.id !== u.id);
         renumberUnits();
-        addLog(`T${state.turn} Move: ${u.label} (${fromHex}) merged into ${occ.label} at ${destHex} (${occ.squads} sq).`);
+        addLog(`T${state.turn} Move: ${u.label} (${fromHex}) merged into ${occ.label} at ${destHex} (${occ.squads} sq; MP [${occMps.join(',')}]).`);
       } else {
         u.rot = rot;
         u.hex = destHex;
-        u.moved = true;
+        u.squadMps = movingMps;
+        u.moved = (getInfMovableMps(u).length === 0);
         addLog(`T${state.turn} Move: ${u.label} ${fromHex} → ${destHex}.`);
       }
     }
@@ -3539,18 +3591,37 @@ function renderBottomConsole() {
     const movStr = sel.type === 'gev' ? '4+3' : `${sp.mov}`;
     const atkStr = sel.type === 'inf' ? `${sel.squads}/${sp.rng}` : `${sp.atk}/${sp.rng}`;
     const defStr = sel.type === 'inf' ? sel.squads : sp.def;
-    const statusStr = sel.disabledTurns > 0 ? ` • DISABLED (${sel.disabledTurns})` : '';
+    const statusParts = [];
+    if (sel.disabledTurns > 0) statusParts.push(`DISABLED (${sel.disabledTurns})`);
+    else if (state.phase === 'DEF_MOVE') {
+      if (sel.type === 'inf') {
+        const avail = getInfMovableMps(sel);
+        if (avail.length === 0) statusParts.push('MOVED');
+        else if (avail.length < sel.squads) statusParts.push(`${avail.length}/${sel.squads} CAN MOVE`);
+      } else if (sel.moved) statusParts.push('MOVED');
+    } else if (state.phase === 'DEF_GEV_MOVE' && sel.type === 'gev' && sel.gevMoved) {
+      statusParts.push('MOVED');
+    }
+    const statusStr = statusParts.length ? ` • ${statusParts.join(' • ')}` : '';
     statsEl.textContent = `ATK ${atkStr} • DEF ${defStr} • MOV ${movStr}${statusStr}`;
 
-    // Infantry split selector during Move phase
-    if (state.phase === 'DEF_MOVE' && sel.type === 'inf' && sel.squads > 1 && !sel.moved) {
+    // Infantry split selector during Move phase (only squads with MP > 0 can move!)
+    const infAvail = (state.phase === 'DEF_MOVE' && sel.type === 'inf') ? getInfMovableMps(sel) : [];
+    if (state.phase === 'DEF_MOVE' && sel.type === 'inf' && infAvail.length > 0 && (sel.squads > 1)) {
       splitBar.classList.add('show');
-      document.getElementById('sqMove1').classList.toggle('active', state.infMoveCount === 1);
-      document.getElementById('sqMove2').style.display = sel.squads >= 2 ? 'inline-block' : 'none';
-      document.getElementById('sqMove2').textContent = sel.squads === 2 ? 'All (2)' : '2';
-      document.getElementById('sqMove2').classList.toggle('active', state.infMoveCount === 2);
-      document.getElementById('sqMove3').style.display = sel.squads === 3 ? 'inline-block' : 'none';
-      document.getElementById('sqMove3').classList.toggle('active', state.infMoveCount === 3);
+      const hasMixedMp = infAvail.some(m => m !== infAvail[0]) || infAvail.length < sel.squads;
+      for (let k = 1; k <= 3; k++) {
+        const btn = document.getElementById(`sqMove${k}`);
+        if (k <= infAvail.length) {
+          const grpMp = Math.min(...infAvail.slice(0, k));
+          btn.style.display = 'inline-block';
+          const baseLbl = (k === sel.squads) ? `All (${k})` : `${k}`;
+          btn.textContent = hasMixedMp ? `${baseLbl} · ${grpMp}MP` : baseLbl;
+          btn.classList.toggle('active', state.infMoveCount === k);
+        } else {
+          btn.style.display = 'none';
+        }
+      }
     } else {
       splitBar.classList.remove('show');
     }
