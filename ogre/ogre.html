@@ -1036,6 +1036,7 @@
       <div class="toolbar">
         <button class="btn" id="speedBtn" onclick="cycleSpeed()" title="OGRE turn playback speed">Speed: 1×</button>
         <button class="btn" id="coordsBtn" onclick="toggleHexCoords()" title="Toggle hex coordinate numbers on the map">Hex #s: Off</button>
+        <button class="btn" onclick="openModal('presetModal')" title="Choose a defender preset layout">Presets</button>
         <button class="btn" onclick="openModal('rulesModal')">CRT &amp; Rules</button>
         <button class="btn" id="themeBtn" onclick="toggleTheme()">Theme: Orange</button>
         <button class="btn" onclick="confirmNewGame()">New Game</button>
@@ -1115,10 +1116,12 @@
           <span class="bpill" id="bpFWD">Central ATK: <b>0/20</b></span>
         </div>
         <div class="preset-row">
-          <button class="btn" onclick="loadPreset('sjg')" title="Steve Jackson's official Quick Start setup">SJG Classic</button>
-          <button class="btn" onclick="loadPreset('howitzer')">HWZ Bastion</button>
-          <button class="btn" onclick="loadPreset('gev')">GEV Swarm</button>
-          <button class="btn" onclick="loadPreset('heavy')">Heavy Line</button>
+          <span style="font-size:11px;font-weight:800;color:#94a3b8;margin-right:2px;">Presets:</span>
+          <button class="btn" id="preBtn-sjg" onclick="loadPreset('sjg')" title="CP 0201 • 1 HWZ, 3 HVY, 3 MSL, 4 GEV, 20 INF (Quick Start p.3)">SJG Classic</button>
+          <button class="btn" id="preBtn-balanced" onclick="loadPreset('balanced')" title="CP 0801 • 2 HWZ, 2 HVY, 2 MSL, 4 GEV, 20 INF">Balanced</button>
+          <button class="btn" id="preBtn-gev" onclick="loadPreset('gev')" title="CP 0801 • 1 HWZ, 2 HVY, 2 MSL, 6 GEV, 20 INF">GEV Swarm</button>
+          <button class="btn" id="preBtn-howitzer" onclick="loadPreset('howitzer')" title="CP 0801 • 4 HWZ, 2 HVY, 2 GEV, 20 INF">HWZ Bastion</button>
+          <button class="btn" id="preBtn-heavy" onclick="loadPreset('heavy')" title="CP 0802 • 2 HWZ, 6 HVY, 2 MSL, 20 INF">Heavy Line</button>
           <button class="btn" onclick="clearSetup()">Clear</button>
         </div>
       </div>
@@ -1176,6 +1179,56 @@
 </div>
 
 <!-- ==================== MODALS ==================== -->
+
+<!-- Presets Modal -->
+<div class="modal-backdrop" id="presetModal" onclick="if(event.target===this)closeModal('presetModal')">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <span class="modal-title">DEFENDER LAYOUT PRESETS</span>
+      <button class="btn" onclick="closeModal('presetModal')">Close</button>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;">
+      Choose a legal Mark III Attack layout (1 CP + 12 AU + 20 Infantry). Picking a preset mid-game returns to Setup with that layout ready to tweak or launch.
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="rec-row" style="cursor:pointer;" onclick="choosePresetFromModal('gev')">
+        <div>
+          <div style="font-weight:900;color:#22d3ee;">GEV Swarm</div>
+          <div style="font-size:11px;color:#94a3b8;">CP 0801 • 6 GEV, 2 HVY, 2 MSL, 1 HWZ, 20 INF — shoot-and-scoot kiting</div>
+        </div>
+        <button class="btn primary">Load</button>
+      </div>
+      <div class="rec-row" style="cursor:pointer;" onclick="choosePresetFromModal('howitzer')">
+        <div>
+          <div style="font-weight:900;color:#f87171;">HWZ Bastion</div>
+          <div style="font-size:11px;color:#94a3b8;">CP 0801 • 4 HWZ, 2 HVY, 2 GEV, 20 INF — heavy range-8 artillery wall</div>
+        </div>
+        <button class="btn primary">Load</button>
+      </div>
+      <div class="rec-row" style="cursor:pointer;" onclick="choosePresetFromModal('balanced')">
+        <div>
+          <div style="font-weight:900;color:#4ade80;">Balanced Kill-Box</div>
+          <div style="font-size:11px;color:#94a3b8;">CP 0801 • 2 HWZ, 2 HVY, 2 MSL, 4 GEV, 20 INF — all-around central defense</div>
+        </div>
+        <button class="btn primary">Load</button>
+      </div>
+      <div class="rec-row" style="cursor:pointer;" onclick="choosePresetFromModal('heavy')">
+        <div>
+          <div style="font-weight:900;color:#c084fc;">Heavy Line</div>
+          <div style="font-size:11px;color:#94a3b8;">CP 0802 • 2 HWZ, 6 HVY, 2 MSL, 20 INF — armored punch &amp; ramming threat</div>
+        </div>
+        <button class="btn primary">Load</button>
+      </div>
+      <div class="rec-row" style="cursor:pointer;" onclick="choosePresetFromModal('sjg')">
+        <div>
+          <div style="font-weight:900;color:#fbbf24;">SJG Classic (Quick Start p.3)</div>
+          <div style="font-size:11px;color:#94a3b8;">CP 0201 • 1 HWZ, 3 HVY, 3 MSL, 4 GEV, 20 INF — official rulebook example</div>
+        </div>
+        <button class="btn primary">Load</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Mark III Record Sheet Modal -->
 <div class="modal-backdrop" id="recordModal" onclick="if(event.target===this)closeModal('recordModal')">
@@ -1599,6 +1652,7 @@ function createFreshState() {
       ramsThisTurn: 0,
     },
     setupBrush: 'cp', // cp, hvy, msl, gev, hwz, inf
+    activePreset: null,
     selectedUnitId: null,
     infMoveCount: 3, // how many squads to move when moving an infantry stack
     undoStack: [],
@@ -1840,6 +1894,15 @@ const PRESETS = {
     ['inf', '0204', 3], ['inf', '0604', 3], ['inf', '0605', 3],
     ['inf', '0904', 3], ['inf', '0707', 3], ['inf', '1107', 3], ['inf', '0409', 2],
   ],
+  balanced: [
+    ['cp',  '0801', 1],
+    ['hwz', '0703', 1], ['hwz', '0903', 1],
+    ['hvy', '0708', 1], ['hvy', '0908', 1],
+    ['msl', '0606', 1], ['msl', '1006', 1],
+    ['gev', '0507', 1], ['gev', '0707', 1], ['gev', '1007', 1], ['gev', '1107', 1],
+    ['inf', '0604', 3], ['inf', '0805', 3], ['inf', '1005', 3],
+    ['inf', '0706', 3], ['inf', '0806', 3], ['inf', '0808', 3], ['inf', '0804', 2],
+  ],
   howitzer: [
     ['cp',  '0801', 1],
     ['hwz', '0602', 1], ['hwz', '1002', 1], ['hwz', '0703', 1], ['hwz', '0903', 1],
@@ -1874,6 +1937,7 @@ function loadPreset(key) {
   if (!list) return;
   state.units = [];
   state.nextUid = 1;
+  state.activePreset = key;
   for (const [type, hex, squads] of list) {
     if (CRATERS.has(hex)) continue;
     state.units.push({
@@ -1883,9 +1947,31 @@ function loadPreset(key) {
     });
   }
   renumberUnits();
-  const names = { sjg: 'SJG Quick Start Classic', howitzer: 'Howitzer Bastion', gev: 'GEV Swarm', heavy: 'Heavy Line' };
+  const names = {
+    sjg: 'SJG Quick Start Classic',
+    balanced: 'Balanced Kill-Box',
+    howitzer: 'HWZ Bastion',
+    gev: 'GEV Swarm',
+    heavy: 'Heavy Line'
+  };
   setSetupHint(`Loaded "${names[key]}" preset. Click any hex to customize, or press START BATTLE.`);
   renderAll();
+}
+
+function choosePresetFromModal(key) {
+  if (state.phase !== 'SETUP' && state.phase !== 'GAME_OVER') {
+    if (!window.confirm('End current battle and load this preset in Setup?')) return;
+  }
+  closeModal('presetModal');
+  ogreTurnGen++;
+  if (stepResolver) stepResolver = null;
+  if (ogreAttackAckResolver) ogreAttackAckResolver = null;
+  fxElements = [];
+  hideDieRollToast();
+  document.getElementById('stepBanner').classList.remove('show');
+  document.getElementById('helplessBanner').classList.remove('show');
+  state = createFreshState();
+  loadPreset(key);
 }
 
 function startBattle() {
@@ -3674,6 +3760,11 @@ function renderSetupUI() {
 
   const valid = (tot.cp === 1 && tot.au === 12 && tot.inf === 20 && tot.centralAtk <= 20);
   document.getElementById('startBattleBtn').disabled = !valid;
+
+  for (const key of ['sjg', 'balanced', 'gev', 'howitzer', 'heavy']) {
+    const b = document.getElementById(`preBtn-${key}`);
+    if (b) b.classList.toggle('active-toggle', state.activePreset === key);
+  }
 }
 
 function renderFirePopover() {
