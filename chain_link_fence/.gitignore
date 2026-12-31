@@ -1,0 +1,15 @@
+# Generated meshes (reproducible from chain_link_fence.scad)
+*.stl
+*.glb
+*.gltf
+
+# Preview renders (keep only the README hero image)
+previews/*
+!previews/assembly_perspective.png
+
+# Sliced toolpaths & backups
+*.gcode
+*.bgcode
+*.gcode.3mf
+*~
+*.bak
