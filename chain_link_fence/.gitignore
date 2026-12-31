@@ -1,5 +1,4 @@
 # Generated meshes (reproducible from chain_link_fence.scad)
-*.stl
 *.glb
 *.gltf
 
